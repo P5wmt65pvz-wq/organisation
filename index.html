@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pandodo, ma journée</title>
+<meta name="claude:search" content="Application en français pour organiser ses journées de collégien ou de lycéen. On note ses cours, ses devoirs et ses contrôles ; un panda animé prépare le planning du soir, donne des rappels et accompagne un minuteur de travail. Style dessiné, couleurs vives, ciel qui suit l'heure.">
+<meta name="description" content="Tes cours, tes devoirs, et un panda qui te rappelle quoi faire et quand.">
+<meta name="theme-color" content="#8FD3FF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pandodo">
+<link rel="preload" href="polices/bagel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/rubik.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* essais : ?quand=2027-01-11T17:20 fait croire à l'appli qu'il est cette heure-là */
+const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?new Date(q)-Date.now():0;return()=>new Date(Date.now()+(d||0))})()</script>
+<script src="ciel.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-jour" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M18.700 5.300l-1.600 1.600M6.900 17.100l-1.600 1.600"/></symbol>
+  <symbol id="i-devoirs" viewBox="0 0 24 24"><path d="M5 3h10.500L19 6.500V21H5zM8.500 12.500l2.300 2.300 4.500-4.800"/></symbol>
+  <symbol id="i-semaine" viewBox="0 0 24 24"><path d="M4 6h16v14.500H4zM4 10.500h16M8.500 3v5M15.500 3v5"/></symbol>
+  <symbol id="i-regles" viewBox="0 0 24 24"><path d="M3 7h9.500M19.500 7H21M3 17h1.500M11.500 17H21"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.500v15M4.500 12h15"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.500 12.800l5 5L19.500 7"/></symbol>
+  <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M5 17.500c1.500-1.500 1.500-3.700 1.500-6.500 0-3.700 2.200-6 5.500-6s5.500 2.300 5.500 6c0 2.800 0 5 1.500 6.500zM10 20.500h4M12 2.500V5"/></symbol>
+</defs></svg>
+
+<header class="tete">
+  <div><p class="date" id="date"></p><h1 id="salut">Pandodo</h1></div>
+  <button type="button" class="rond" id="goRegl" aria-label="Réglages"><svg class="ic" aria-hidden="true"><use href="#i-regles"/></svg></button>
+</header>
+
+<main>
+  <section class="vue on" id="v-jour" aria-label="Aujourd’hui">
+    <div class="gauche"><div class="carte phare" id="phare" data-appui></div>
+    <button type="button" class="btn large" data-ajout><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Noter un devoir</button></div>
+    <div class="droit">
+      <div class="deborde" id="deborde" hidden></div>
+      <h2>Ma journée</h2>
+      <ol class="fil" id="fil"></ol>
+    </div>
+  </section>
+  <section class="vue" id="v-devoirs" aria-label="Devoirs">
+    <button type="button" class="btn soleil large" data-ajout data-appui><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Noter un devoir</button>
+    <div id="listeD"></div>
+  </section>
+  <section class="vue" id="v-semaine" aria-label="Semaine">
+    <div class="sept" id="sept" role="group" aria-label="Choisir un jour" data-appui></div>
+    <h2 id="jTitre"></h2>
+    <ol class="fil" id="filJ"></ol>
+    <h2>Mon emploi du temps</h2>
+    <div class="carte" id="edt"></div>
+  </section>
+</main>
+
+<div id="sol" aria-hidden="true"></div>
+<nav aria-label="Pages">
+  <button type="button" data-v="jour" class="on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-jour"/></svg>Aujourd’hui</button>
+  <button type="button" data-v="devoirs"><svg class="ic" aria-hidden="true"><use href="#i-devoirs"/></svg>Devoirs</button>
+  <button type="button" data-v="semaine"><svg class="ic" aria-hidden="true"><use href="#i-semaine"/></svg>Semaine</button>
+</nav>
+<div id="compagnon" hidden><button type="button" id="coBtn" aria-label="Le panda : touche-le, il te dit la suite"><span id="coSvg"></span></button><div class="bulle" id="coBulle" role="status"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="dAjout" aria-labelledby="aT">
+  <form id="fAjout" autocomplete="off">
+    <div class="haut"><h2 id="aT">Noter un devoir</h2><button type="button" class="rond" data-ferme aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+    <div id="aPhraseB"><label for="aPhrase">Écris comme tu parles</label><input id="aPhrase" type="text" maxlength="160" placeholder="Contrôle de maths jeudi, 1h" enterkeyhint="done"></div>
+    <div class="deux" role="radiogroup" aria-label="Type"><label><input type="radio" name="type" value="devoir" checked><span>Devoir</span></label><label><input type="radio" name="type" value="controle"><span>Contrôle</span></label></div>
+    <label for="aMat">Matière</label><input id="aMat" type="text" list="mats" maxlength="40" required><datalist id="mats"></datalist>
+    <label for="aQuoi">Quoi <small>(si tu veux)</small></label><input id="aQuoi" type="text" maxlength="160" placeholder="Ex 12 et 13 p. 45">
+    <label for="aPour">Pour quand</label><div class="puces" id="aJours" role="group" aria-label="Jours proches"></div><input id="aPour" type="date" required>
+    <p class="lab" id="aDL">Ça prendra combien de temps, à peu près ?</p><div class="puces" id="aDuree" role="group" aria-labelledby="aDL"></div>
+    <p class="aide" id="aAide"></p>
+    <button class="btn soleil large" id="aOk">C’est noté</button>
+    <button type="button" class="lien" id="aSuppr" hidden>Supprimer ce devoir</button>
+  </form>
+</dialog>
+
+<dialog id="dRegl" aria-labelledby="rT">
+  <div class="haut"><h2 id="rT">Réglages</h2><button type="button" class="rond" data-ferme aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
+  <h3>Les rappels du panda</h3>
+  <div id="rRappels"></div>
+  <button type="button" class="btn soleil large" id="rAgenda"><svg class="ic" aria-hidden="true"><use href="#i-cloche"/></svg>Les mettre dans mon agenda</button>
+  <p class="aide">L’agenda du téléphone sonne même quand Pandodo est fermé. À refaire si tu changes tes horaires ; supprime les anciens avant.</p>
+  <button type="button" class="btn large" id="rNotif">Autoriser les notifications</button>
+  <p class="aide" id="rNotifA">Elles arrivent tant que Pandodo reste ouvert, même derrière une autre page.</p>
+  <h3>Mon rythme</h3>
+  <div class="champs" id="rChamps"></div>
+  <h3>Mes données</h3>
+  <p class="aide">Tout reste sur cet appareil. Rien n’est envoyé, il n’y a pas de compte.</p>
+  <button type="button" class="lien" id="rEfface">Tout effacer</button>
+</dialog>
+
+<dialog id="dArrivee" class="plein" aria-labelledby="arT"><form id="fArrivee" autocomplete="off"></form></dialog>
+<dialog id="dHeures" aria-labelledby="hT"><form id="fHeures" autocomplete="off"></form></dialog>
+
+<div id="focus" hidden role="dialog" aria-modal="true" aria-labelledby="foT">
+  <p class="date" id="foQuoi"></p><h2 id="foT"></h2>
+  <div class="scene"><div class="bambou" id="bambou" aria-hidden="true"></div><div class="minute"><output id="foM">00:00</output><p id="foTxt"></p></div><img id="foP" src="persos/panda.webp" alt="" width="320" height="320"></div>
+  <p class="conseil" id="foC"></p>
+  <div class="actions" id="foB"></div>
+</div>
+
+<script src="plan.js"></script>
+<script src="persos.js"></script>
+<script src="mascotte/pantin.js"></script>
+<script src="mascotte/peints.js"></script>
+<script src="mascotte/betes.js"></script>
+<script src="mascotte/eclats.js"></script>
+<script src="mascotte/peint.js"></script>
+<script src="mascotte/mascotte.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

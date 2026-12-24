@@ -1,0 +1,2 @@
+{"name":"Pandodo, ma journée","short_name":"Pandodo","description":"Tes cours, tes devoirs, et un panda qui te rappelle quoi faire et quand.","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#8FD3FF","theme_color":"#8FD3FF","lang":"fr",
+"icons":[{"src":"icone-192.png","sizes":"192x192","type":"image/png"},{"src":"icone-512.png","sizes":"512x512","type":"image/png"},{"src":"icone-512-masque.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
