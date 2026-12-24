@@ -1,5 +1,5 @@
 /* Pandodo : hors connexion (uniquement les fichiers du site) et alertes reçues appli fermée. Changer V à chaque mise en ligne. */
-const V = 'pandodo-v2';
+const V = 'pandodo-v3';
 const F = ['./', 'index.html', 'style.css', 'ciel.js', 'plan.js', 'trajet.js', 'veille.js', 'photo.js', 'persos.js', 'app.js', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png',
   ...['pantin', 'peints', 'betes', 'eclats', 'peint', 'mascotte'].map(f => `mascotte/${f}.js`), 'polices/bagel.woff2', 'polices/rubik.woff2',
   ...['', '-joie', '-effort'].map(h => `persos/panda${h}.webp`), 'persos/vif/panda-1.webp', 'persos/vif/panda-1d.webp', 'persos/vif/eclats.webp'];

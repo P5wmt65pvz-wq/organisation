@@ -29,7 +29,7 @@
       return { ...o, grave: true, souci: tard ? `Aucun trajet n’arrive à l’heure. Le plus tôt : ${dit(tard)}, arrivée à ${heure(tard.arr).replace(':', ' h ')}.` : 'Aucun trajet trouvé en ce moment. Préviens le collège ou le lycée.', dep: tard ? heure(tard.dep) : heure(hab.dep), txt: tard ? dit(tard) + '.' : '' } }
     if (hab && best.cle !== hab.cle) { const avant = Math.round((hab.dep - best.dep) / MN), q = !mien || mien.annule ? 'ne passe pas' : mien.retard > 0 ? `a ${mien.retard} min de retard` : ''; if (q) { souci = `${/^Ligne/.test(hab.nom) ? 'La' : 'Le'} ${hab.nom[0].toLowerCase() + hab.nom.slice(1)} de ${hm(hab.prevu)} ${q}.${avant > 0 ? ` Pars ${avant} min plus tôt.` : ''}`; grave = true } }
     else if (best.retard >= 3) souci = `${best.nom} : ${best.retard} min de retard, tu arrives quand même à l’heure.`;
-    return { ...o, dep: heure(best.dep), txt: dit(best) + '.', souci, grave, autre: autre ? `${dit(autre)}, départ à ${hm(heure(autre.dep))}` : '', infos: best.infos.slice(0, 2) };
+    return { ...o, dep: heure(best.dep), arr: heure(best.arr), txt: dit(best) + '.', souci, grave, autre: autre ? `${dit(autre)}, départ à ${hm(heure(autre.dep))}` : '', infos: best.infos.slice(0, 2) };
   }
   async function calcule(bus, j, cible, mnt, memoire, f) {
     const d = P.jourDe(j); d.setHours(0, P.min(cible) - (bus.marge || 0), 0, 0); const q = `${API}/v6/plan?fromPlace=${encodeURIComponent(bus.de.p)}&toPlace=${encodeURIComponent(bus.vers.p)}&time=${encodeURIComponent(d.toISOString())}&arriveBy=true&numItineraries=5&maxPreTransitTime=1500&maxPostTransitTime=1500&detailedLegs=false&language=fr`, k = j + cible + bus.de.p + bus.vers.p + bus.marge;

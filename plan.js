@@ -17,7 +17,7 @@
   const quand = (s, auj) => { const n = ecart(auj, s); return n < 0 ? 'en retard' : n === 0 ? 'aujourd’hui' : n === 1 ? 'demain' : n < 7 ? JOURS[sem(s)] : JOURS[sem(s)].slice(0, 3) + '. ' + jourDe(s).getDate() + ' ' + MOIS[jourDe(s).getMonth()] };
 
   const DEFAUT = () => ({ v: 2, nom: '', cours: [], dates: {}, plage: null, lien: '', maj: 0, nouveau: [], activites: [], notes: [], vacances: '', semA: '', bus: null, routes: {}, pret: false,
-    regl: { prep: 45, trajet: 20, sac: '20:30', dodo: '22:00' }, rappels: { reveil: true, depart: true, activite: true, libre: true, sac: false, dodo: false }, envoyes: {} });
+    regl: { prep: 45, trajet: 20, avance: 5, sac: '20:30', dodo: '22:00' }, rappels: { reveil: true, depart: true, activite: true, libre: true, sac: false, dodo: false }, envoyes: {} });
 
   /* ---------- ce qui est fixe un jour donné ---------- */
   const enVacances = (E, j) => !!E.vacances && j < E.vacances; // « vacances » = le jour de la reprise
@@ -31,7 +31,7 @@
   }
   /* minutes entre le départ et le premier cours : le temps habituel, ou l'itinéraire du jour trouvé par trajet.js (routes[jour]) */
   const routeDu = (E, j) => { const r = E.bus && E.routes && E.routes[j], c = r && r.dep && coursDu(E, j)[0]; return c && c.de === r.cible ? r : null };
-  const allerDu = (E, j) => { const r = routeDu(E, j); return r ? min(r.cible) - min(r.dep) : E.regl.trajet };
+  const allerDu = (E, j) => { const r = routeDu(E, j); return r ? min(r.cible) - min(r.dep) : E.regl.trajet + (E.regl.avance || 0) };
   const activitesDu = (E, j) => trie(E.activites.filter(c => c.date ? c.date === j : c.j === sem(j)));
 
   /* ---------- la journée, ligne par ligne ----------
@@ -83,6 +83,35 @@
       if (x.k === 'dodo' && A.dodo) met('dodo', x.de - 15, 'Bientôt dodo', 'Pose le téléphone loin du lit. Moi, je dors déjà un peu.');
     });
     return r.sort((a, b) => a.h - b.h);
+  }
+
+  /* ---------- d'où vient l'heure de départ : debout, pars, arrive, cours ---------- */
+  function calcul(E, j) {
+    const c = coursDu(E, j)[0]; if (!c) return null; const r = routeDu(E, j), cours = min(c.de), pars = cours - allerDu(E, j), arrive = r && r.arr && min(r.arr) >= pars ? min(r.arr) : cours - (E.regl.avance || 0);
+    return { j, debout: pars - E.regl.prep, pars, arrive, cours, nom: c.nom, bus: !!r };
+  }
+  /* « Je pars » : à l'heure si c'est au plus tard 3 min après l'heure dite. Un matin oublié ne casse pas la série, deux de suite si. Les jours sans cours ne comptent pas. */
+  const peutPartir = (E, j, m) => { const c = calcul(E, j); return !!c && !(E.matins && E.matins.dernier === j) && m >= c.pars - 20 && m <= c.pars + 3 };
+  function parti(E, j) {
+    const M = E.matins || { total: 0, serie: 0, dernier: '' }; let rate = 0; if (M.dernier) for (let i = 1, n = ecart(M.dernier, j); i < n && i < 60; i++) if (coursDu(E, plus(M.dernier, i)).length) rate++;
+    return E.matins = { total: M.total + 1, serie: rate > 1 ? 1 : M.serie + 1, dernier: j };
+  }
+
+  /* ---------- donner son emploi du temps à sa classe : la semaine habituelle, et rien d'autre ----------
+     Avec un lien iCal, on n'a que des dates : un cours est « habituel » s'il revient au moins une fois sur deux. S'il ne revient qu'une semaine sur deux, c'est A ou B. */
+  function semaineType(E, auj) {
+    const net = c => ({ j: c.j, de: c.de, a: c.a, nom: c.nom, ou: c.ou || '', s: c.s || '' }); if (!Object.keys(E.dates || {}).length) return { cours: E.cours.map(net), semA: E.semA };
+    const L0 = lundi(auj), vus = {}, jours = {}; for (const j in E.dates) { const s = Math.round(ecart(L0, lundi(j)) / 7), p = ((s % 2) + 2) % 2, d = sem(j); if (!E.dates[j].length) continue; (jours[d] = jours[d] || [0, 0])[p]++; for (const c of E.dates[j]) { const k = d + c.de + c.a + c.nom, v = vus[k] = vus[k] || { c: { ...net(c), j: d }, n: [0, 0] }; v.n[p]++; if (c.ou) v.c.ou = c.ou } }
+    const l = Object.values(vus).map(({ c, n }) => { const J = jours[c.j], t = n[0] + n[1], alterne = J[0] > 1 && J[1] > 1, p = n[0] ? 0 : 1; if (alterne && !n[1 - p] && n[p] / J[p] >= .5) return { c: { ...c, s: 'AB'[p] }, f: n[p] / J[p] }; return { c, f: t / (J[0] + J[1]) } }).filter(x => x.f >= .5).sort((a, b) => b.f - a.f), garde = [];
+    for (const { c } of l) if (!garde.some(x => x.j === c.j && min(x.de) < min(c.a) && min(c.de) < min(x.a) && (!x.s || !c.s || x.s === c.s))) garde.push(c);
+    return { cours: garde.sort((a, b) => a.j - b.j || min(a.de) - min(b.de)), semA: garde.some(c => c.s) ? L0 : '' };
+  }
+  const paquet = (E, auj) => { const t = semaineType(E, auj); return JSON.stringify([1, t.cours.map(c => [c.j, min(c.de), min(c.a), c.nom, c.ou, c.s]), t.semA || '']) };
+  /* ce qui arrive d'un lien peut être n'importe quoi : on ne garde que la bonne forme */
+  function ouvrePaquet(txt) {
+    let v; try { v = JSON.parse(txt) } catch (e) { return null } if (!Array.isArray(v) || v[0] !== 1 || !Array.isArray(v[1])) return null; const T = x => Number.isInteger(x) && x >= 0 && x < 1440, S = (x, n) => typeof x === 'string' ? x.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, '').slice(0, n).trim() : '';
+    const cours = v[1].slice(0, 120).filter(c => Array.isArray(c) && Number.isInteger(c[0]) && c[0] >= 0 && c[0] < 6 && T(c[1]) && T(c[2]) && c[2] > c[1]).map(c => ({ j: c[0], de: hhmm(c[1]), a: hhmm(c[2]), nom: S(c[3], 40) || 'Cours', ou: S(c[4], 30), s: c[5] === 'A' || c[5] === 'B' ? c[5] : '' }));
+    const sA = /^\d{4}-\d\d-\d\d$/.test(v[2]) && iso(jourDe(v[2])) === v[2] ? lundi(v[2]) : ''; if (!sA) cours.forEach(c => c.s = ''); return cours.length ? { cours, semA: cours.some(c => c.s) ? sA : '' } : null;
   }
 
   /* ---------- l'écran unique : la prochaine chose, une seule ---------- */
@@ -160,6 +189,6 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pandodo//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Pandodo', ...ev, 'END:VCALENDAR'].map(plie).join('\r\n') + '\r\n';
   }
 
-  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, coursDu, routeDu, allerDu, activitesDu, journee, suite, reveil, rappels, changements, comprend, propre, MATIERES: MATIERES.map(m => m[0]), lisIcs, ecrisIcs };
+  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, coursDu, routeDu, allerDu, activitesDu, journee, suite, calcul, peutPartir, parti, semaineType, paquet, ouvrePaquet, reveil, rappels, changements, comprend, propre, MATIERES: MATIERES.map(m => m[0]), lisIcs, ecrisIcs };
   if (typeof module !== 'undefined') module.exports = racine.PLAN;
 })(typeof window !== 'undefined' ? window : globalThis);

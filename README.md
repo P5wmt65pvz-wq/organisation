@@ -8,12 +8,15 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - **Emploi du temps** : lien iCal d'École Directe ou de Pronote (relu tout seul), photo ou capture (lue sur l'appareil), fichier `.ics`, ou à la main.
 - **Trajet** : bus, métro, train avec retards, suppressions, travaux et trajet de rechange ; ou un temps fixe à pied, à vélo, en voiture.
 - **Activités** : « Judo le mardi de 18h à 19h30 », avec trajet et préparation. Le temps libre est ce qui reste vraiment.
+- **Le calcul visible** : debout, pars, arrive, cours. On touche pour changer ses temps.
+- **« Je pars ! »** : chaque matin à l'heure compte et donne des couleurs au panda. Rien à acheter, pas de pub.
+- **Envoyer à ma classe** : un lien qui contient les cours (après le « # », donc jamais reçu par le serveur). Ni nom, ni arrêts, ni activités.
 - **Rappels** : debout, départ, activités, temps libre ; sac et dodo si on veut.
 - **Même appli fermée**, si on l'accepte : un petit serveur envoie les notifications.
 
 ## Ce qui n'est pas encore vérifié
 
-- Le lien iCal d'**École Directe** : décrit par des sources non officielles, jamais essayé sur un vrai compte. L'établissement peut ne pas l'activer.
+- Le chemin **Pronote** vient de l'aide d'Index Éducation, mais ses menus changent selon les versions. Le lien iCal d'**École Directe** : décrit par des sources non officielles, jamais essayé sur un vrai compte. L'établissement peut ne pas l'activer.
 - Les notifications et la relecture sur le **vrai serveur** : essayées avec un faux rangement et de faux envois, pas encore en ligne.
 - De vrais téléphones, une vraie photo d'emploi du temps. Sur iPhone, l'appli doit être ajoutée à l'écran d'accueil.
 - Le temps réel des bus dépend des réseaux : le 24/12/2026 au soir, présent à Bordeaux, Lyon, Poitiers, Paris, Nantes, Rennes, Toulouse ; absent à Lille, Marseille, Agen, Limoges, Niort. Sans direct, l'appli le dit et montre les horaires prévus.
@@ -42,7 +45,7 @@ elle est effacée quand on les coupe, ou après 60 jours sans ouvrir l'appli. Ja
 | `photo.js`, `lecture/` | La lecture d'une photo ([Tesseract](https://github.com/naptha/tesseract.js), Apache 2.0). |
 | `app.js`, `index.html`, `style.css`, `ciel.js` | L'écran ; le ciel suit l'heure. |
 | `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute. |
-| `persos.js`, `persos/`, `mascotte/` | Le panda. |
+| `persos.js`, `persos/`, `mascotte/` | Le panda et ses couleurs. |
 | `sw.js` | Hors connexion et notifications. **Changer le numéro de `pandodo-v2` à chaque mise en ligne.** |
 
 ## Essayer
