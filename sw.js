@@ -1,13 +1,14 @@
-/* Pandodo hors connexion : uniquement les fichiers du site. Changer V à chaque mise en ligne. */
-const V = 'pandodo-v1';
-const F = ['./', 'index.html', 'style.css', 'ciel.js', 'plan.js', 'persos.js', 'app.js', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png',
+/* Pandodo : hors connexion (uniquement les fichiers du site) et alertes reçues appli fermée. Changer V à chaque mise en ligne. */
+const V = 'pandodo-v2';
+const F = ['./', 'index.html', 'style.css', 'ciel.js', 'plan.js', 'trajet.js', 'veille.js', 'photo.js', 'persos.js', 'app.js', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png',
   ...['pantin', 'peints', 'betes', 'eclats', 'peint', 'mascotte'].map(f => `mascotte/${f}.js`), 'polices/bagel.woff2', 'polices/rubik.woff2',
-  ...['', '-joie', '-effort', '-compte'].map(h => `persos/panda${h}.webp`), 'persos/vif/panda-1.webp', 'persos/vif/panda-1d.webp', 'persos/vif/eclats.webp'];
+  ...['', '-joie', '-effort'].map(h => `persos/panda${h}.webp`), 'persos/vif/panda-1.webp', 'persos/vif/panda-1d.webp', 'persos/vif/eclats.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(F.map(f => new Request(f, { cache: 'reload' }))))); self.skipWaiting() });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => /^pandodo-v\d+$/.test(n) && n !== V).map(n => caches.delete(n))))); self.clients.claim() });
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/api/')) return;
   e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(x => x.put(e.request, c)) } return r })
     .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
 });
+self.addEventListener('push', e => { let m = {}; try { m = e.data.json() } catch (x) { } e.waitUntil(self.registration.showNotification('🐼 ' + (m.titre || 'Pandodo'), { body: m.txt || '', icon: 'icone-192.png', badge: 'icone-192.png', tag: m.k === 'change' ? 'change' : 'pandodo', renotify: true, lang: 'fr', vibrate: [90, 60, 90] })) });
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(clients.matchAll({ type: 'window' }).then(l => l.length ? l[0].focus() : clients.openWindow('./'))) });

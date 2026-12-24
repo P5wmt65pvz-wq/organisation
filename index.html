@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pandodo, ma journée</title>
-<meta name="claude:search" content="Application en français pour organiser ses journées de collégien ou de lycéen. On note ses cours, ses devoirs et ses contrôles ; un panda animé prépare le planning du soir, donne des rappels et accompagne un minuteur de travail. Style dessiné, couleurs vives, ciel qui suit l'heure.">
-<meta name="description" content="Tes cours, tes devoirs, et un panda qui te rappelle quoi faire et quand.">
+<title>Pandodo, pars à l’heure</title>
+<meta name="claude:search" content="Application en français pour collégiens et lycéens : elle lit l’emploi du temps (lien École Directe ou Pronote, photo, ou à la main) et dit à quelle heure partir, trajet, préparation et retards de bus compris. Un seul écran, un panda animé, des rappels.">
+<meta name="description" content="Ton emploi du temps te dit quand partir : trajet, bus en retard et cours annulés compris.">
 <meta name="theme-color" content="#8FD3FF">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
@@ -21,94 +21,49 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <symbol id="i-jour" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M18.700 5.300l-1.600 1.600M6.900 17.100l-1.600 1.600"/></symbol>
-  <symbol id="i-devoirs" viewBox="0 0 24 24"><path d="M5 3h10.500L19 6.500V21H5zM8.500 12.500l2.300 2.300 4.500-4.800"/></symbol>
-  <symbol id="i-semaine" viewBox="0 0 24 24"><path d="M4 6h16v14.500H4zM4 10.500h16M8.500 3v5M15.500 3v5"/></symbol>
   <symbol id="i-regles" viewBox="0 0 24 24"><path d="M3 7h9.500M19.500 7H21M3 17h1.500M11.500 17H21"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.500v15M4.500 12h15"/></symbol>
   <symbol id="i-croix" viewBox="0 0 24 24"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.500 12.800l5 5L19.500 7"/></symbol>
-  <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M5 17.500c1.500-1.500 1.500-3.700 1.500-6.500 0-3.700 2.200-6 5.500-6s5.500 2.300 5.500 6c0 2.800 0 5 1.500 6.500zM10 20.500h4M12 2.500V5"/></symbol>
+  <symbol id="i-gauche" viewBox="0 0 24 24"><path d="M15 4.500L7.500 12l7.500 7.500"/></symbol>
+  <symbol id="i-droite" viewBox="0 0 24 24"><path d="M9 4.500l7.500 7.500L9 19.500"/></symbol>
+  <symbol id="i-lien" viewBox="0 0 24 24"><path d="M10 14l4-4M8.500 11L6 13.500a3.500 3.500 0 0 0 5 5l2.500-2.500M15.500 13l2.500-2.500a3.500 3.500 0 0 0-5-5L10.500 8"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M3 7.500h4.500L9 5h6l1.500 2.500H21V19H3z"/><circle cx="12" cy="13" r="3.600"/></symbol>
+  <symbol id="i-main" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500"/></symbol>
+  <symbol id="i-bus" viewBox="0 0 24 24"><path d="M5 4.500h14V17H5zM5 11h14M7.500 17v2.500M16.500 17v2.500M8.500 14h.1M15.500 14h.1"/></symbol>
+  <symbol id="i-pieds" viewBox="0 0 24 24"><circle cx="13" cy="4.500" r="1.800"/><path d="M12.500 9l-1 5 3 2.500 1 4.500M11.500 14L8 20.500M12.500 9L8.500 11v3M12.500 9l3 3h2.500"/></symbol>
 </defs></svg>
 
 <header class="tete">
-  <div><p class="date" id="date"></p><h1 id="salut">Pandodo</h1></div>
+  <h1 class="date" id="date">Pandodo</h1>
   <button type="button" class="rond" id="goRegl" aria-label="Réglages"><svg class="ic" aria-hidden="true"><use href="#i-regles"/></svg></button>
 </header>
 
 <main>
-  <section class="vue on" id="v-jour" aria-label="Aujourd’hui">
-    <div class="gauche"><div class="carte phare" id="phare" data-appui></div>
-    <button type="button" class="btn large" data-ajout><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Noter un devoir</button></div>
-    <div class="droit">
-      <div class="deborde" id="deborde" hidden></div>
-      <h2>Ma journée</h2>
-      <ol class="fil" id="fil"></ol>
-    </div>
-  </section>
-  <section class="vue" id="v-devoirs" aria-label="Devoirs">
-    <button type="button" class="btn soleil large" data-ajout data-appui><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Noter un devoir</button>
-    <div id="listeD"></div>
-  </section>
-  <section class="vue" id="v-semaine" aria-label="Semaine">
-    <div class="sept" id="sept" role="group" aria-label="Choisir un jour" data-appui></div>
-    <h2 id="jTitre"></h2>
-    <ol class="fil" id="filJ"></ol>
-    <h2>Mon emploi du temps</h2>
-    <div class="carte" id="edt"></div>
-  </section>
+  <section class="carte phare" id="phare" aria-live="polite"></section>
+  <p class="etat" id="etat"></p>
+  <div id="nouveau" role="status"></div>
+  <button type="button" class="btn large" id="goAjout"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter une activité</button>
+  <details id="jour"><summary>Toute la journée</summary>
+    <div class="pas"><button type="button" class="rond" id="jAv" aria-label="Jour d’avant"><svg class="ic" aria-hidden="true"><use href="#i-gauche"/></svg></button><b id="jNom"></b><button type="button" class="rond" id="jAp" aria-label="Jour d’après"><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button></div>
+    <ol class="fil" id="fil"></ol></details>
 </main>
-
 <div id="sol" aria-hidden="true"></div>
-<nav aria-label="Pages">
-  <button type="button" data-v="jour" class="on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-jour"/></svg>Aujourd’hui</button>
-  <button type="button" data-v="devoirs"><svg class="ic" aria-hidden="true"><use href="#i-devoirs"/></svg>Devoirs</button>
-  <button type="button" data-v="semaine"><svg class="ic" aria-hidden="true"><use href="#i-semaine"/></svg>Semaine</button>
-</nav>
-<div id="compagnon" hidden><button type="button" id="coBtn" aria-label="Le panda : touche-le, il te dit la suite"><span id="coSvg"></span></button><div class="bulle" id="coBulle" role="status"></div></div>
+
+<div id="compagnon" hidden><span id="coSvg"></span><button type="button" id="coBtn" aria-label="Le panda"></button><div class="bulle" id="coBulle" role="status"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<dialog id="dAjout" aria-labelledby="aT">
-  <form id="fAjout" autocomplete="off">
-    <div class="haut"><h2 id="aT">Noter un devoir</h2><button type="button" class="rond" data-ferme aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
-    <div id="aPhraseB"><label for="aPhrase">Écris comme tu parles</label><input id="aPhrase" type="text" maxlength="160" placeholder="Contrôle de maths jeudi, 1h" enterkeyhint="done"></div>
-    <div class="deux" role="radiogroup" aria-label="Type"><label><input type="radio" name="type" value="devoir" checked><span>Devoir</span></label><label><input type="radio" name="type" value="controle"><span>Contrôle</span></label></div>
-    <label for="aMat">Matière</label><input id="aMat" type="text" list="mats" maxlength="40" required><datalist id="mats"></datalist>
-    <label for="aQuoi">Quoi <small>(si tu veux)</small></label><input id="aQuoi" type="text" maxlength="160" placeholder="Ex 12 et 13 p. 45">
-    <label for="aPour">Pour quand</label><div class="puces" id="aJours" role="group" aria-label="Jours proches"></div><input id="aPour" type="date" required>
-    <p class="lab" id="aDL">Ça prendra combien de temps, à peu près ?</p><div class="puces" id="aDuree" role="group" aria-labelledby="aDL"></div>
-    <p class="aide" id="aAide"></p>
-    <button class="btn soleil large" id="aOk">C’est noté</button>
-    <button type="button" class="lien" id="aSuppr" hidden>Supprimer ce devoir</button>
-  </form>
-</dialog>
-
-<dialog id="dRegl" aria-labelledby="rT">
-  <div class="haut"><h2 id="rT">Réglages</h2><button type="button" class="rond" data-ferme aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-croix"/></svg></button></div>
-  <h3>Les rappels du panda</h3>
-  <div id="rRappels"></div>
-  <button type="button" class="btn soleil large" id="rAgenda"><svg class="ic" aria-hidden="true"><use href="#i-cloche"/></svg>Les mettre dans mon agenda</button>
-  <p class="aide">L’agenda du téléphone sonne même quand Pandodo est fermé. À refaire si tu changes tes horaires ; supprime les anciens avant.</p>
-  <button type="button" class="btn large" id="rNotif">Autoriser les notifications</button>
-  <p class="aide" id="rNotifA">Elles arrivent tant que Pandodo reste ouvert, même derrière une autre page.</p>
-  <h3>Mon rythme</h3>
-  <div class="champs" id="rChamps"></div>
-  <h3>Mes données</h3>
-  <p class="aide">Tout reste sur cet appareil. Rien n’est envoyé, il n’y a pas de compte.</p>
-  <button type="button" class="lien" id="rEfface">Tout effacer</button>
-</dialog>
-
+<dialog id="dAjout" aria-labelledby="aT"><form id="fAjout" autocomplete="off"></form></dialog>
+<dialog id="dRegl" aria-labelledby="rT"></dialog>
 <dialog id="dArrivee" class="plein" aria-labelledby="arT"><form id="fArrivee" autocomplete="off"></form></dialog>
-<dialog id="dHeures" aria-labelledby="hT"><form id="fHeures" autocomplete="off"></form></dialog>
-
-<div id="focus" hidden role="dialog" aria-modal="true" aria-labelledby="foT">
-  <p class="date" id="foQuoi"></p><h2 id="foT"></h2>
-  <div class="scene"><div class="bambou" id="bambou" aria-hidden="true"></div><div class="minute"><output id="foM">00:00</output><p id="foTxt"></p></div><img id="foP" src="persos/panda.webp" alt="" width="320" height="320"></div>
-  <p class="conseil" id="foC"></p>
-  <div class="actions" id="foB"></div>
-</div>
+<dialog id="dEdt" class="plein" aria-labelledby="eT"><form id="fEdt" autocomplete="off"></form></dialog>
+<input type="file" id="ficPhoto" accept="image/*" hidden>
+<input type="file" id="ficIcs" accept=".ics,text/calendar" hidden>
 
 <script src="plan.js"></script>
+<script src="trajet.js"></script>
+<script src="veille.js"></script>
+<script src="photo.js"></script>
 <script src="persos.js"></script>
 <script src="mascotte/pantin.js"></script>
 <script src="mascotte/peints.js"></script>

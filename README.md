@@ -1,49 +1,58 @@
 # Pandodo (nom provisoire)
 
-Une appli web pour organiser ses journées de collégien ou de lycéen. On note un devoir comme on le dirait
-(« contrôle de maths jeudi, 1h »), elle le place dans la semaine, et un panda le rappelle au bon moment.
+Un emploi du temps qui te dit **quand partir**. Un seul écran, pour collégiens et lycéens : « Pars à 7 h 32 ».
+Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 
-Pas de serveur, pas de compte, pas de dépendance : tout reste dans le navigateur de l'appareil.
+## Ce qu'il fait
 
-## Ce qu'elle fait
+- **Emploi du temps** : lien iCal d'École Directe ou de Pronote (relu tout seul), photo ou capture (lue sur l'appareil), fichier `.ics`, ou à la main.
+- **Trajet** : bus, métro, train avec retards, suppressions, travaux et trajet de rechange ; ou un temps fixe à pied, à vélo, en voiture.
+- **Activités** : « Judo le mardi de 18h à 19h30 », avec trajet et préparation. Le temps libre est ce qui reste vraiment.
+- **Rappels** : debout, départ, activités, temps libre ; sac et dodo si on veut.
+- **Même appli fermée**, si on l'accepte : un petit serveur envoie les notifications.
 
-- **Aujourd'hui** : une seule chose à faire en grand, puis le fil de la journée (cours, travail, sac, dodo).
-- **Devoirs** : ajout en une phrase ; un contrôle est coupé en petites séances étalées jusqu'à la veille.
-- **Semaine** : le travail prévu par jour, les horaires, les activités, les vacances, l'import d'un `.ics` (Pronote, si l'établissement l'autorise).
-- **Travailler** : un minuteur plein écran, un bambou qui pousse, un conseil de méthode.
-- **Rappels** : matin, après les cours, avant chaque séance, sac, coucher.
+## Ce qui n'est pas encore vérifié
 
-## La limite des rappels
+- Le lien iCal d'**École Directe** : décrit par des sources non officielles, jamais essayé sur un vrai compte. L'établissement peut ne pas l'activer.
+- Les notifications et la relecture sur le **vrai serveur** : essayées avec un faux rangement et de faux envois, pas encore en ligne.
+- De vrais téléphones, une vraie photo d'emploi du temps. Sur iPhone, l'appli doit être ajoutée à l'écran d'accueil.
+- Le temps réel des bus dépend des réseaux : le 24/12/2026 au soir, présent à Bordeaux, Lyon, Poitiers, Paris, Nantes, Rennes, Toulouse ; absent à Lille, Marseille, Agen, Limoges, Niort. Sans direct, l'appli le dit et montre les horaires prévus.
 
-Un site sans serveur ne peut pas sonner quand il est fermé. Donc :
+## Gratuit
 
-1. page ouverte : le panda parle ; page ouverte mais derrière une autre : notification (si elle est autorisée) ;
-2. page fermée : « Les mettre dans mon agenda » crée un fichier `.ics` avec alarmes, que l'agenda du téléphone fait sonner.
-   Ces rappels ont des heures fixes : à refaire quand les horaires changent. **Pas encore essayé sur un vrai téléphone.**
-3. de vraies notifications, appli fermée, demanderaient un petit serveur.
+Hébergement prévu : Netlify, formule gratuite (300 crédits par mois pour tout le compte ; à la limite le site se met en pause, rien n'est facturé).
+Une mise en ligne coûte 15 crédits : regrouper les changements. `veille.mjs` tourne chaque minute : regarder la consommation la première semaine,
+et passer à `*/2 * * * *` si besoin. 100 appareils au plus (`PLACES` dans `serveur/garde.mjs`).
 
-L'appli ne peut pas bloquer le téléphone : un site n'en a pas le droit.
+[Transitous](https://transitous.org/api/) est gratuit pour les projets non commerciaux ; au-delà d'environ 720 demandes par jour il faut les prévenir.
+Un élève qui prend le bus en fait une cinquantaine. **Si Pandodo devient payant, il faudra une autre source.**
+
+## Les données
+
+Sur l'appareil (`localStorage`, clé `pandodo.etat`). Si les alertes sont activées, une copie sans le nom est gardée dans Netlify Blobs ;
+elle est effacée quand on les coupe, ou après 60 jours sans ouvrir l'appli. Jamais de mot de passe. Le lien d'emploi du temps n'est jamais écrit dans les journaux.
 
 ## Les fichiers
 
 | Fichier | Rôle |
 | --- | --- |
-| `plan.js` | Les calculs : planning, journée, rappels, lecture d'une phrase, `.ics`. Sans écran. |
-| `app.js` | Les écrans, le minuteur, l'envoi des rappels. |
-| `style.css`, `ciel.js` | L'habillage ; le ciel suit l'heure. |
-| `persos.js`, `persos/`, `mascotte/` | Le panda et ses mouvements. |
-| `sw.js` | Hors connexion. **Changer le numéro de `pandodo-v1` à chaque mise en ligne.** |
-
-Les données sont dans `localStorage`, clé `pandodo.etat`.
+| `plan.js` | La journée, l'heure de départ, les rappels, les changements, la phrase tapée, le `.ics`. Sans écran. |
+| `trajet.js` | Le bus : quel trajet, quel problème, quand redemander. |
+| `veille.js` | Ce que l'appli et le serveur font tous les deux. |
+| `photo.js`, `lecture/` | La lecture d'une photo ([Tesseract](https://github.com/naptha/tesseract.js), Apache 2.0). |
+| `app.js`, `index.html`, `style.css`, `ciel.js` | L'écran ; le ciel suit l'heure. |
+| `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute. |
+| `persos.js`, `persos/`, `mascotte/` | Le panda. |
+| `sw.js` | Hors connexion et notifications. **Changer le numéro de `pandodo-v2` à chaque mise en ligne.** |
 
 ## Essayer
 
-    python3 -m http.server     # puis http://localhost:8000
-    node tests/plan.cjs        # les calculs
-    node tests/ecran.cjs       # un vrai navigateur (demande playwright)
+    npm install
+    npm test                   # calculs, serveur, vrai navigateur (demande playwright)
+    python3 -m http.server     # puis http://localhost:8000 (sans le serveur : ni lien, ni alertes)
 
-`?quand=2027-01-11T17:25` fait croire à l'appli qu'il est cette heure-là : pratique pour voir un rappel.
+`?quand=2027-01-11T07:25` fait croire à l'appli qu'il est cette heure-là. `tests/exemple-photo.png` est un emploi du temps inventé.
 
 ## Avant de mettre en ligne
 
-Écrire les mentions légales, et essayer les rappels d'agenda sur un iPhone et un Android.
+Écrire les mentions légales, puis essayer sur un vrai téléphone : le lien, une photo, une notification appli fermée.

@@ -1,0 +1,47 @@
+/* Qui prévenir, et quand. « boite » est le rangement (Netlify Blobs en ligne, un simple objet dans les essais) :
+   a/<id> = l'abonné ; t/<heure>/<id> = « va le voir à cette heure-là ». Une fiche t/ en double ne gêne pas : chaque rappel n'est dit qu'une fois. */
+import { createHash } from 'node:crypto';
+import P from '../plan.js';
+import VEILLE from '../veille.js';
+import { lisLien, Refus } from './relais.mjs';
+
+export const PLACES = 100, OUBLI = 60 * 864e5; // le gratuit a une limite : 100 appareils ; oublié après 60 jours sans ouvrir l'appli
+const SERVICES = /^(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
+export const idDe = s => createHash('sha256').update(s).digest('hex').slice(0, 32);
+const fiche = (t, id) => `t/${String(t).padStart(15, '0')}/${id}`, S = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', L = (v, n) => Array.isArray(v) ? v.slice(0, n).filter(x => x && typeof x === 'object') : [], N = (v, a, b, d) => Number.isFinite(+v) ? Math.max(a, Math.min(b, Math.round(+v))) : d;
+const H = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : '08:00', J = v => /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v) ? v : '';
+
+export function abonnement(s) { let u; try { u = new URL(s.endpoint) } catch (e) { throw new Refus('abonnement') } if (u.protocol !== 'https:' || u.port || !SERVICES.test(u.hostname) || s.endpoint.length > 1000 || !s.keys || !/^[\w-]{80,100}=*$/.test(s.keys.p256dh) || !/^[\w-]{20,30}=*$/.test(s.keys.auth)) throw new Refus('abonnement'); return { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } } }
+/* on ne garde que ce qui sert à prévenir, à la bonne forme */
+export function etat(e) {
+  const D = P.DEFAUT(), c = x => ({ de: H(x.de), a: H(x.a), nom: S(x.nom, 60), ou: S(x.ou, 30) }), lieu = x => x && S(x.p, 200) ? { p: S(x.p, 200), nom: S(x.nom, 100) } : null, r = e.regl || {}, de = e.bus && lieu(e.bus.de), vers = e.bus && lieu(e.bus.vers);
+  const o = { ...D, cours: L(e.cours, 150).map(x => ({ ...c(x), j: N(x.j, 0, 6, 0), s: x.s === 'A' || x.s === 'B' ? x.s : '' })), activites: L(e.activites, 60).map(x => ({ ...c(x), j: N(x.j, 0, 6, 0), ...(J(x.date) ? { date: x.date } : {}), trajet: N(x.trajet, 0, 240, 0), prep: N(x.prep, 0, 240, 0) })), notes: L(e.notes, 100).map(x => ({ id: S(x.id, 20), txt: S(x.txt, 140), j: J(x.j), h: H(x.h), fait: !!x.fait })), vacances: J(e.vacances), semA: J(e.semA), lien: S(e.lien, 800), maj: N(e.maj, 0, 9e15, 0), bus: de && vers ? { de, vers, marge: N(e.bus.marge, 0, 60, 5) } : null,
+    regl: { prep: N(r.prep, 0, 240, 45), trajet: N(r.trajet, 0, 240, 20), sac: H(r.sac), dodo: H(r.dodo) } };
+  for (const k in D.rappels) o.rappels[k] = !!(e.rappels || {})[k]; const js = Object.keys(e.dates || {}).filter(J).slice(0, 400); if (js.length) { for (const j of js) o.dates[j] = L(e.dates[j], 20).map(c); if (Array.isArray(e.plage) && J(e.plage[0]) && J(e.plage[1])) o.plage = [e.plage[0], e.plage[1]] } return o;
+}
+const zone = z => { try { new Intl.DateTimeFormat('fr', { timeZone: z }); return S(z, 60) || 'Europe/Paris' } catch (e) { return 'Europe/Paris' } };
+
+export async function inscris(boite, corps, t = Date.now()) {
+  const sub = abonnement(corps.sub || {}), id = idDe(sub.endpoint), v = await boite.lis('a/' + id); if (!v && (await boite.liste('a/')).length >= PLACES) throw new Refus('complet');
+  const E = etat(corps.etat || {}); if (v) { E.envoyes = v.E.envoyes; if (v.E.lien && v.E.lien === E.lien && v.E.maj > E.maj) { E.dates = v.E.dates; E.plage = v.E.plage; E.maj = v.E.maj } if (JSON.stringify(v.E.bus) === JSON.stringify(E.bus)) E.routes = v.E.routes }
+  else { process.env.TZ = zone(corps.tz); VEILLE.dus(E, new Date(t), 0) } // ce qui est déjà passé aujourd'hui ne sonne pas
+  await boite.mets('a/' + id, { sub, tz: zone(corps.tz), vu: t, E, mem: {} }); await boite.mets(fiche(t, id), 1); return id;
+}
+export async function oublie(boite, endpoint) { await boite.ote('a/' + idDe(String(endpoint))) }
+
+/* un élève : relit, regarde le bus, prévient. Rend l'heure du prochain passage, ou 0 s'il faut l'oublier */
+async function visite(boite, id, pousse, d, outils) {
+  const a = await boite.lis('a/' + id); if (!a) return 0; const E = a.E, dit = []; if (+d - a.vu > OUBLI) { await boite.ote('a/' + id); return 0 }
+  if (E.lien && +d - Math.max(E.maj, a.essai || 0) > 18 * 6e4 && d.getHours() * 60 + d.getMinutes() >= 330) { a.essai = +d; try { const ch = VEILLE.emploi(E, await lisLien(E.lien, outils.lien), d); if (ch.length) dit.push({ k: 'change', titre: 'Ton emploi du temps a changé', txt: ch.slice(0, 2).map(c => { const q = P.quand(c.j, P.iso(d)); return q[0].toUpperCase() + q.slice(1) + ' : ' + c.txt }).join(' ') }) } catch (e) { if (!(e instanceof Refus)) throw e } }
+  const b = await VEILLE.bus(E, d, outils.fetch, a.mem); if (b) dit.push(b); dit.push(...VEILLE.dus(E, d, 12)); E.nouveau = [];
+  /* noter avant d'envoyer : mieux vaut un rappel perdu que deux. Et ne pas écraser un changement fait pendant ce temps */
+  const v = await boite.lis('a/' + id); if (!v) return 0; const suite = VEILLE.prochain(E, d); if (v.vu !== a.vu) { v.E.envoyes = { ...v.E.envoyes, ...E.envoyes }; await boite.mets('a/' + id, v) } else await boite.mets('a/' + id, a);
+  for (const r of dit) { const e = await pousse(a.sub, { k: r.k, titre: r.titre, txt: r.txt }); if (e === 'parti') { await boite.ote('a/' + id); return 0 } } return suite;
+}
+export async function tour(boite, pousse, t = Date.now(), outils = {}) {
+  const lim = fiche(t + 1000, ''), l = (await boite.liste('t/')).filter(k => k < lim).sort(), ids = [...new Set(l.map(k => k.split('/')[2]))].slice(0, 60), zones = {}; let n = 0;
+  for (const id of ids) { const a = await boite.lis('a/' + id); if (a) (zones[a.tz] = zones[a.tz] || []).push(id) }
+  /* le fuseau est réglé pour tout le programme : une zone après l'autre, les élèves d'une zone par dix */
+  for (const z in zones) { process.env.TZ = z; for (let i = 0; i < zones[z].length; i += 10) await Promise.all(zones[z].slice(i, i + 10).map(async id => { let s = 0; try { s = await visite(boite, id, pousse, new Date(t), outils); n++ } catch (e) { s = t + 10 * 6e4; console.error('visite ratée', e.name) } if (s) await boite.mets(fiche(Math.max(s, t + 6e4), id), 1) })) }
+  for (const k of l) if (ids.includes(k.split('/')[2])) await boite.ote(k); return n;
+}

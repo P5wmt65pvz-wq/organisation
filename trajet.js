@@ -27,7 +27,7 @@
     let souci = '', grave = false; const o = { cible, dep: '', txt: '', souci: '', grave: false, autre: '', infos: [], direct: reels.some(i => i.direct), maj: mnt };
     if (!best) { const tard = reels.filter(i => !i.annule && !i.pied && i.dep > mnt - 2 * MN).sort((a, b) => a.arr - b.arr)[0]; if (!hab && !tard) return null; // rien trouvé : on garde le temps habituel
       return { ...o, grave: true, souci: tard ? `Aucun trajet n’arrive à l’heure. Le plus tôt : ${dit(tard)}, arrivée à ${heure(tard.arr).replace(':', ' h ')}.` : 'Aucun trajet trouvé en ce moment. Préviens le collège ou le lycée.', dep: tard ? heure(tard.dep) : heure(hab.dep), txt: tard ? dit(tard) + '.' : '' } }
-    if (hab && best.cle !== hab.cle) { const avant = Math.round((hab.dep - best.dep) / MN), q = !mien || mien.annule ? 'ne passe pas' : mien.retard > 0 ? `a ${mien.retard} min de retard` : ''; if (q) { souci = `Le ${hab.nom} de ${hm(hab.prevu)} ${q}.${avant > 0 ? ` Pars ${avant} min plus tôt.` : ''}`; grave = true } }
+    if (hab && best.cle !== hab.cle) { const avant = Math.round((hab.dep - best.dep) / MN), q = !mien || mien.annule ? 'ne passe pas' : mien.retard > 0 ? `a ${mien.retard} min de retard` : ''; if (q) { souci = `${/^Ligne/.test(hab.nom) ? 'La' : 'Le'} ${hab.nom[0].toLowerCase() + hab.nom.slice(1)} de ${hm(hab.prevu)} ${q}.${avant > 0 ? ` Pars ${avant} min plus tôt.` : ''}`; grave = true } }
     else if (best.retard >= 3) souci = `${best.nom} : ${best.retard} min de retard, tu arrives quand même à l’heure.`;
     return { ...o, dep: heure(best.dep), txt: dit(best) + '.', souci, grave, autre: autre ? `${dit(autre)}, départ à ${hm(heure(autre.dep))}` : '', infos: best.infos.slice(0, 2) };
   }
@@ -39,7 +39,7 @@
   /* quand redemander : toutes les 4 min dans l'heure et demie avant le départ, sinon toutes les 3 h ; jamais plus de 2 jours à l'avance */
   function aFaire(E, auj, mnt) {
     if (!E.bus || !E.bus.de || !E.bus.vers) return null;
-    for (const j of [auj, P.plus(auj, 1)]) { const c = P.coursDu(E, j)[0]; if (!c) continue; const m = mnt.getHours() * 60 + mnt.getMinutes(); if (j === auj && m >= P.min(c.de)) continue; const r = E.routes[j], dep = P.min(c.de) - P.allerDu(E, j) + (j === auj ? 0 : 1440), age = r ? (mnt - r.maj) / MN : 1e9; return !r || r.cible !== c.de || age >= (dep - m < 90 + E.regl.prep ? 4 : 180) ? { j, cible: c.de } : null }
+    for (const j of [auj, P.plus(auj, 1)]) { const c = P.coursDu(E, j)[0]; if (!c) continue; const m = mnt.getHours() * 60 + mnt.getMinutes(); if (j === auj && m >= P.min(c.de)) continue; const r = E.routes[j]; if (j === auj && r && r.dep && r.cible === c.de && m >= P.min(r.dep)) continue; /* déjà parti : on ne change plus d'avis */ const dep = P.min(c.de) - P.allerDu(E, j) + (j === auj ? 0 : 1440), proche = dep - m < 90 + E.regl.prep, age = r ? (mnt - Math.max(r.maj, r.essai || 0)) / MN : 1e9; return !r || r.cible !== c.de || age >= (proche || !r.maj ? 4 : 180) ? { j, cible: c.de } : null }
     return null;
   }
   racine.TRAJET = { cherche, lis, compare, calcule, aFaire };
