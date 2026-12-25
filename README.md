@@ -1,6 +1,7 @@
 # Pandodo (nom provisoire)
 
-Un emploi du temps qui te dit **quand partir**. Un seul écran, pour collégiens et lycéens : « Pars à 7 h 32 ».
+Un emploi du temps qui te dit **quand partir**, pour collégiens et lycéens : « Pars à 7 h 32 ».
+Quatre onglets : Accueil (le prochain départ), Cours (la semaine), Notes (la moyenne), Panda (ses couleurs).
 Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 
 ## Ce qu'il fait
@@ -10,6 +11,9 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - **Activités** : « Judo le mardi de 18h à 19h30 », avec trajet et préparation. Le temps libre est ce qui reste vraiment.
 - **Le calcul visible** : debout, pars, arrive, cours. On touche pour changer ses temps.
 - **« Je pars ! »** : chaque matin à l'heure compte et donne des couleurs au panda. Rien à acheter, pas de pub.
+- **À faire** : « Exercice 12 pour jeudi », rappelé la veille à 18 h.
+- **Notes**, écrites à la main : moyenne avec coefficients, « Et si j'avais… », et la note à viser aux épreuves pour une mention. Elles ne quittent jamais l'appareil.
+- **Un exemple** pour regarder sans rien remplir : tout y est inventé, et l'écran le dit.
 - **Envoyer à ma classe** : un lien qui contient les cours (après le « # », donc jamais reçu par le serveur). Ni nom, ni arrêts, ni activités.
 - **Rappels** : debout, départ, activités, temps libre ; sac et dodo si on veut.
 - **Même appli fermée**, si on l'accepte : un petit serveur envoie les notifications.
@@ -18,6 +22,7 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 
 - Le chemin **Pronote** vient de l'aide d'Index Éducation, mais ses menus changent selon les versions. Le lien iCal d'**École Directe** : décrit par des sources non officielles, jamais essayé sur un vrai compte. L'établissement peut ne pas l'activer.
 - Les notifications et la relecture sur le **vrai serveur** : essayées avec un faux rangement et de faux envois, pas encore en ligne.
+- La note à viser est une **estimation** : contrôle continu 40 %, épreuves 60 %, avec une moyenne simple à la place des vrais coefficients d'examen. Seuils 12, 14, 16 et 18 : Code de l'éducation, art. D334-11 pour le bac ; pour le brevet 2027, seuls des sites non officiels ont été lus.
 - De vrais téléphones, une vraie photo d'emploi du temps. Sur iPhone, l'appli doit être ajoutée à l'écran d'accueil.
 - Le temps réel des bus dépend des réseaux : le 24/12/2026 au soir, présent à Bordeaux, Lyon, Poitiers, Paris, Nantes, Rennes, Toulouse ; absent à Lille, Marseille, Agen, Limoges, Niort. Sans direct, l'appli le dit et montre les horaires prévus.
 
@@ -40,13 +45,14 @@ elle est effacée quand on les coupe, ou après 60 jours sans ouvrir l'appli. Ja
 | Fichier | Rôle |
 | --- | --- |
 | `plan.js` | La journée, l'heure de départ, les rappels, les changements, la phrase tapée, le `.ics`. Sans écran. |
+| `moyenne.js` | Les moyennes, « et si », les mentions. Sans écran. |
 | `trajet.js` | Le bus : quel trajet, quel problème, quand redemander. |
 | `veille.js` | Ce que l'appli et le serveur font tous les deux. |
 | `photo.js`, `lecture/` | La lecture d'une photo ([Tesseract](https://github.com/naptha/tesseract.js), Apache 2.0). |
 | `app.js`, `index.html`, `style.css`, `ciel.js` | L'écran ; le ciel suit l'heure. |
 | `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute. |
 | `persos.js`, `persos/`, `mascotte/` | Le panda et ses couleurs. |
-| `sw.js` | Hors connexion et notifications. **Changer le numéro de `pandodo-v2` à chaque mise en ligne.** |
+| `sw.js` | Hors connexion et notifications. **Changer le numéro de `pandodo-v4` à chaque mise en ligne.** |
 
 ## Essayer
 

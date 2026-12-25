@@ -16,7 +16,7 @@
   const dure = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + deux(m % 60) : '');
   const quand = (s, auj) => { const n = ecart(auj, s); return n < 0 ? 'en retard' : n === 0 ? 'aujourd’hui' : n === 1 ? 'demain' : n < 7 ? JOURS[sem(s)] : JOURS[sem(s)].slice(0, 3) + '. ' + jourDe(s).getDate() + ' ' + MOIS[jourDe(s).getMonth()] };
 
-  const DEFAUT = () => ({ v: 2, nom: '', cours: [], dates: {}, plage: null, lien: '', maj: 0, nouveau: [], activites: [], notes: [], vacances: '', semA: '', bus: null, routes: {}, pret: false,
+  const DEFAUT = () => ({ v: 2, nom: '', cours: [], dates: {}, plage: null, lien: '', maj: 0, nouveau: [], activites: [], notes: [], moy: { l: [], exam: 'brevet', vise: 14 }, vacances: '', semA: '', bus: null, routes: {}, pret: false,
     regl: { prep: 45, trajet: 20, avance: 5, sac: '20:30', dodo: '22:00' }, rappels: { reveil: true, depart: true, activite: true, libre: true, sac: false, dodo: false }, envoyes: {} });
 
   /* ---------- ce qui est fixe un jour donné ---------- */

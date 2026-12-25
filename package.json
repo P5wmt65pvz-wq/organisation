@@ -2,6 +2,6 @@
   "name": "pandodo",
   "private": true,
   "license": "UNLICENSED",
-  "scripts": { "test": "node tests/plan.cjs && node tests/serveur.mjs && node tests/ecran.cjs", "build": "node construire.mjs" },
+  "scripts": { "test": "node tests/plan.cjs && node tests/moyenne.cjs && node tests/serveur.mjs && node tests/ecran.cjs", "build": "node construire.mjs" },
   "dependencies": { "@netlify/blobs": "11.1.15", "web-push": "4.0.0" }
 }

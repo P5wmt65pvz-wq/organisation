@@ -1,7 +1,7 @@
 /* La lumière de l'appli suit le vrai soleil : heure, date, latitude de la France. Chargé dans l'en-tête pour éviter un éclair au démarrage.
    Essais : ?heure=21.5  ?jour=04-01  ?lumiere=nuit */
 const CIEL = (() => {
-  const R = Math.PI / 180, q = new URLSearchParams(location.search), COULEUR = { jour: '#8FD3FF', matin: '#FFD3A1', soir: '#F7A07A', nuit: '#1B2459' };
+  const R = Math.PI / 180, q = new URLSearchParams(location.search), COULEUR = { jour: '#10305E', matin: '#3B2058', soir: '#2E1D55', nuit: '#0D1233' };
   function maintenant() {
     const d = typeof maint === 'function' ? maint() : new Date(), j = q.get('jour'), h = q.get('heure');
     if (/^\d\d-\d\d$/.test(j || '')) d.setMonth(+j.slice(0, 2) - 1, +j.slice(3));
@@ -27,9 +27,7 @@ const CIEL = (() => {
     return { fete: m >= 1201 || m <= 106, tombe: m >= 1221 || m <= 105 ? 'neige' : m >= 925 && m <= 1130 ? 'feuille' : m >= 325 && m <= 430 ? 'petale' : '', poisson: m === 401 };
   }
   function applique() {
-    const d = maintenant(), h = d.getHours() + d.getMinutes() / 60, s = soleil(d), m = moment(d), e = document.documentElement; e.dataset.ciel = m;
-    /* les ombres tournent dans la journée : à gauche le matin, à droite le soir */
-    e.style.setProperty('--ox', (m === 'nuit' ? 0 : Math.max(-4, Math.min(4, (h - s.midi) / (s.coucher - s.midi) * 4))).toFixed(1) + 'px');
+    const m = moment(), e = document.documentElement; e.dataset.ciel = m;
     const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = COULEUR[m]; return m;
   }
   applique(); return { maintenant, soleil, moment, saison, applique };
