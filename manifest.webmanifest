@@ -1,0 +1,2 @@
+{"name":"Pandodo, pars à l’heure","short_name":"Pandodo","description":"Ton emploi du temps te dit quand partir : trajet, bus en retard et cours annulés compris.","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#10305E","theme_color":"#10305E","lang":"fr",
+"icons":[{"src":"icone-192.png","sizes":"192x192","type":"image/png"},{"src":"icone-512.png","sizes":"512x512","type":"image/png"},{"src":"icone-512-masque.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
