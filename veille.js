@@ -13,7 +13,7 @@
   }
   /* le bus : une demande si c'est le moment. Rend l'alerte à dire tout de suite, s'il y en a une */
   let memoire = {}; async function bus(E, d, f, mem) {
-    const auj = P.iso(d), q = T.aFaire(E, auj, d); if (!q) return null; const vieux = E.routes[q.j]; let r;
+    const auj = P.iso(d), q = T.aFaire(E, auj, d); if (!q || P.autreMaison(E, q.j)) return null; const vieux = E.routes[q.j]; let r;
     try { r = await T.calcule({ ...E.bus, marge: E.regl.avance ?? 5 }, q.j, q.cible, +d, mem || memoire, f) } catch (e) { E.routes[q.j] = { ...(vieux && vieux.cible === q.cible ? vieux : { cible: q.cible, dep: '', maj: 0 }), essai: +d }; return null }
     for (const j in E.routes) if (j < auj) delete E.routes[j]; E.routes[q.j] = r || { cible: q.cible, dep: '', maj: +d };
     if (r && !r.grave) E.regl.trajet = Math.max(1, P.min(q.cible) - P.min(r.dep) - (E.regl.avance || 0)); // le temps habituel, sans l'avance

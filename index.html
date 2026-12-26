@@ -4,8 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pandodo, pars à l’heure</title>
-<meta name="claude:search" content="Application en français pour collégiens et lycéens : elle lit l’emploi du temps (lien École Directe ou Pronote, photo, ou à la main) et dit à quelle heure partir, trajet, préparation et retards de bus compris. Quatre onglets : le prochain départ, les cours, la moyenne avec « et si j’avais… », et un panda à colorer.">
+<meta name="claude:search" content="Application en français pour collégiens et lycéens : elle lit l’emploi du temps (lien École Directe ou Pronote, photo, ou à la main) et dit à quelle heure partir, trajet, préparation et retards de bus compris. Cinq onglets : les cours et les devoirs, la moyenne avec « et si j’avais… », le prochain départ, un panda à colorer, et les pauses en commun avec ses potes.">
 <meta name="description" content="Ton emploi du temps te dit quand partir : trajet, bus en retard et cours annulés compris.">
+<meta property="og:title" content="Pandodo, pars à l’heure">
+<meta property="og:description" content="Ton emploi du temps te dit quand partir : trajet, bus en retard et cours annulés compris.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#10305E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
@@ -19,9 +24,11 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 <script src="ciel.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-vue="accueil">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-regles" viewBox="0 0 24 24"><path d="M3 7h9.500M19.500 7H21M3 17h1.500M11.500 17H21"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
+  <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></symbol>
+  <symbol id="i-potes" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.4-3.800 3-5.500 6.500-5.500s6.100 1.700 6.500 5.500M15.500 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2 .8 3.200 2.500 3.500 5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.500v15M4.500 12h15"/></symbol>
   <symbol id="i-croix" viewBox="0 0 24 24"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.500 12.800l5 5L19.500 7"/></symbol>
@@ -49,7 +56,7 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 
 <header class="tete">
   <img src="icone-180.png" alt="" width="42" height="42">
-  <div class="nom"><h1>Pandodo</h1><p id="date"></p></div>
+  <div class="nom"><h1 id="titre">Pandodo</h1><p id="date"></p></div>
   <button type="button" class="pilule" id="goPanda" hidden><svg class="ic" aria-hidden="true"><use href="#i-bambou"/></svg><b></b></button>
   <button type="button" class="rond verre" id="goRegl" aria-label="Réglages"><svg class="ic" aria-hidden="true"><use href="#i-regles"/></svg></button>
 </header>
@@ -60,16 +67,23 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
     <div class="phare" id="phare" aria-live="polite"></div>
     <p class="etat" id="etat"></p>
     <div id="nouveau" role="status"></div>
-    <div class="bento" id="bento"></div>
     <div id="debut"></div>
+    <div id="laJournee"></div>
+    <div id="aNoter"></div>
   </section>
-  <section class="page" id="p-cours" aria-labelledby="jNom" hidden>
-    <div class="semaine"><button type="button" class="rond verre" id="jAv" aria-label="Semaine d’avant"><svg class="ic" aria-hidden="true"><use href="#i-gauche"/></svg></button><p id="sNom"></p><button type="button" class="rond verre" id="jAp" aria-label="Semaine d’après"><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button></div>
-    <div class="jours" id="jours" role="group" aria-label="Jour"></div>
-    <h2 id="jNom"></h2>
-    <ol class="fil" id="fil"></ol>
-    <button type="button" class="btn large" id="goAjout"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter une activité</button>
-    <button type="button" class="btn large creux" id="goClasse"><svg class="ic" aria-hidden="true"><use href="#i-envoi"/></svg>Envoyer à ma classe</button>
+  <section class="page" id="p-cours" aria-label="Emploi du temps" hidden>
+    <div class="segment" role="group" aria-label="Choisir"><button type="button" data-seg="c:cours" aria-pressed="true">Cours</button><button type="button" data-seg="c:faire" aria-pressed="false">À faire</button></div>
+    <div id="cCours" class="deux">
+      <div class="cote"><div class="semaine"><button type="button" class="rond verre" id="jAv" aria-label="Semaine d’avant"><svg class="ic" aria-hidden="true"><use href="#i-gauche"/></svg></button><p id="sNom"></p><button type="button" class="rond verre" id="jAp" aria-label="Semaine d’après"><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button></div>
+      <div class="jours" id="jours" role="group" aria-label="Jour"></div></div>
+      <div class="cote"><h2 id="jNom"></h2>
+      <ol class="fil" id="fil"></ol>
+      <button type="button" class="btn large creux" data-ajout><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter une activité</button></div>
+    </div>
+    <div id="cFaire" class="deux" hidden>
+      <form id="fFaire" class="carte" autocomplete="off"><label for="fTxt">Un devoir ou un contrôle</label><div class="ajoutL"><input type="text" id="fTxt" maxlength="140" enterkeyhint="done" placeholder="Exercice 12 pour jeudi"><button class="btn" aria-label="Ajouter"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div><p class="aide">Je te le rappelle la veille à 18 h.</p></form>
+      <div id="faireL"></div>
+    </div>
   </section>
   <section class="page" id="p-notes" aria-label="Notes" hidden>
     <div class="phare moyenne">
@@ -79,24 +93,27 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
     <div id="mCorps"></div>
   </section>
   <section class="page" id="p-panda" aria-label="Panda" hidden></section>
+  <section class="page" id="p-potes" aria-label="Potes" hidden></section>
 </main>
 <div id="sol" aria-hidden="true"></div>
 <nav class="onglets" aria-label="Menu">
-  <button type="button" data-onglet="accueil" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-maison"/></svg><span>Accueil</span></button>
   <button type="button" data-onglet="cours"><svg class="ic" aria-hidden="true"><use href="#i-jours"/></svg><span>Cours</span></button>
   <button type="button" data-onglet="notes"><svg class="ic" aria-hidden="true"><use href="#i-jauge"/></svg><span>Notes</span></button>
+  <button type="button" data-onglet="accueil" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-maison"/></svg><span>Accueil</span></button>
   <button type="button" data-onglet="panda"><svg class="ic" aria-hidden="true"><use href="#i-panda"/></svg><span>Panda</span></button>
+  <button type="button" data-onglet="potes"><svg class="ic" aria-hidden="true"><use href="#i-potes"/></svg><span>Potes</span></button>
 </nav>
+<div id="tour" role="dialog" aria-label="Le tour" hidden></div>
 
 <div id="compagnon" hidden><span id="coSvg"></span><button type="button" id="coBtn" aria-label="Le panda"></button><div class="bulle" id="coBulle" role="status"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <dialog id="dAjout" aria-labelledby="aT"><form id="fAjout" autocomplete="off"></form></dialog>
-<dialog id="dTemps" aria-labelledby="tT"></dialog>
-<dialog id="dFaire" aria-labelledby="fT"><form id="fFaire" autocomplete="off"></form></dialog>
+<dialog id="dMatin" class="plein" aria-labelledby="tT"></dialog>
+<dialog id="dPote" aria-labelledby="poT"></dialog>
 <dialog id="dMat" aria-labelledby="maT"><form id="fMat" autocomplete="off"></form></dialog>
 <dialog id="dClasse" aria-labelledby="cT"></dialog>
-<dialog id="dRegl" aria-labelledby="rT"></dialog>
+<dialog id="dRegl" class="plein" aria-labelledby="rT"></dialog>
 <dialog id="dArrivee" class="plein" aria-labelledby="arT"><form id="fArrivee" autocomplete="off"></form></dialog>
 <dialog id="dEdt" class="plein" aria-labelledby="eT"><form id="fEdt" autocomplete="off"></form></dialog>
 <input type="file" id="ficPhoto" accept="image/*" hidden>

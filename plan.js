@@ -16,22 +16,46 @@
   const dure = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + deux(m % 60) : '');
   const quand = (s, auj) => { const n = ecart(auj, s); return n < 0 ? 'en retard' : n === 0 ? 'aujourd’hui' : n === 1 ? 'demain' : n < 7 ? JOURS[sem(s)] : JOURS[sem(s)].slice(0, 3) + '. ' + jourDe(s).getDate() + ' ' + MOIS[jourDe(s).getMonth()] };
 
-  const DEFAUT = () => ({ v: 2, nom: '', cours: [], dates: {}, plage: null, lien: '', maj: 0, nouveau: [], activites: [], notes: [], moy: { l: [], exam: 'brevet', vise: 14 }, vacances: '', semA: '', bus: null, routes: {}, pret: false,
-    regl: { prep: 45, trajet: 20, avance: 5, sac: '20:30', dodo: '22:00' }, rappels: { reveil: true, depart: true, activite: true, libre: true, sac: false, dodo: false }, envoyes: {} });
+  const DEFAUT = () => ({ v: 2, nom: '', cours: [], dates: {}, plage: null, lien: '', maj: 0, nouveau: [], activites: [], notes: [], zone: '', moy: { l: [], exam: 'brevet', vise: 14 }, vacances: '', semA: '', bus: null, fixe: null, deux: null, potes: [], style: { panda: true, anim: true, vibre: true, accent: '' }, routes: {}, pret: false,
+    regl: { prep: 45, trajet: 20, avance: 5, trajets: {}, midi: false, sac: '20:30', dodo: '22:00' }, rappels: { reveil: true, depart: true, activite: true, libre: true, sac: false, dodo: false }, envoyes: {} });
 
   /* ---------- ce qui est fixe un jour donné ---------- */
-  const enVacances = (E, j) => !!E.vacances && j < E.vacances; // « vacances » = le jour de la reprise
+  const enVacances = (E, j) => !!E.vacances && j < E.vacances; // « vacances » = le jour de la reprise, réglé à la main
+  /* vacances de métropole : [dernier jour de cours, jour de la reprise]. Source : service-public.gouv.fr/particuliers/vosdroits/F31952 (page vérifiée le 2 septembre 2026).
+     À compléter chaque année. La rentrée 2028 n'est pas annoncée : l'été 2028 s'arrête ici au 31 août. */
+  const VACANCES = {
+    tous: [['2026-10-17', '2026-11-02'], ['2026-12-19', '2027-01-04'], ['2027-07-03', '2027-09-02'], ['2027-10-23', '2027-11-08'], ['2027-12-18', '2028-01-03'], ['2028-07-04', '2028-09-01']],
+    A: [['2027-02-13', '2027-03-01'], ['2027-04-10', '2027-04-26'], ['2028-02-19', '2028-03-06'], ['2028-04-22', '2028-05-09']],
+    B: [['2027-02-20', '2027-03-08'], ['2027-04-17', '2027-05-03'], ['2028-02-05', '2028-02-21'], ['2028-04-08', '2028-04-24']],
+    C: [['2027-02-06', '2027-02-22'], ['2027-04-03', '2027-04-19'], ['2028-02-12', '2028-02-28'], ['2028-04-15', '2028-05-02']] };
+  const PONTS = ['2027-05-07', '2028-05-26', '2028-05-27'], ACADEMIES = { A: 'Besançon, Bordeaux, Clermont-Ferrand, Dijon, Grenoble, Limoges, Lyon, Poitiers', B: 'Aix-Marseille, Amiens, Lille, Nancy-Metz, Nantes, Nice, Normandie, Orléans-Tours, Reims, Rennes, Strasbourg', C: 'Créteil, Montpellier, Paris, Toulouse, Versailles' };
+  const periodes = zone => zone === 'non' ? [] : [...VACANCES.tous, ...(VACANCES[zone] && zone !== 'tous' ? VACANCES[zone] : [])].sort((a, b) => a[0] < b[0] ? -1 : 1);
+  const paques = a => { const g = a % 19, c = Math.floor(a / 100), h = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * g + 15) % 30, i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11)), k = i - (a + Math.floor(a / 4) + i + 2 - c + Math.floor(c / 4)) % 7, m = 3 + Math.floor((k + 40) / 44); return iso(new Date(a, m - 1, k + 28 - 31 * Math.floor(m / 4))) };
+  const ferie = j => { const p = paques(+j.slice(0, 4)); return ['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25'].includes(j.slice(5)) || [1, 39, 50].some(n => plus(p, n) === j) };
+  /* pourquoi il n'y a pas cours ce jour-là. Un calendrier importé qui couvre ce jour a toujours raison */
+  function conge(E, j) {
+    if (enVacances(E, j)) return { nom: 'Vacances', reprise: E.vacances }; if (E.plage && j >= E.plage[0] && j <= E.plage[1]) return null;
+    const v = periodes(E.zone).find(([d, r]) => j > d && j < r); return v ? { nom: 'Vacances', reprise: v[1] } : ferie(j) ? { nom: 'Jour férié' } : PONTS.includes(j) && E.zone !== 'non' ? { nom: 'Pont' } : null;
+  }
   const lundi = j => plus(j, -sem(j));
   const lettre = (E, j) => !E.semA ? '' : Math.round(ecart(E.semA, lundi(j)) / 7) % 2 ? 'B' : 'A'; // semA = un lundi de semaine A
   const trie = l => l.slice().sort((a, b) => min(a.de) - min(b.de));
   function coursDu(E, j) {
-    if (enVacances(E, j)) return [];
+    if (conge(E, j)) return [];
     if (E.plage && j >= E.plage[0] && j <= E.plage[1]) return trie(E.dates[j] || []);
     const L = lettre(E, j); return trie(E.cours.filter(c => c.j === sem(j) && (!c.s || !L || c.s === L)));
   }
   /* minutes entre le départ et le premier cours : le temps habituel, ou l'itinéraire du jour trouvé par trajet.js (routes[jour]) */
-  const routeDu = (E, j) => { const r = E.bus && E.routes && E.routes[j], c = r && r.dep && coursDu(E, j)[0]; return c && c.de === r.cible ? r : null };
-  const allerDu = (E, j) => { const r = routeDu(E, j); return r ? min(r.cible) - min(r.dep) : E.regl.trajet + (E.regl.avance || 0) };
+  /* une semaine sur deux dans l'autre maison (« ref » = un lundi là-bas) ; sinon, un temps propre à certains jours, ou le temps habituel */
+  const autreMaison = (E, j) => !!E.deux && Math.abs(Math.round(ecart(E.deux.ref, lundi(j)) / 7)) % 2 === 0;
+  const trajetDu = (E, j) => autreMaison(E, j) ? E.deux.trajet : E.fixe ? E.fixe.marche + E.fixe.route : !E.bus && (E.regl.trajets || {})[sem(j)] != null ? E.regl.trajets[sem(j)] : E.regl.trajet;
+  /* le bus à heures fixes : le dernier passage qui arrive à temps */
+  function fixeDu(E, j) {
+    if (!E.fixe || autreMaison(E, j)) return null; const c = coursDu(E, j)[0]; if (!c) return null; const { marche, route } = E.fixe, h = E.fixe.h.map(min).filter(h => h + route <= min(c.de) - (E.regl.avance || 0)).sort((a, b) => b - a)[0];
+    return h === undefined || h < marche ? null : { h, dep: h - marche, arr: h + route };
+  }
+  const routeDu = (E, j) => { const r = !autreMaison(E, j) && E.bus && E.routes && E.routes[j], c = r && r.dep && coursDu(E, j)[0]; return c && c.de === r.cible ? r : null };
+  const allerDu = (E, j) => { const r = routeDu(E, j); if (r) return min(r.cible) - min(r.dep); const f = fixeDu(E, j); return f ? min(coursDu(E, j)[0].de) - f.dep : trajetDu(E, j) + (E.regl.avance || 0) };
   const activitesDu = (E, j) => trie(E.activites.filter(c => c.date ? c.date === j : c.j === sem(j)));
 
   /* ---------- la journée, ligne par ligne ----------
@@ -39,11 +63,13 @@
      Si on n'a pas le temps de repasser par la maison entre deux choses, on y va directement (« direct »). */
   const LIBRE = 20;
   function journee(E, j) {
-    const l = [], R = E.regl, c = coursDu(E, j).map(x => ({ k: 'cours', de: min(x.de), a: min(x.a), nom: x.nom || 'Cours', ou: x.ou })), acts = activitesDu(E, j), dodo = min(R.dodo) || 1440, S = [];
-    if (c.length) S.push({ ecole: 1, nom: 'les cours', de: c[0].de, a: Math.max(...c.map(x => x.a)), trajet: allerDu(E, j), rentre: R.trajet, prep: R.prep });
+    const l = [], R = E.regl, c = coursDu(E, j).map(x => ({ k: 'cours', de: min(x.de), a: min(x.a), nom: x.nom || 'Cours', ou: x.ou })), acts = activitesDu(E, j), dodo = min(R.dodo) || 1440, S = [], T = trajetDu(E, j);
+    if (c.length) S.push({ ecole: 1, nom: 'les cours', de: c[0].de, a: Math.max(...c.map(x => x.a)), trajet: allerDu(E, j), rentre: T, prep: R.prep });
     for (const a of acts) S.push({ nom: a.nom, de: min(a.de), a: min(a.a), trajet: a.trajet || 0, rentre: a.trajet || 0, prep: a.prep || 0, ref: a });
     S.sort((a, b) => a.de - b.de); l.push(...c);
-    for (let i = 1; i < c.length; i++) { const de = c[i - 1].a, a = c[i].de; if (a - de >= 30) l.push({ k: 'libre', ecole: 1, de, a, nom: de >= 660 && de <= 810 ? 'Pause de midi' : 'Trou' }) }
+    for (let i = 1; i < c.length; i++) { const de = c[i - 1].a, a = c[i].de, midi = de >= 660 && de <= 810, dep = a - T - (R.avance || 0);
+      if (R.midi && midi && dep - de - T >= LIBRE && !acts.some(x => min(x.de) < a && de < min(x.a))) l.push({ k: 'trajet', midi: 1, retour: 1, de, a: de + T, nom: 'Retour' }, { k: 'libre', midi: 1, de: de + T, a: dep, nom: 'Midi à la maison' }, { k: 'trajet', midi: 1, de: dep, a, nom: 'Départ pour les cours' });
+      else if (a - de >= 30) l.push({ k: 'libre', ecole: 1, de, a, nom: midi ? 'Pause de midi' : 'Trou' }) }
     let libre = c.length && S[0].ecole ? null : 540, avant = null; // un jour sans cours, la journée commence à 9 h
     for (const s of S) {
       const pris = !s.ecole && c.find(x => x.de < s.a && s.de < x.a), dedans = avant && s.de < avant.a;
@@ -69,11 +95,11 @@
   const noms = l => { l = [...new Set(l)]; return l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l[0] || '' };
   const reveil = (E, j) => { const c = coursDu(E, j); return c.length ? min(c[0].de) - allerDu(E, j) - E.regl.prep : null };
   function rappels(E, j, l) {
-    l = l || journee(E, j); const r = [], A = E.rappels, c = l.filter(x => x.k === 'cours'), dir = l.filter(x => x.k === 'activite' && x.direct).map(x => x.nom), met = (k, h, titre, txt, id) => r.push({ k, h: Math.max(0, h), titre, txt, id: id || '' });
+    l = l || journee(E, j); const fx = fixeDu(E, j), r = [], A = E.rappels, c = l.filter(x => x.k === 'cours'), dir = l.filter(x => x.k === 'activite' && x.direct).map(x => x.nom), met = (k, h, titre, txt, id) => r.push({ k, h: Math.max(0, h), titre, txt, id: id || '' });
     if (A.reveil && c.length) met('reveil', reveil(E, j), 'Debout !', `${c[0].nom === 'Cours' ? 'Premier cours' : c[0].nom} à ${hm(c[0].de)}, départ à ${hm(c[0].de - allerDu(E, j))}.${routeDu(E, j) && routeDu(E, j).souci ? ' ' + routeDu(E, j).souci : ''}${dir.length ? ` Prends tes affaires : ${noms(dir)}, tu y vas directement.` : ''}`);
     l.forEach((x, i) => {
       if (x.k === 'trajet' && !x.retour) { const s = l.slice(i + 1).find(y => (y.k === 'cours' || y.k === 'activite') && y.de >= x.a), prev = l.slice(0, i).reverse().find(y => y.k === 'cours' || y.k === 'activite'), h = prev ? Math.max(x.de - 10, Math.min(prev.a, x.de)) : x.de - 10, d = x.de - h, ec = s && s.k === 'cours';
-        if ((ec ? A.depart : A.activite) && !(A.activite && l.some(y => y.k === 'prep' && !y.matin && y.a === x.de && x.de - y.de <= 15))) met('depart', h, d ? `Départ dans ${d} min` : 'C’est l’heure de partir', (ec && !prev && routeDu(E, j) && routeDu(E, j).txt ? routeDu(E, j).txt + ' ' : '') + `${s ? s.nom : ''} à ${hm(x.a)}.`, String(x.a)) }
+        if ((ec ? A.depart : A.activite) && !(A.activite && l.some(y => y.k === 'prep' && !y.matin && y.a === x.de && x.de - y.de <= 15))) met('depart', h, d ? `Départ dans ${d} min` : 'C’est l’heure de partir', (ec && !prev && routeDu(E, j) && routeDu(E, j).txt ? routeDu(E, j).txt + ' ' : ec && !prev && fx ? `Bus à ${hm(fx.h)}. ` : '') + `${s ? s.nom : ''} à ${hm(x.a)}.`, String(x.a)) }
       if (x.k === 'prep' && !x.matin && A.activite) met('prep', x.de, 'Prépare-toi', `${x.pour[0].toUpperCase() + x.pour.slice(1)} : départ à ${hm(x.a)}.`, String(x.a));
       if (x.k === 'activite' && A.activite && !l.some(y => y.k === 'trajet' && !y.retour && y.a === x.de) && !l.some(y => y.k === 'prep' && y.a === x.de)) met('depart', x.de - 10, x.nom + ' dans 10 min', `Jusqu’à ${hm(x.a)}.`, String(x.de));
       if (x.k === 'libre' && !x.ecole && !x.soir && A.libre && x.a - x.de >= 30) met('libre', x.de, 'Temps libre !', `${dure(x.a - x.de)} pour toi, jusqu’à ${hm(x.a)}.`, String(x.de));
@@ -87,14 +113,14 @@
 
   /* ---------- d'où vient l'heure de départ : debout, pars, arrive, cours ---------- */
   function calcul(E, j) {
-    const c = coursDu(E, j)[0]; if (!c) return null; const r = routeDu(E, j), cours = min(c.de), pars = cours - allerDu(E, j), arrive = r && r.arr && min(r.arr) >= pars ? min(r.arr) : cours - (E.regl.avance || 0);
-    return { j, debout: pars - E.regl.prep, pars, arrive, cours, nom: c.nom, bus: !!r };
+    const c = coursDu(E, j)[0]; if (!c) return null; const r = routeDu(E, j), f = fixeDu(E, j), cours = min(c.de), pars = cours - allerDu(E, j), arrive = f && !r ? f.arr : r && r.arr && min(r.arr) >= pars ? min(r.arr) : cours - (E.regl.avance || 0);
+    return { j, debout: pars - E.regl.prep, pars, arrive, cours, nom: c.nom, bus: !!r, fixe: f ? f.h : null };
   }
   /* « Je pars » : à l'heure si c'est au plus tard 3 min après l'heure dite. Un matin oublié ne casse pas la série, deux de suite si. Les jours sans cours ne comptent pas. */
   const peutPartir = (E, j, m) => { const c = calcul(E, j); return !!c && !(E.matins && E.matins.dernier === j) && m >= c.pars - 20 && m <= c.pars + 3 };
   function parti(E, j) {
     const M = E.matins || { total: 0, serie: 0, dernier: '' }; let rate = 0; if (M.dernier) for (let i = 1, n = ecart(M.dernier, j); i < n && i < 60; i++) if (coursDu(E, plus(M.dernier, i)).length) rate++;
-    return E.matins = { total: M.total + 1, serie: rate > 1 ? 1 : M.serie + 1, dernier: j };
+    const serie = rate > 1 ? 1 : M.serie + 1; return E.matins = { total: M.total + 1, serie, record: Math.max(M.record || M.serie, serie), dernier: j, jours: [...(M.jours || (M.dernier ? [M.dernier] : [])), j].slice(-200) };
   }
 
   /* ---------- donner son emploi du temps à sa classe : la semaine habituelle, et rien d'autre ----------
@@ -114,20 +140,34 @@
     const sA = /^\d{4}-\d\d-\d\d$/.test(v[2]) && iso(jourDe(v[2])) === v[2] ? lundi(v[2]) : ''; if (!sA) cours.forEach(c => c.s = ''); return cours.length ? { cours, semA: cours.some(c => c.s) ? sA : '' } : null;
   }
 
+  /* ---------- les potes : leur semaine habituelle, comparée à la mienne ---------- */
+  const semaineDe = (E, p) => ({ ...DEFAUT(), zone: E.zone, vacances: E.vacances, cours: p.cours, semA: p.semA || '' });
+  /* ce qui est libre pour les deux, entre le moment où ils sont là tous les deux et le premier qui finit */
+  function communs(E, p, j) {
+    const A = coursDu(E, j), B = coursDu(semaineDe(E, p), j); if (!A.length || !B.length) return null;
+    const de = c => Math.min(...c.map(x => min(x.de))), fin = c => Math.max(...c.map(x => min(x.a))), a = Math.max(de(A), de(B)), z = Math.min(fin(A), fin(B)), pris = [...A, ...B].map(x => [min(x.de), min(x.a)]).sort((x, y) => x[0] - y[0]), l = []; let t = a;
+    for (const [d, f] of pris) { if (d > t && d <= z && d - t >= 10) l.push({ de: t, a: d }); t = Math.max(t, f) } return { pauses: l, debut: de(A) === de(B) ? de(A) : null, fin: fin(A) === fin(B) ? fin(A) : null, moi: fin(A), lui: fin(B) };
+  }
+  function ouEst(E, p, j, m) {
+    const l = coursDu(semaineDe(E, p), j).map(c => ({ ...c, d: min(c.de), f: min(c.a) })), la = l.find(c => c.d <= m && m < c.f), n = l.find(c => c.d > m);
+    return !l.length ? { libre: 1, txt: 'Pas cours aujourd’hui' } : la ? { libre: 0, txt: `${la.nom} jusqu’à ${hm(la.f)}${la.ou ? ', ' + la.ou : ''}` } : n ? { libre: 1, txt: `${m < l[0].d ? 'Commence' : 'Libre, reprend'} à ${hm(n.d)}` } : { libre: 1, txt: `Fini depuis ${hm(Math.max(...l.map(c => c.f)))}` };
+  }
+
   /* ---------- l'écran unique : la prochaine chose, une seule ---------- */
   function suite(E, auj, m) {
     const l = journee(E, auj), ec = l.filter(x => x.k === 'cours' || x.k === 'activite'), deps = l.filter(x => x.k === 'trajet' && !x.retour), Q = (l, t) => l.find(x => (x.k === 'cours' || x.k === 'activite') && x.de >= t.a) || { nom: '', de: t.a };
     const bus = (j, t, l) => { const r = routeDu(E, j); return r && t === l.find(x => x.k === 'trajet' && !x.retour && Q(l, x).k === 'cours') ? r : null };
     const apres = de => { const c = l.filter(x => x.k === 'cours'), o = [], f = c.length && Math.max(...c.map(x => x.a)); if (f > de) o.push(`Fini à ${hm(f)}`); for (const x of l) if (x.k === 'activite' && x.de > de) { const t = deps.find(t => t.a === x.de && t.de > de); if (t || x.de > de) o.push(`${x.nom} : ${t ? 'départ à ' + hm(t.de) : hm(x.de)}`) } return o.slice(0, 2) };
-    const part = (j, l, t, quand) => { const r = bus(j, t, l), c = Q(l, t); return { etat: 'pars', j, h: t.de, quand, titre: 'Pars à ' + hm(t.de), plus: `${r && r.txt ? r.txt + ' ' : ''}${c.nom} à ${hm(c.de)}.`, route: r } };
+    const part = (j, l, t, quand) => { const r = bus(j, t, l), c = Q(l, t), f = !r && t === l.find(x => x.k === 'trajet' && !x.retour && Q(l, x).k === 'cours') && fixeDu(E, j); return { etat: 'pars', j, h: t.de, quand, titre: 'Pars à ' + hm(t.de), plus: `${r && r.txt ? r.txt + ' ' : f ? `Bus à ${hm(f.h)}. ` : ''}${c.nom} à ${hm(c.de)}.`, route: r } };
     const rt = deps.find(t => t.de <= m && m < t.a);
     if (rt) { const s = part(auj, l, rt, ''); return { ...s, etat: m - rt.de < 4 ? 'pars' : 'route', quand: m - rt.de < 4 ? 'C’est l’heure' : `Arrivée dans ${dure(rt.a - m)}`, titre: m - rt.de < 4 ? 'Pars maintenant' : 'En route', apres: apres(rt.a) } }
     const la = ec.find(x => x.de <= m && m < x.a), N = [...deps, ...ec.filter(x => !deps.some(t => t.a === x.de)), ...l.filter(x => x.k === 'note' && !x.fait)].filter(x => x.de > m).sort((a, b) => a.de - b.de)[0], fin = Math.max(0, ...ec.filter(x => x.k === 'cours').map(x => x.a)), dans = d => d <= 0 ? 'Maintenant' : `Dans ${dure(d)}`;
     if (la && la.k === 'cours' && la.a === fin && (!N || N.de > la.a)) return { etat: 'cours', h: la.a, j: auj, quand: dans(la.a - m), titre: 'Fini à ' + hm(la.a), plus: `En ce moment : ${la.nom}.`, apres: apres(la.a) };
+    const midi = N && N.midi && l.find(x => x.midi && x.retour); if (midi && m < midi.de) return { etat: 'cours', h: midi.de, j: auj, quand: dans(midi.de - m), titre: 'Fini à ' + hm(midi.de), plus: la ? `En ce moment : ${la.nom}.` : 'Tu rentres manger.', apres: [`Repars à ${hm(N.de)}`] };
     if (N && N.k === 'trajet') { const p = l.find(x => x.k === 'prep' && x.a === N.de), s = part(auj, l, N, p && m < p.de && N.de - m > 90 ? `${p.matin ? 'Debout' : 'Prépare-toi'} à ${hm(p.de)}` : dans(N.de - m)); return { ...s, apres: apres(N.a) } }
     if (N) return { etat: N.k, j: auj, h: N.de, id: N.id, quand: dans(N.de - m), titre: N.nom, plus: `À ${hm(N.de)}${N.ou ? ', salle ' + N.ou.replace(/^salle /i, '') : ''}.`, apres: apres(N.de) };
     if (la) return { etat: la.k, j: auj, h: la.a, quand: 'En ce moment', titre: la.nom, plus: `Jusqu’à ${hm(la.a)}.`, apres: [] };
-    for (let i = 1; i < 60; i++) { const j = plus(auj, i), d = journee(E, j), t = d.find(x => x.k === 'trajet' && !x.retour), x = d.find(y => y.k === 'cours' || y.k === 'activite'), q = quand(j, auj); if (!x) continue; const Qd = q[0].toUpperCase() + q.slice(1); if (!t || x.de < t.de) return { etat: 'jour', j, h: x.de, quand: Qd, titre: `${x.nom} à ${hm(x.de)}`, plus: '', apres: [] };
+    for (let i = 1; i < 80; i++) { const j = plus(auj, i), d = journee(E, j), t = d.find(x => x.k === 'trajet' && !x.retour), x = d.find(y => y.k === 'cours' || y.k === 'activite'), q = quand(j, auj); if (!x) continue; const Qd = q[0].toUpperCase() + q.slice(1); if (!t || x.de < t.de) return { etat: 'jour', j, h: x.de, quand: Qd, titre: `${x.nom} à ${hm(x.de)}`, plus: '', apres: [] };
       const w = d.find(y => y.k === 'prep' && y.a === t.de), s = part(j, d, t, Qd); return { ...s, etat: 'jour', apres: w ? [`${w.matin ? 'Debout' : 'Prépare-toi'} à ${hm(w.de)}`] : [] } }
     return { etat: 'rien', j: auj, h: 0, quand: 'Aujourd’hui', titre: 'Rien de prévu', plus: 'Profite.', apres: [] };
   }
@@ -189,6 +229,6 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pandodo//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Pandodo', ...ev, 'END:VCALENDAR'].map(plie).join('\r\n') + '\r\n';
   }
 
-  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, coursDu, routeDu, allerDu, activitesDu, journee, suite, calcul, peutPartir, parti, semaineType, paquet, ouvrePaquet, reveil, rappels, changements, comprend, propre, MATIERES: MATIERES.map(m => m[0]), lisIcs, ecrisIcs };
+  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, conge, periodes, ferie, ACADEMIES, coursDu, routeDu, fixeDu, trajetDu, autreMaison, allerDu, activitesDu, communs, ouEst, journee, suite, calcul, peutPartir, parti, semaineType, paquet, ouvrePaquet, reveil, rappels, changements, comprend, propre, MATIERES: MATIERES.map(m => m[0]), lisIcs, ecrisIcs };
   if (typeof module !== 'undefined') module.exports = racine.PLAN;
 })(typeof window !== 'undefined' ? window : globalThis);

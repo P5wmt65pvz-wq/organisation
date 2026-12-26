@@ -1,20 +1,24 @@
 # Pandodo (nom provisoire)
 
 Un emploi du temps qui te dit **quand partir**, pour collégiens et lycéens : « Pars à 7 h 32 ».
-Quatre onglets : Accueil (le prochain départ), Cours (la semaine), Notes (la moyenne), Panda (ses couleurs).
+Cinq onglets : Cours (la semaine et les choses à faire), Notes (la moyenne), Accueil au centre (le prochain départ), Panda (ses couleurs, le style, les matins), Potes (les pauses en commun).
 Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 
 ## Ce qu'il fait
 
 - **Emploi du temps** : lien iCal d'École Directe ou de Pronote (relu tout seul), photo ou capture (lue sur l'appareil), fichier `.ics`, ou à la main.
-- **Trajet** : bus, métro, train avec retards, suppressions, travaux et trajet de rechange ; ou un temps fixe à pied, à vélo, en voiture.
+- **Trajet** : bus, métro, train avec retards, suppressions, travaux et trajet de rechange ; un car à heures fixes ; ou un temps fixe à pied, à vélo, en voiture.
+- **Les jours différents** : un autre trajet certains jours, deux maisons une semaine sur deux, le midi à la maison.
+- **Vacances et jours fériés** : zones A, B et C, dates officielles 2026-2027 et 2027-2028 (`VACANCES` dans `plan.js`, **à compléter chaque année**).
 - **Activités** : « Judo le mardi de 18h à 19h30 », avec trajet et préparation. Le temps libre est ce qui reste vraiment.
-- **Le calcul visible** : debout, pars, arrive, cours. On touche pour changer ses temps.
-- **« Je pars ! »** : chaque matin à l'heure compte et donne des couleurs au panda. Rien à acheter, pas de pub.
+- **« Mon matin »** : debout, pars, arrive, cours, de haut en bas. Chaque durée se change sur place.
+- **« Je pars ! »** : chaque matin à l'heure compte et donne des couleurs au panda ; le mois et le record sont gardés. Rien à acheter, pas de pub.
 - **À faire** : « Exercice 12 pour jeudi », rappelé la veille à 18 h.
 - **Notes**, écrites à la main : moyenne avec coefficients, « Et si j'avais… », et la note à viser aux épreuves pour une mention. Elles ne quittent jamais l'appareil.
 - **Un exemple** pour regarder sans rien remplir : tout y est inventé, et l'écran le dit.
-- **Envoyer à ma classe** : un lien qui contient les cours (après le « # », donc jamais reçu par le serveur). Ni nom, ni arrêts, ni activités.
+- **Potes** : chacun envoie son emploi du temps par un lien, l'appli compare. Sans compte. C'est la semaine habituelle, pas les cours annulés.
+- **Le lien à envoyer** (pote ou classe) : il contient les cours (après le « # », donc jamais reçu par le serveur). Ni nom, ni arrêts, ni activités.
+- **Réglages** : une page, une recherche, des parties ; un tour en 5 écrans qu'on peut passer.
 - **Rappels** : debout, départ, activités, temps libre ; sac et dodo si on veut.
 - **Même appli fermée**, si on l'accepte : un petit serveur envoie les notifications.
 
@@ -52,7 +56,7 @@ elle est effacée quand on les coupe, ou après 60 jours sans ouvrir l'appli. Ja
 | `app.js`, `index.html`, `style.css`, `ciel.js` | L'écran ; le ciel suit l'heure. |
 | `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute. |
 | `persos.js`, `persos/`, `mascotte/` | Le panda et ses couleurs. |
-| `sw.js` | Hors connexion et notifications. **Changer le numéro de `pandodo-v4` à chaque mise en ligne.** |
+| `sw.js` | Hors connexion et notifications. **Changer le numéro de `pandodo-v6` à chaque mise en ligne.** |
 
 ## Essayer
 
@@ -64,4 +68,4 @@ elle est effacée quand on les coupe, ou après 60 jours sans ouvrir l'appli. Ja
 
 ## Avant de mettre en ligne
 
-Écrire les mentions légales, puis essayer sur un vrai téléphone : le lien, une photo, une notification appli fermée.
+Les mentions légales (`mentions.html`) n'affichent pas l'identité de l'éditeur, ce que la loi permet à un particulier **si l'hébergeur la connaît** : le compte Netlify doit porter la vraie identité. Relire la page si l'hébergeur ou les données changent. Puis essayer sur un vrai téléphone : le lien, une photo, une notification appli fermée.
