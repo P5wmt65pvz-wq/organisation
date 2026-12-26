@@ -16,7 +16,7 @@
   const dure = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + deux(m % 60) : '');
   const quand = (s, auj) => { const n = ecart(auj, s); return n < 0 ? 'en retard' : n === 0 ? 'aujourd’hui' : n === 1 ? 'demain' : n < 7 ? JOURS[sem(s)] : JOURS[sem(s)].slice(0, 3) + '. ' + jourDe(s).getDate() + ' ' + MOIS[jourDe(s).getMonth()] };
 
-  const DEFAUT = () => ({ v: 2, nom: '', cours: [], dates: {}, plage: null, lien: '', maj: 0, nouveau: [], activites: [], notes: [], zone: '', moy: { l: [], exam: 'brevet', vise: 14 }, vacances: '', semA: '', bus: null, fixe: null, deux: null, potes: [], style: { panda: true, anim: true, vibre: true, accent: '' }, routes: {}, pret: false,
+  const DEFAUT = () => ({ v: 2, nom: '', cours: [], dates: {}, annules: {}, plage: null, lien: '', maj: 0, nouveau: [], activites: [], notes: [], zone: '', moy: { l: [], exam: 'brevet', vise: 14 }, vacances: '', semA: '', bus: null, fixe: null, deux: null, potes: [], fiches: [], style: { panda: true, anim: true, vibre: true, accent: '' }, routes: {}, pret: false,
     regl: { prep: 45, trajet: 20, avance: 5, trajets: {}, midi: false, sac: '20:30', dodo: '22:00' }, rappels: { reveil: true, depart: true, activite: true, libre: true, sac: false, dodo: false }, envoyes: {} });
 
   /* ---------- ce qui est fixe un jour donné ---------- */
@@ -148,6 +148,12 @@
     const de = c => Math.min(...c.map(x => min(x.de))), fin = c => Math.max(...c.map(x => min(x.a))), a = Math.max(de(A), de(B)), z = Math.min(fin(A), fin(B)), pris = [...A, ...B].map(x => [min(x.de), min(x.a)]).sort((x, y) => x[0] - y[0]), l = []; let t = a;
     for (const [d, f] of pris) { if (d > t && d <= z && d - t >= 10) l.push({ de: t, a: d }); t = Math.max(t, f) } return { pauses: l, debut: de(A) === de(B) ? de(A) : null, fin: fin(A) === fin(B) ? fin(A) : null, moi: fin(A), lui: fin(B) };
   }
+  /* la grille à plusieurs : chacun sa colonne (cours et trous), et les moments où tout le monde est libre entre deux cours */
+  function grille(E, potes, j) {
+    const cols = [{ nom: 'Toi', l: coursDu(E, j) }, ...potes.map(p => ({ nom: p.nom, l: coursDu(semaineDe(E, p), j) }))].map(c => { const l = [], x = c.l.map(y => ({ de: min(y.de), a: min(y.a), nom: y.nom, ou: y.ou || '' })); let t = x.length ? x[0].de : 0; for (const y of x) { if (y.de - t >= 10) l.push({ de: t, a: y.de, libre: 1 }); l.push(y); t = Math.max(t, y.a) } return { nom: c.nom, l } }), la = cols.filter(c => c.l.length);
+    if (!la.length) return null; const de = Math.min(...la.map(c => c.l[0].de)), a = Math.max(...la.flatMap(c => c.l.map(x => x.a))); let tous = la.length > 1 ? la[0].l.filter(x => x.libre) : [];
+    for (const c of la.slice(1)) tous = tous.flatMap(x => c.l.filter(y => y.libre).map(y => ({ de: Math.max(x.de, y.de), a: Math.min(x.a, y.a) }))).filter(x => x.a - x.de >= 10); return { de, a, cols, tous, noms: la.map(c => c.nom) };
+  }
   function ouEst(E, p, j, m) {
     const l = coursDu(semaineDe(E, p), j).map(c => ({ ...c, d: min(c.de), f: min(c.a) })), la = l.find(c => c.d <= m && m < c.f), n = l.find(c => c.d > m);
     return !l.length ? { libre: 1, txt: 'Pas cours aujourd’hui' } : la ? { libre: 0, txt: `${la.nom} jusqu’à ${hm(la.f)}${la.ou ? ', ' + la.ou : ''}` } : n ? { libre: 1, txt: `${m < l[0].d ? 'Commence' : 'Libre, reprend'} à ${hm(n.d)}` } : { libre: 1, txt: `Fini depuis ${hm(Math.max(...l.map(c => c.f)))}` };
@@ -187,6 +193,12 @@
   /* ---------- « judo le mardi de 18h à 19h30 », « rendre le livre jeudi 8h » ---------- */
   const sansAcc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, "'");
   const MATIERES = [['Maths', 'mathematiques|mathematique|maths|math'], ['Français', 'francais'], ['Histoire-géo', 'histoire[- ]?geo(?:graphie)?|hist[- ]?geo|histoire|geographie|geo|hg'], ['Physique-chimie', 'physique[- ]?chimie|physique|chimie|pc'], ['SVT', 'svt|bio(?:logie)?|sciences? (?:de la )?vie.*'], ['Anglais', 'anglais'], ['Espagnol', 'espagnol'], ['Allemand', 'allemand'], ['Italien', 'italien'], ['Latin', 'latin'], ['Philo', 'philo(?:sophie)?'], ['SES', 'ses|sciences? eco.*|economie|eco'], ['EMC', 'emc|ens\\.? ?moral.*|enseignement moral.*'], ['Techno', 'techno(?:logie)?'], ['Vie de classe', 'vie de classe'], ['SNT', 'snt|sc\\.? ?numeri.*|sciences? numerique.*'], ['NSI', 'nsi|info(?:rmatique)?'], ['HGGSP', 'hggsp'], ['HLP', 'hlp'], ['LLCE', 'llcer?'], ['Musique', 'musique'], ['Arts plastiques', 'arts? plastiques?|arts?'], ['EPS', 'eps|sport|ed\\.? ?physique.*|education physique.*'], ['Enseignement scientifique', 'enseignement scientifique|ens\\.? sci(?:entifique)?']];
+  /* la matière dont parle une phrase, avec le nom qu'elle porte dans l'emploi du temps */
+  function matiereDe(txt, noms) { const t = ' ' + sansAcc(txt) + ' ', mot = r => new RegExp('(?<![a-z0-9])(?:' + r + ')(?![a-z0-9])'); for (const n of noms) if (t.includes(' ' + sansAcc(n) + ' ')) return n; for (const [nom, r] of MATIERES) if (mot(r).test(t)) return noms.find(n => mot(r).test(sansAcc(n))) || nom; return '' }
+  const controle = txt => /(?<![a-z0-9])(controles?|ds|dst|eval(uation)?s?|interros?|interrogation|examens?|exam|partiel|brevet blanc|bac blanc|oral|test)(?![a-z0-9])/.test(sansAcc(txt));
+  /* les fiches : une boîte par carte (Leitner). Sue : on la revoit plus tard. Ratée : retour au début. */
+  const DELAIS = [1, 3, 7, 15, 30], lisFiches = t => t.split(/\r?\n/).map(x => /^\s*(.+?)\s*(?:\t|=|\s:\s|: | – | - )\s*(.+?)\s*$/.exec(x)).filter(Boolean).map(m => ({ q: m[1].slice(0, 200), r: m[2].slice(0, 300), b: 0, le: '' })), aRevoir = (p, j) => p.l.filter(c => !c.le || c.le <= j);
+  const repond = (c, su, j) => { if (su) { c.le = plus(j, DELAIS[Math.min(c.b || 0, 4)]); c.b = Math.min(5, (c.b || 0) + 1) } else { c.b = 0; c.le = j } };
   function comprend(phrase, auj) {
     let s = ' ' + phrase.trim().normalize('NFC') + ' ', p = [...s].map(c => sansAcc(c)[0] || ' ').join(''); s = [...s].join('');
     const o = { type: 'note', nom: '', date: '', chaque: false, de: '', a: '' }, B = '(?<![a-z0-9])', F = '(?![a-z0-9])', avant = "(?:(?:pour|avant|le|la|ce|d'ici)\\s+)*", J = JOURS.join('|');
@@ -212,13 +224,13 @@
   const net = s => s.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
   function propre(s) { let n = net(s).split(/\s+-\s+|\s*[|\u2022]\s*/)[0].replace(/\s+/g, ' ').trim(); const q = sansAcc(n), M = MATIERES.find(([, re]) => new RegExp('^(?:' + re + ')$').test(q.replace(/ ?lv ?[abc123]$/, ''))); if (M) return M[0]; if (n.length > 4 && n === n.toUpperCase()) n = n[0] + n.slice(1).toLowerCase(); return n.slice(0, 40) || 'Cours' }
   function lisIcs(txt) {
-    const L = txt.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n'), dates = {}; let v = null, n = 0;
+    const L = txt.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n'), dates = {}, annules = {}; let v = null, n = 0;
     const ajoute = (d, f, v) => { if (iso(d) !== iso(f) || f <= d) return; const j = iso(d), c = { de: hhmm(d.getHours() * 60 + d.getMinutes()), a: hhmm(f.getHours() * 60 + f.getMinutes()), nom: propre(v.nom), ou: v.ou || '' }; (dates[j] = dates[j] || []).some(x => x.de === c.de && x.nom === c.nom) || (dates[j].push(c), n++) };
     for (const x of L) { if (x === 'BEGIN:VEVENT') { v = { nom: '', ex: [] }; continue } if (!v) continue;
-      if (x === 'END:VEVENT') { const annule = /annul|absent|deplace/i.test(sansAcc(v.nom)) || v.st === 'CANCELLED'; if (v.d && v.f && !annule) { const r = v.rr && Object.fromEntries(v.rr.split(';').map(y => y.split('='))); if (r && r.FREQ === 'WEEKLY') { const pas = 7 * (+r.INTERVAL || 1), fin = r.UNTIL ? (dateIcs(r.UNTIL) || dateIcs(r.UNTIL + 'T235900')) : null, K = Math.min(+r.COUNT || 53, 53); for (let k = 0; k < K; k++) { const d = new Date(v.d), f = new Date(v.f); d.setDate(d.getDate() + k * pas); f.setDate(f.getDate() + k * pas); if (fin && d > fin) break; if (!v.ex.includes(+d)) ajoute(d, f, v) } } else ajoute(v.d, v.f, v) } v = null; continue }
+      if (x === 'END:VEVENT') { const annule = /annul|absent|deplace/i.test(sansAcc(v.nom)) || v.st === 'CANCELLED'; if (v.d && v.f && annule && iso(v.d) === iso(v.f)) { const j = iso(v.d); (annules[j] = annules[j] || []).push({ de: hhmm(v.d.getHours() * 60 + v.d.getMinutes()), a: hhmm(v.f.getHours() * 60 + v.f.getMinutes()), nom: propre(v.nom.replace(/[([]?\s*(?:cours |prof\.? |professeure? |enseignante? )?(?:annul|absent|d[ée]plac)[a-zé]*\s*[)\]]?\s*[:,–-]?\s*/i, ' ').trim()) || 'Cours', ou: v.ou || '' }) } if (v.d && v.f && !annule) { const r = v.rr && Object.fromEntries(v.rr.split(';').map(y => y.split('='))); if (r && r.FREQ === 'WEEKLY') { const pas = 7 * (+r.INTERVAL || 1), fin = r.UNTIL ? (dateIcs(r.UNTIL) || dateIcs(r.UNTIL + 'T235900')) : null, K = Math.min(+r.COUNT || 53, 53); for (let k = 0; k < K; k++) { const d = new Date(v.d), f = new Date(v.f); d.setDate(d.getDate() + k * pas); f.setDate(f.getDate() + k * pas); if (fin && d > fin) break; if (!v.ex.includes(+d)) ajoute(d, f, v) } } else ajoute(v.d, v.f, v) } v = null; continue }
       const i = x.search(/:(?=(?:[^"]*"[^"]*")*[^"]*$)/); if (i < 0) continue; const k = x.slice(0, i).split(';')[0].toUpperCase(), val = x.slice(i + 1);
       if (k === 'DTSTART') v.d = dateIcs(val); else if (k === 'DTEND') v.f = dateIcs(val); else if (k === 'SUMMARY') v.nom = val; else if (k === 'LOCATION') v.ou = net(val).slice(0, 30); else if (k === 'STATUS') v.st = val; else if (k === 'RRULE') v.rr = val; else if (k === 'EXDATE') v.ex.push(...val.split(',').map(y => +dateIcs(y))) }
-    const js = Object.keys(dates).sort(); return { dates, n, plage: js.length ? [js[0], js[js.length - 1]] : null };
+    const js = Object.keys(dates).sort(); return { dates, annules, n, plage: js.length ? [js[0], js[js.length - 1]] : null };
   }
 
   /* ---------- les rappels des 4 prochaines semaines, pour l'agenda du téléphone : ils sonnent même appli fermée ---------- */
@@ -229,6 +241,6 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pandodo//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Pandodo', ...ev, 'END:VCALENDAR'].map(plie).join('\r\n') + '\r\n';
   }
 
-  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, conge, periodes, ferie, ACADEMIES, coursDu, routeDu, fixeDu, trajetDu, autreMaison, allerDu, activitesDu, communs, ouEst, journee, suite, calcul, peutPartir, parti, semaineType, paquet, ouvrePaquet, reveil, rappels, changements, comprend, propre, MATIERES: MATIERES.map(m => m[0]), lisIcs, ecrisIcs };
+  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, conge, periodes, ferie, ACADEMIES, coursDu, routeDu, fixeDu, trajetDu, autreMaison, allerDu, activitesDu, communs, grille, matiereDe, controle, lisFiches, aRevoir, repond, ouEst, journee, suite, calcul, peutPartir, parti, semaineType, paquet, ouvrePaquet, reveil, rappels, changements, comprend, propre, MATIERES: MATIERES.map(m => m[0]), lisIcs, ecrisIcs };
   if (typeof module !== 'undefined') module.exports = racine.PLAN;
 })(typeof window !== 'undefined' ? window : globalThis);

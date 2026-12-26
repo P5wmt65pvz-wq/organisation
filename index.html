@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pandodo, pars à l’heure</title>
-<meta name="claude:search" content="Application en français pour collégiens et lycéens : elle lit l’emploi du temps (lien École Directe ou Pronote, photo, ou à la main) et dit à quelle heure partir, trajet, préparation et retards de bus compris. Cinq onglets : les cours et les devoirs, la moyenne avec « et si j’avais… », le prochain départ, un panda à colorer, et les pauses en commun avec ses potes.">
+<meta name="claude:search" content="Application en français pour collégiens et lycéens : elle lit l’emploi du temps (lien École Directe ou Pronote, photo, ou à la main) et dit à quelle heure partir, trajet, préparation et retards de bus compris. Cinq onglets : les cours, le travail (devoirs, notes, fiches), le prochain départ et son calcul, un panda à colorer, et les pauses en commun avec ses potes.">
 <meta name="description" content="Ton emploi du temps te dit quand partir : trajet, bus en retard et cours annulés compris.">
 <meta property="og:title" content="Pandodo, pars à l’heure">
 <meta property="og:description" content="Ton emploi du temps te dit quand partir : trajet, bus en retard et cours annulés compris.">
@@ -64,15 +64,19 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 <main>
   <div class="exemple" id="exemple" hidden><p><b>C’est un exemple.</b> Tout est inventé.</p><button type="button" class="btn petit" id="goMien">Mettre le mien</button></div>
   <section class="page" id="p-accueil" aria-label="Accueil">
+    <div class="cote">
     <div class="phare" id="phare" aria-live="polite"></div>
     <p class="etat" id="etat"></p>
     <div id="nouveau" role="status"></div>
+    <div id="sept" class="cote"></div>
+    </div>
+    <div class="cote">
     <div id="debut"></div>
-    <div id="laJournee"></div>
+    <div id="pourquoi" class="cote"></div>
     <div id="aNoter"></div>
+    </div>
   </section>
   <section class="page" id="p-cours" aria-label="Emploi du temps" hidden>
-    <div class="segment" role="group" aria-label="Choisir"><button type="button" data-seg="c:cours" aria-pressed="true">Cours</button><button type="button" data-seg="c:faire" aria-pressed="false">À faire</button></div>
     <div id="cCours" class="deux">
       <div class="cote"><div class="semaine"><button type="button" class="rond verre" id="jAv" aria-label="Semaine d’avant"><svg class="ic" aria-hidden="true"><use href="#i-gauche"/></svg></button><p id="sNom"></p><button type="button" class="rond verre" id="jAp" aria-label="Semaine d’après"><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button></div>
       <div class="jours" id="jours" role="group" aria-label="Jour"></div></div>
@@ -80,17 +84,22 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
       <ol class="fil" id="fil"></ol>
       <button type="button" class="btn large creux" data-ajout><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter une activité</button></div>
     </div>
-    <div id="cFaire" class="deux" hidden>
+  </section>
+  <section class="page" id="p-notes" aria-label="Mon travail" hidden>
+    <div class="segment" role="group" aria-label="Choisir"><button type="button" data-seg="t:devoirs" aria-pressed="true">Devoirs</button><button type="button" data-seg="t:notes" aria-pressed="false">Notes</button><button type="button" data-seg="t:fiches" aria-pressed="false">Fiches</button></div>
+    <div id="t-devoirs" class="deux">
       <form id="fFaire" class="carte" autocomplete="off"><label for="fTxt">Un devoir ou un contrôle</label><div class="ajoutL"><input type="text" id="fTxt" maxlength="140" enterkeyhint="done" placeholder="Exercice 12 pour jeudi"><button class="btn" aria-label="Ajouter"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div><p class="aide">Je te le rappelle la veille à 18 h.</p></form>
       <div id="faireL"></div>
     </div>
-  </section>
-  <section class="page" id="p-notes" aria-label="Notes" hidden>
+    <div id="t-notes" class="deux" hidden>
     <div class="phare moyenne">
       <div class="cadran" id="cadran"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rail" cx="60" cy="60" r="50" pathLength="400"/><circle class="reve" cx="60" cy="60" r="50" pathLength="400"/><circle class="arc" cx="60" cy="60" r="50" pathLength="400"/></svg><p><b id="mVal">–</b><small>sur 20</small></p></div>
       <div><p class="quand">Ma moyenne</p><h2 id="mTitre"></h2><p class="plus" id="mPlus"></p></div>
+      <div id="mCourbe"></div>
     </div>
     <div id="mCorps"></div>
+    </div>
+    <div id="t-fiches" hidden><div id="ficheL"></div></div>
   </section>
   <section class="page" id="p-panda" aria-label="Panda" hidden></section>
   <section class="page" id="p-potes" aria-label="Potes" hidden></section>
@@ -98,7 +107,7 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 <div id="sol" aria-hidden="true"></div>
 <nav class="onglets" aria-label="Menu">
   <button type="button" data-onglet="cours"><svg class="ic" aria-hidden="true"><use href="#i-jours"/></svg><span>Cours</span></button>
-  <button type="button" data-onglet="notes"><svg class="ic" aria-hidden="true"><use href="#i-jauge"/></svg><span>Notes</span></button>
+  <button type="button" data-onglet="notes"><svg class="ic" aria-hidden="true"><use href="#i-livre"/></svg><span>Travail</span></button>
   <button type="button" data-onglet="accueil" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-maison"/></svg><span>Accueil</span></button>
   <button type="button" data-onglet="panda"><svg class="ic" aria-hidden="true"><use href="#i-panda"/></svg><span>Panda</span></button>
   <button type="button" data-onglet="potes"><svg class="ic" aria-hidden="true"><use href="#i-potes"/></svg><span>Potes</span></button>
@@ -110,6 +119,7 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 
 <dialog id="dAjout" aria-labelledby="aT"><form id="fAjout" autocomplete="off"></form></dialog>
 <dialog id="dMatin" class="plein" aria-labelledby="tT"></dialog>
+<dialog id="dFiche" class="plein" aria-labelledby="fiT"></dialog>
 <dialog id="dPote" aria-labelledby="poT"></dialog>
 <dialog id="dMat" aria-labelledby="maT"><form id="fMat" autocomplete="off"></form></dialog>
 <dialog id="dClasse" aria-labelledby="cT"></dialog>

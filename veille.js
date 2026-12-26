@@ -8,7 +8,7 @@
   function emploi(E, txt, d) {
     const auj = P.iso(d), neuf = P.lisIcs(txt), avant = [0, 1, 2, 3, 4, 5, 6].some(i => P.coursDu(E, P.plus(auj, i)).length);
     if (!neuf.n && avant && E.plage) { E.vide = +d; return [] }
-    const ch = P.changements(E, neuf, auj, mins(d)); E.dates = neuf.dates; E.plage = neuf.plage; E.maj = +d; delete E.vide;
+    const ch = P.changements(E, neuf, auj, mins(d)); E.dates = neuf.dates; E.annules = neuf.annules; E.plage = neuf.plage; E.maj = +d; delete E.vide;
     if (ch.length) E.nouveau = [...(E.nouveau || []).filter(x => x.j >= auj && !ch.some(c => c.j === x.j)), ...ch]; return ch;
   }
   /* le bus : une demande si c'est le moment. Rend l'alerte à dire tout de suite, s'il y en a une */

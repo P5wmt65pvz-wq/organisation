@@ -1,7 +1,7 @@
 # Pandodo (nom provisoire)
 
 Un emploi du temps qui te dit **quand partir**, pour collégiens et lycéens : « Pars à 7 h 32 ».
-Cinq onglets : Cours (la semaine et les choses à faire), Notes (la moyenne), Accueil au centre (le prochain départ), Panda (ses couleurs, le style, les matins), Potes (les pauses en commun).
+Cinq onglets : Cours (la semaine), Travail (devoirs, notes, fiches), Accueil au centre (le prochain départ, les 7 prochains jours, « Pourquoi 7 h 35 ? »), Panda (ses couleurs, le style, les matins), Potes (la grille des pauses en commun).
 Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 
 ## Ce qu'il fait
@@ -11,6 +11,9 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - **Les jours différents** : un autre trajet certains jours, deux maisons une semaine sur deux, le midi à la maison.
 - **Vacances et jours fériés** : zones A, B et C, dates officielles 2026-2027 et 2027-2028 (`VACANCES` dans `plan.js`, **à compléter chaque année**).
 - **Activités** : « Judo le mardi de 18h à 19h30 », avec trajet et préparation. Le temps libre est ce qui reste vraiment.
+- **Cours** : les cours avec leur salle, la récréation, la pause de midi, et les cours marqués annulés dans le calendrier, barrés.
+- **Fiches** : une par ligne, « question = réponse ». Une fiche sue revient après 1, 3, 7, 15 puis 30 jours ; une fiche ratée repart à zéro. Elles restent sur l'appareil.
+- **Contrôles** : « Contrôle de SVT jeudi » retrouve l'heure et la salle dans l'emploi du temps.
 - **« Mon matin »** : debout, pars, arrive, cours, de haut en bas. Chaque durée se change sur place.
 - **« Je pars ! »** : chaque matin à l'heure compte et donne des couleurs au panda ; le mois et le record sont gardés. Rien à acheter, pas de pub.
 - **À faire** : « Exercice 12 pour jeudi », rappelé la veille à 18 h.
