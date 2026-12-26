@@ -6,7 +6,8 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 
 ## Ce qu'il fait
 
-- **Emploi du temps** : lien iCal d'École Directe ou de Pronote (relu tout seul), photo ou capture (lue sur l'appareil), fichier `.ics`, ou à la main.
+- **Emploi du temps** : lien iCal d'École Directe ou de Pronote (relu tout seul), photo ou capture (lue sur l'appareil), fichier `.ics`, QR code de quelqu'un de la classe, ou à la main.
+- **À la main** : une grille de la semaine. On choisit une matière, on touche ses cases ; toucher une heure à gauche la change et décale les suivantes (récréation). Ou « Juste mes heures » : le début et la fin de chaque jour.
 - **Trajet** : bus, métro, train avec retards, suppressions, travaux et trajet de rechange ; un car à heures fixes ; ou un temps fixe à pied, à vélo, en voiture.
 - **Les jours différents** : un autre trajet certains jours, deux maisons une semaine sur deux, le midi à la maison.
 - **Vacances et jours fériés** : zones A, B et C, dates officielles 2026-2027 et 2027-2028 (`VACANCES` dans `plan.js`, **à compléter chaque année**).
@@ -55,6 +56,7 @@ elle est effacée quand on les coupe, ou après 60 jours sans ouvrir l'appli. Ja
 | `moyenne.js` | Les moyennes, « et si », les mentions. Sans écran. |
 | `trajet.js` | Le bus : quel trajet, quel problème, quand redemander. |
 | `veille.js` | Ce que l'appli et le serveur font tous les deux. |
+| `qr/` | Le QR code de l'emploi du temps, dessiné sur l'appareil (QR Code Generator for JavaScript, MIT). |
 | `photo.js`, `lecture/` | La lecture d'une photo ([Tesseract](https://github.com/naptha/tesseract.js), Apache 2.0). |
 | `app.js`, `index.html`, `style.css`, `ciel.js` | L'écran ; le ciel suit l'heure. |
 | `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute. |
