@@ -1,0 +1,25 @@
+/* Les pages entières (dPage) : ce qui ne tient pas dans un onglet. PAGES.nom = { titre, corps(arg), clic(e, b), change(e), tape(e), apres(d, arg), ferme() }.
+   N'importe quel bouton [data-page="nom"] l'ouvre ; « Retour » revient à la page d'avant. */
+{
+const { $, ic, past, H } = APP, d = $('dPage'), PAGES = window.PAGES = {}; let q = '', arg, dernier = '', pile = [];
+const clef = a => { if (a.id) return '#' + CSS.escape(a.id); const k = [...a.attributes].filter(x => x.name.startsWith('data-')).map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join(''); return k && a.nodeName.toLowerCase() + k };
+function dessine(garde) {
+  const p = PAGES[q], t = typeof p.titre === 'function' ? p.titre(arg) : p.titre, h = `<div class="cadre"><div class="haut"><button type="button" class="rond" data-retour aria-label="Retour">${ic('gauche')}</button><h2 id="pgT">${H(t)}</h2><span></span></div>${p.corps(arg)}</div>`;
+  if (garde && h === dernier) return; const y = d.scrollTop, a = document.activeElement, f = garde && a && d.contains(a) ? clef(a) : '', rails = garde ? [...d.querySelectorAll('.rail')].map(r => r.scrollLeft) : [];
+  dernier = h; d.dataset.q = q; d.innerHTML = h; d.scrollTop = garde ? y : 0; d.querySelectorAll('.rail').forEach((r, i) => { r.scrollLeft = rails[i] || 0 }); const x = f && d.querySelector(f); if (x) x.focus({ preventScroll: true }); if (p.apres) p.apres(d, arg);
+}
+const quitte = () => { const p = PAGES[q]; if (p && p.ferme) p.ferme() };
+APP.page = (n, a) => { if (!PAGES[n]) return; if (d.open && q !== n) { quitte(); pile.push([q, arg]) } q = n; arg = a; dernier = ''; dessine(false); if (!d.open) { d.showModal(); d.scrollTop = 0 } };
+APP.repage = () => { if (d.open) dessine(true) };
+APP.pageOuverte = () => d.open ? q : '';
+const retour = () => { if (!pile.length) return d.close(); quitte(); [q, arg] = pile.pop(); dernier = ''; dessine(false) };
+d.addEventListener('cancel', e => { if (e.target === d && pile.length) { e.preventDefault(); retour() } });
+d.addEventListener('close', e => { if (e.target !== d) return; quitte(); pile = []; q = ''; d.innerHTML = '' });
+d.addEventListener('click', e => { const b = e.target.closest('button,a,[role=button]'); if (!b || b.disabled) return; if (b.hasAttribute('data-retour')) return retour(); if (!b.dataset.page && PAGES[q] && PAGES[q].clic) PAGES[q].clic(e, b) });
+for (const [ev, f] of [['change', 'change'], ['input', 'tape'], ['pas', 'pas'], ['submit', 'envoie']]) d.addEventListener(ev, e => { if (ev === 'submit') e.preventDefault(); if (PAGES[q] && PAGES[q][f]) PAGES[q][f](e, e.target) });
+addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b) APP.page(b.dataset.page, b.dataset.arg) });
+/* une ligne qui ouvre une page */
+APP.PLUS.lp = APP.lp = (p, i, c, t, s, a) => `<button type="button" class="rl" data-ch data-page="${p}"${a === undefined ? '' : ` data-arg="${H(a)}"`}>${past(i, c)}<span><b>${H(t)}</b>${s ? `<small>${H(s)}</small>` : ''}</span>${ic('droite')}</button>`;
+/* quand l'état change, la page ouverte suit (sauf si on est en train d'écrire) */
+APP.PLUS.peint.push(() => { const a = document.activeElement; if (d.open && !(a && d.contains(a) && /^(text|search|number|time|date|textarea|url|password|email)$/.test(a.type || ''))) dessine(true) });
+}

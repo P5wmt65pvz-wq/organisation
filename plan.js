@@ -17,7 +17,8 @@
   const quand = (s, auj) => { const n = ecart(auj, s); return n < 0 ? 'en retard' : n === 0 ? 'aujourd’hui' : n === 1 ? 'demain' : n < 7 ? JOURS[sem(s)] : JOURS[sem(s)].slice(0, 3) + '. ' + jourDe(s).getDate() + ' ' + MOIS[jourDe(s).getMonth()] };
 
   const DEFAUT = () => ({ v: 2, nom: '', cours: [], dates: {}, annules: {}, plage: null, lien: '', maj: 0, nouveau: [], activites: [], notes: [], zone: '', moy: { l: [], exam: 'brevet', vise: 14 }, vacances: '', semA: '', bus: null, fixe: null, deux: null, potes: [], fiches: [], style: { panda: true, anim: true, vibre: true, accent: '', theme: '', teinte: '', carte: '', fond: '', police: '', verre: false, unico: false, mat: {} }, routes: {}, pret: false,
-    regl: { prep: 45, trajet: 20, avance: 5, trajets: {}, midi: false, sac: '20:30', dodo: '22:00' }, rappels: { reveil: true, depart: true, activite: true, libre: true, sac: false, dodo: false }, envoyes: {} });
+    regl: { prep: 45, trajet: 20, avance: 5, trajets: {}, midi: false, sac: '20:30', dodo: '22:00', nuit: 0, soir: '19:00', phrase: '07:00', tot: 5 }, rappels: { reveil: true, depart: true, activite: true, libre: true, sac: false, dodo: false, soir: false, cours: false, phrase: false, meteo: true },
+    reveil: { mode: 'auto', fixe: '07:00', libre: '', sauf: [], fois: 2, pause: 5, son: 'foret', monte: true, mission: '', niveau: 1 }, sautes: {}, temps: {}, envoyes: {} });
 
   /* ---------- ce qui est fixe un jour donné ---------- */
   const enVacances = (E, j) => !!E.vacances && j < E.vacances; // « vacances » = le jour de la reprise, réglé à la main
@@ -40,8 +41,9 @@
   const lundi = j => plus(j, -sem(j));
   const lettre = (E, j) => !E.semA ? '' : Math.round(ecart(E.semA, lundi(j)) / 7) % 2 ? 'B' : 'A'; // semA = un lundi de semaine A
   const trie = l => l.slice().sort((a, b) => min(a.de) - min(b.de));
+  const cleCours = c => c.de + '|' + c.nom, tousCours = (E, j) => coursDu({ ...E, sautes: null }, j), sautesDu = (E, j) => (E.sautes || {})[j] ? tousCours(E, j).filter(c => E.sautes[j].includes(cleCours(c))) : [];
   function coursDu(E, j) {
-    if (conge(E, j)) return [];
+    if (conge(E, j)) return []; const x = (E.sautes || {})[j]; if (x && x.length) return tousCours(E, j).filter(c => !x.includes(cleCours(c)));
     if (E.plage && j >= E.plage[0] && j <= E.plage[1]) return trie(E.dates[j] || []);
     const L = lettre(E, j); return trie(E.cours.filter(c => c.j === sem(j) && (!c.s || !L || c.s === L)));
   }
@@ -63,7 +65,7 @@
      Si on n'a pas le temps de repasser par la maison entre deux choses, on y va directement (« direct »). */
   const LIBRE = 20;
   function journee(E, j) {
-    const l = [], R = E.regl, c = coursDu(E, j).map(x => ({ k: 'cours', de: min(x.de), a: min(x.a), nom: x.nom || 'Cours', ou: x.ou })), acts = activitesDu(E, j), dodo = min(R.dodo) || 1440, S = [], T = trajetDu(E, j);
+    const l = [], R = E.regl, c = coursDu(E, j).map(x => ({ k: 'cours', de: min(x.de), a: min(x.a), nom: x.nom || 'Cours', ou: x.ou })), acts = activitesDu(E, j), dodo = dodoDu(E, j), S = [], T = trajetDu(E, j);
     if (c.length) S.push({ ecole: 1, nom: 'les cours', de: c[0].de, a: Math.max(...c.map(x => x.a)), trajet: allerDu(E, j), rentre: T, prep: R.prep });
     for (const a of acts) S.push({ nom: a.nom, de: min(a.de), a: min(a.a), trajet: a.trajet || 0, rentre: a.trajet || 0, prep: a.prep || 0, ref: a });
     S.sort((a, b) => a.de - b.de); l.push(...c);
@@ -94,9 +96,18 @@
   /* ---------- les rappels du jour, dits par le panda ---------- */
   const noms = l => { l = [...new Set(l)]; return l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l[0] || '' };
   const reveil = (E, j) => { const c = coursDu(E, j); return c.length ? min(c[0].de) - allerDu(E, j) - E.regl.prep : null };
+  /* l'heure où ça sonne : calculée, ou choisie à la main si elle laisse le temps de partir ; un jour sans cours, seulement si on l'a demandé ; jamais un jour qu'on a coupé */
+  function lever(E, j) { const V = E.reveil || {}, b = reveil(E, j); if ((V.sauf || []).includes(j)) return null; if (b === null) return V.libre ? min(V.libre) : null; return V.mode === 'fixe' && V.fixe && min(V.fixe) <= b + E.regl.prep ? min(V.fixe) : Math.max(0, b) }
+  /* le dodo : à heure fixe, ou assez tôt pour dormir le temps voulu avant le réveil de demain (jamais avant 19 h) */
+  function dodoDu(E, j) { const n = E.regl.nuit, l = n ? lever(E, plus(j, 1)) : null; return l === null ? min(E.regl.dodo) || 1440 : Math.max(1140, Math.min(1439, l + 1440 - n)) }
   function rappels(E, j, l) {
     l = l || journee(E, j); const fx = fixeDu(E, j), r = [], A = E.rappels, c = l.filter(x => x.k === 'cours'), dir = l.filter(x => x.k === 'activite' && x.direct).map(x => x.nom), met = (k, h, titre, txt, id) => r.push({ k, h: Math.max(0, h), titre, txt, id: id || '' });
-    if (A.reveil && c.length) met('reveil', reveil(E, j), 'Debout !', `${c[0].nom === 'Cours' ? 'Premier cours' : c[0].nom} à ${hm(c[0].de)}, départ à ${hm(c[0].de - allerDu(E, j))}.${routeDu(E, j) && routeDu(E, j).souci ? ' ' + routeDu(E, j).souci : ''}${dir.length ? ` Prends tes affaires : ${noms(dir)}, tu y vas directement.` : ''}`);
+    const lv = lever(E, j), ciel = A.meteo && (E.temps || {})[j] ? ' ' + E.temps[j] : '';
+    if (A.reveil && lv !== null && !c.length) met('reveil', lv, 'Debout !', 'Pas cours aujourd’hui : c’est l’heure que tu as choisie.' + ciel);
+    if (A.reveil && lv !== null && c.length) met('reveil', lv, 'Debout !', `${c[0].nom === 'Cours' ? 'Premier cours' : c[0].nom} à ${hm(c[0].de)}, départ à ${hm(c[0].de - allerDu(E, j))}.${routeDu(E, j) && routeDu(E, j).souci ? ' ' + routeDu(E, j).souci : ''}${dir.length ? ` Prends tes affaires : ${noms(dir)}, tu y vas directement.` : ''}${ciel}`);
+    if (A.phrase && E.regl.phrase) met('phrase', min(E.regl.phrase), 'Le mot du panda', phrase(j));
+    if (A.soir && E.regl.soir) { const k = plus(j, 1), d = coursDu(E, k), v = calcul(E, k), n = E.notes.filter(x => !x.fait && (x.pour || x.j) === k).map(x => x.txt); if (d.length || n.length) met('soir', min(E.regl.soir), 'Demain', (d.length ? `${d[0].nom === 'Cours' ? 'Premier cours' : d[0].nom} à ${hm(min(d[0].de))}, fini à ${hm(Math.max(...d.map(x => min(x.a))))}. Départ à ${hm(v.pars)}.` : 'Pas cours.') + (n.length ? ` À rendre : ${noms(n)}.` : '')) }
+    if (A.cours) c.forEach((x, i) => { if (i) met('cours', x.de - (E.regl.tot || 5), `${x.nom} dans ${E.regl.tot || 5} min`, `À ${hm(x.de)}${x.ou ? `, ${x.ou}` : ''}.`, String(x.de)) });
     l.forEach((x, i) => {
       if (x.k === 'trajet' && !x.retour) { const s = l.slice(i + 1).find(y => (y.k === 'cours' || y.k === 'activite') && y.de >= x.a), prev = l.slice(0, i).reverse().find(y => y.k === 'cours' || y.k === 'activite'), h = prev ? Math.max(x.de - 10, Math.min(prev.a, x.de)) : x.de - 10, d = x.de - h, ec = s && s.k === 'cours';
         if ((ec ? A.depart : A.activite) && !(A.activite && l.some(y => y.k === 'prep' && !y.matin && y.a === x.de && x.de - y.de <= 15))) met('depart', h, d ? `Départ dans ${d} min` : 'C’est l’heure de partir', (ec && !prev && routeDu(E, j) && routeDu(E, j).txt ? routeDu(E, j).txt + ' ' : ec && !prev && fx ? `Bus à ${hm(fx.h)}. ` : '') + `${s ? s.nom : ''} à ${hm(x.a)}.`, String(x.a)) }
@@ -105,16 +116,20 @@
       if (x.k === 'libre' && !x.ecole && !x.soir && A.libre && x.a - x.de >= 30) met('libre', x.de, 'Temps libre !', `${dure(x.a - x.de)} pour toi, jusqu’à ${hm(x.a)}.`, String(x.de));
       if (x.k === 'libre' && x.soir && A.libre && l.some(y => y.a <= x.de && (y.k === 'cours' || y.k === 'activite'))) met('libre', x.de, 'Fini pour aujourd’hui !', `Plus rien de prévu jusqu’au dodo, à ${hm(x.a)}.`, String(x.de));
       if (x.k === 'note' && !x.fait) met('note', x.de, 'Rappel', x.nom, x.id);
-      if (x.k === 'sac' && A.sac) { const d = coursDu(E, plus(j, 1)), m = d.map(y => y.nom).filter(n => n && n !== 'Cours'); met('sac', x.de, 'Le sac pour demain', (m.length ? noms(m) + '. ' : '') + `Réveil à ${hm(reveil(E, plus(j, 1)))}.`) }
+      if (x.k === 'sac' && A.sac) { const d = coursDu(E, plus(j, 1)), m = d.map(y => y.nom).filter(n => n && n !== 'Cours'); const v = lever(E, plus(j, 1)); met('sac', x.de, 'Le sac pour demain', (m.length ? noms(m) + '. ' : '') + (v === null ? 'Réveil coupé.' : `Réveil à ${hm(v)}.`)) }
       if (x.k === 'dodo' && A.dodo) met('dodo', x.de - 15, 'Bientôt dodo', 'Pose le téléphone loin du lit. Moi, je dors déjà un peu.');
     });
     return r.sort((a, b) => a.h - b.h);
   }
 
+  /* ---------- le mot du jour : une phrase par jour, dans le même ordre pour tout le monde ---------- */
+  const PHRASES = ['Un pas, puis un autre. Je fais pareil avec le bambou.', 'Le plus dur, c’est la couette. Après, ça va.', 'Aujourd’hui, vise juste un peu mieux qu’hier.', 'Cinq minutes de travail valent mieux que zéro.', 'Range ton sac ce soir : demain te dira merci.', 'Tu as le droit de ne pas tout savoir. Pose la question.', 'Bois un verre d’eau. Les pandas aussi le font.', 'Une fiche relue aujourd’hui, c’est dix minutes gagnées avant le contrôle.', 'Se tromper, c’est la preuve que tu essaies.', 'Lève les yeux dehors : il se passe toujours quelque chose.', 'Commence par le plus petit devoir. Le reste suivra.', 'Tu n’es pas en retard dans ta vie. Juste peut-être pour le bus.', 'Dis bonjour en premier, pour voir.', 'Un panda dort dix heures. Je ne dis rien, je t’informe.', 'Écris ce qui te tracasse, puis ferme le carnet.', 'Ce qui est fait est fait, même à moitié.', 'Pose ton téléphone vingt minutes. Il ne va pas pleurer.', 'Tu as déjà réussi des choses plus dures que ça.', 'Une bonne note, c’est bien. Comprendre, c’est mieux.', 'Mange quelque chose avant de partir. Même une banane.', 'Le calme aussi, ça s’apprend.', 'Aide quelqu’un aujourd’hui : ça marche dans les deux sens.', 'On n’a pas besoin d’être motivé pour commencer.', 'Relis la consigne. Toujours.', 'Ce soir, note trois choses que tu as apprises.', 'Respire lentement quatre fois avant l’interro.', 'Un cours raté se rattrape. Demande à un pote.', 'Le bambou pousse sans faire de bruit. Toi aussi.', 'Fais le trajet sans écouteurs, une fois.', 'Demain commence ce soir, au moment du dodo.', 'Un problème coupé en trois, c’est trois petits problèmes.', 'Tu peux recommencer la journée à n’importe quelle heure.', 'Ton brouillon a le droit d’être moche.', 'Explique ta leçon à voix haute. Je t’écoute.', 'Le travail régulier bat le travail de la veille.', 'Fais une pause vraie : debout, dehors, sans écran.', 'Personne ne regarde autant que tu crois. Lance-toi.', 'Dix minutes en avance, c’est dix minutes tranquille.', 'Quand tu bloques, passe à la question suivante.', 'Être fatigué n’est pas être nul.', 'Un sourire au chauffeur du bus, c’est gratuit.', 'La curiosité, c’est ton meilleur prof.', 'Fini vaut mieux que parfait.', 'Garde une heure rien que pour toi.', 'Ta place est autant au premier rang qu’au fond.', 'Aujourd’hui, range un seul truc.', 'Ne te compare qu’à toi, la semaine dernière.', 'Appelle quelqu’un que tu aimes bien.', 'Une question bête évite une erreur bête.', 'Même la pluie finit par s’arrêter.', 'Tu avances plus vite quand tu sais pourquoi.', 'Marche un peu. Les idées viennent en marchant.', 'Merci d’être là ce matin.', 'Prépare la question que tu poseras en cours.', 'On apprend mieux après avoir bien dormi.', 'Laisse une marge. Le bus aussi a des soucis.', 'Fais-toi une fiche courte. Très courte.', 'Ce qui te paraît long l’est moins une fois commencé.', 'Une journée moyenne reste une bonne journée.', 'Dernière ligne droite : le week-end arrive toujours.'];
+  const phrase = j => PHRASES[((ecart('2026-01-01', j) * 7) % PHRASES.length + PHRASES.length) % PHRASES.length];
+
   /* ---------- d'où vient l'heure de départ : debout, pars, arrive, cours ---------- */
   function calcul(E, j) {
     const c = coursDu(E, j)[0]; if (!c) return null; const r = routeDu(E, j), f = fixeDu(E, j), cours = min(c.de), pars = cours - allerDu(E, j), arrive = f && !r ? f.arr : r && r.arr && min(r.arr) >= pars ? min(r.arr) : cours - (E.regl.avance || 0);
-    return { j, debout: pars - E.regl.prep, pars, arrive, cours, nom: c.nom, bus: !!r, fixe: f ? f.h : null };
+    const lv = lever(E, j); return { j, debout: lv === null ? pars - E.regl.prep : lv, pars, arrive, cours, nom: c.nom, bus: !!r, fixe: f ? f.h : null };
   }
   /* « Je pars » : à l'heure si c'est au plus tard 3 min après l'heure dite. Un matin oublié ne casse pas la série, deux de suite si. Les jours sans cours ne comptent pas. */
   const peutPartir = (E, j, m) => { const c = calcul(E, j); return !!c && !(E.matins && E.matins.dernier === j) && m >= c.pars - 20 && m <= c.pars + 3 };
@@ -249,6 +264,6 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pandodo//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Pandodo', ...ev, 'END:VCALENDAR'].map(plie).join('\r\n') + '\r\n';
   }
 
-  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, conge, periodes, ferie, ACADEMIES, coursDu, routeDu, fixeDu, trajetDu, autreMaison, allerDu, activitesDu, communs, grille, matiereDe, controle, lisFiches, aRevoir, repond, ouEst, journee, suite, calcul, peutPartir, parti, semaineType, creneaux, decale, teintes, paquet, ouvrePaquet, reveil, rappels, changements, comprend, propre, MATIERES: ORDRE, lisIcs, ecrisIcs };
+  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, conge, periodes, ferie, ACADEMIES, coursDu, routeDu, fixeDu, trajetDu, autreMaison, allerDu, activitesDu, communs, grille, matiereDe, controle, lisFiches, aRevoir, repond, ouEst, journee, suite, calcul, peutPartir, parti, semaineType, creneaux, decale, teintes, paquet, ouvrePaquet, reveil, lever, dodoDu, phrase, PHRASES, sautesDu, cleCours, rappels, changements, comprend, propre, MATIERES: ORDRE, lisIcs, ecrisIcs };
   if (typeof module !== 'undefined') module.exports = racine.PLAN;
 })(typeof window !== 'undefined' ? window : globalThis);
