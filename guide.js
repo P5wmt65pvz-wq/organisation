@@ -1,0 +1,96 @@
+/* Se repérer : demander quelque chose au panda, tout ce qu'il sait faire, la visite qui montre du doigt, et la boîte à idées. */
+{
+const { $, H, P, ic, past, toast, change, PLUS, onglet, segment, maquette, auj, mnt, maj, installee, iphone, calme } = APP, PG = window.PAGES, plat = DEMANDE.plat;
+
+/* ---------- ce que Pandodo sait faire. [icône, couleur, titre, explication, ouvre, mots en plus, depuis quand]
+   Une nouveauté = une date ici : elle porte « Nouveau » pour ceux qui étaient là avant. ---------- */
+const travail = q => () => { onglet('notes'); segment('t', q) }, panda = q => () => { APP.sP = q; if (APP.vue === 'panda') APP.peintPanda(); else onglet('panda'); APP.vis() }, page = (n, arg) => ({ page: n, arg }), regl = ou => () => APP.ouvreRegl(ou), N1 = '2026-12-27';
+const FONCTIONS = [
+  ['Partir à l’heure', [
+    ['maison', 'vert', 'L’heure où tu pars', 'Trajet, préparation, bus en retard et cours annulés déjà comptés', () => onglet('accueil'), 'depart partir bus trajet retard'],
+    ['montre', 'rose', 'Régler mon matin', 'Temps pour te préparer, trajet, deux maisons', () => APP.ouvreMatin(), 'preparation trajet parent garde alternee velo marche'],
+    ['reveil', 'rose', 'Le réveil', 'Il suit tes cours : prof absent, tu dors plus', page('reveil'), 'sonnerie alarme lever mission'],
+    ['lune', 'violet', 'Le mode nuit', 'Ton téléphone devient un réveil de chevet', () => APP.chevet(), 'veille dormir horloge nuit'],
+    ['cloche', 'orange', 'Les rappels', 'Départ, sac, dodo, devoirs, météo : tu choisis', page('rappels'), 'notification alerte prevenir sac'],
+    ['balle', 'orange', 'Ajouter une activité', 'Sport, musique, sortie : le trajet est compté', () => APP.ouvreAjout(), 'foot danse club entrainement rendez-vous'],
+  ]],
+  ['Mes cours', [
+    ['jours', 'bleu', 'Ma semaine', 'Salles, pauses, cours annulés', () => onglet('cours'), 'emploi du temps edt planning salle'],
+    ['lien', 'bleu', 'Mettre mon emploi du temps', 'Lien École Directe ou Pronote, photo, QR code, à la main', () => APP.commence('source'), 'connecter importer ent ical photo'],
+    ['main', 'violet', 'Corriger un cours', 'Horaires, salles, semaines A et B', () => APP.ouvreEdt(), 'modifier changer supprimer quinzaine'],
+    ['soleil', 'orange', 'Les vacances', 'Ta zone, les jours fériés, ta reprise', regl('zone'), 'ferie zone academie pont stage'],
+  ]],
+  ['Mon travail', [
+    ['check', 'vert', 'Noter un devoir', 'Écris « Exercice 12 pour jeudi », je comprends', () => APP.versFaire(), 'controle exercice a faire agenda interro'],
+    ['jauge', 'rose', 'Mes notes et ma moyenne', 'Ta moyenne, ton objectif, et la note qu’il te faut', travail('notes'), 'brevet bac mention coefficient simuler'],
+    ['livre', 'violet', 'Mes fiches', 'Elles reviennent juste avant que tu les oublies', travail('fiches'), 'reviser flashcards apprendre memoriser vocabulaire'],
+    ['envoi', 'violet', 'Échanger des fiches', 'Un lien, et ton pote a le paquet', travail('fiches'), 'partager paquet envoyer'],
+    ['balle', 'vert', 'La traversée', 'Un jeu de calcul mental, ou avec tes fiches', page('jeu'), 'jouer jeu maths calcul record'],
+    ['sac', 'orange', 'Rattraper une absence', 'La liste des cours ratés, et tu coches', page('absences'), 'absent malade retard copier'],
+    ['message', 'bleu', 'Des messages tout prêts', 'À un prof, à la vie scolaire, à un pote', page('messages'), 'mail mot excuse stage lettre'],
+    ['couverts', 'vert', 'La cantine', 'Le menu en photo, et tes jours', page('cantine'), 'menu manger midi self'],
+  ]],
+  ['Mon panda', [
+    ['panda', 'vert', 'Habiller le panda', 'Bonnet, lunettes, sac : tout est à toi', panda('panda'), 'tenue vetement garde-robe chapeau'],
+    ['goutte', 'violet', 'Mon style', 'Couleurs, fonds, écritures, ta photo', panda('style'), 'theme couleur fond police sombre clair personnaliser'],
+    ['bambou', 'vert', 'Mes matins', 'Ton mois, ta série, ton record', panda('matins'), 'serie streak record calendrier'],
+    ['photo', 'rose', 'Ma carte du mois', 'Une image de tes matins à l’heure, à envoyer', page('carteM', 0), 'partager image story recap', N1],
+  ]],
+  ['Avec mes potes', [
+    ['potes', 'bleu', 'Comparer nos emplois du temps', 'Qui est libre, quand, et dans quelle salle', () => onglet('potes'), 'amis libre pause ensemble'],
+    ['flamme', 'orange', 'La série à deux', 'Elle monte quand vous partez tous les deux à l’heure', () => onglet('potes'), 'flamme serie ami defi', N1],
+    ['photo', 'rose', 'La photo du matin', 'Six cadres, et ton panda pour cacher ta tête', page('photo'), 'selfie camera cadre story', N1],
+    ['lien', 'bleu', 'J’ai reçu un lien', 'Un emploi du temps, des fiches ou une série', page('recu'), 'coller recevoir', N1],
+  ]],
+  ['Sur cet appareil', [
+    ['potes', 'bleu', 'Plusieurs profils', 'Ton frère, ta sœur et toi, chacun le sien', page('profils'), 'compte famille changer utilisateur', N1],
+    ['copie', 'vert', 'Garder une copie', 'Pour changer de téléphone sans rien perdre', page('copie'), 'sauvegarde restaurer exporter transferer', N1],
+    ['jours', 'orange', 'Dans mon agenda', 'Mes départs dans le calendrier du téléphone', () => APP.agenda(), 'calendrier google apple exporter'],
+    ['message', 'orange', 'Une idée, un souci ?', 'Écris-moi, sans compte', page('idee'), 'bug probleme aide contact signaler', N1],
+  ]],
+];
+/* E.vuNeuf = le jour où il a regardé pour la dernière fois (ou commencé : qui arrive n'a rien manqué). vuA le garde le temps de la lecture. */
+let vuA = APP.E.vuNeuf || ''; const plates = FONCTIONS.flatMap(([, l]) => l), neuve = f => !APP.E.demo && !!f[6] && f[6] > vuA; PLUS.neuf = () => APP.E.pret && !APP.E.demo && plates.some(f => f[6] && f[6] > (APP.E.vuNeuf || ''));
+const ligneF = (f, i) => `<button type="button" class="rl" data-f="${i}">${past(f[0], f[1])}<span><b>${H(f[2])}${neuve(f) ? ' <em class="neuf">Nouveau</em>' : ''}</b><small>${H(f[3])}</small></span>${ic('droite')}</button>`;
+const tout = () => { let i = 0; return FONCTIONS.map(([t, l]) => `<p class="titre">${t}</p><div class="groupe">${l.map(f => ligneF(f, i++)).join('')}</div>`).join('') };
+/* la réponse d'abord, puis les fonctions qui portent ce mot */
+let trouve = []; function resultats(v) { trouve = DEMANDE.reponds(APP.E, auj(), mnt(), v, APP.noms); const q = plat(v).split(/\s+/).filter(m => m.length > 2 || /^\d/.test(m) || v.trim().length < 3), f = plates.map((f, i) => [f, i, q.filter(m => plat(f[2]).includes(m)).length * 3 + q.filter(m => (plat(f[3]) + ' ' + (f[5] || '')).includes(m)).length]).filter(x => x[2]).sort((a, b) => b[2] - a[2]).slice(0, 5);
+  return (trouve.length ? `<div class="groupe reponse">${trouve.map((r, i) => `<button type="button" class="rl" data-rep="${i}">${past(r.i, r.c)}<span><b>${H(r.t)}</b><small>${H(r.x)}</small></span>${ic('droite')}</button>`).join('')}</div>` : '') + (f.length ? `<p class="titre">Dans Pandodo</p><div class="groupe">${f.map(x => ligneF(x[0], x[1])).join('')}</div>` : '') || `<div class="repos"><img src="${persoImg('panda')}" alt="" width="320" height="320"><b>Je ne sais pas</b><small>Essaie une matière, un jour, un pote ou « vacances ».</small></div>` }
+const ESSAIE = () => { const n = APP.noms; return [n[0] || 'Maths', 'Demain', 'Je finis quand ?', 'Vacances', ...(APP.E.potes[0] ? [APP.E.potes[0].nom] : [])] };
+let demandeV = '';
+PG.tout = { titre: 'Demande-moi', corps: () => `<label class="cherche">${ic('loupe')}<span class="sr">Ta question</span><input type="text" id="tqQ" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="Maths, demain, réveil…" value="${H(demandeV)}"></label><div class="puces" id="tqP" role="group" aria-label="Exemples">${ESSAIE().map(x => `<button type="button" data-essaie="${H(x)}">${H(x)}</button>`).join('')}</div><div id="tqL" aria-live="polite">${demandeV.trim() ? resultats(demandeV) : tout()}</div>`,
+  apres(d, a) { if (a === 'ecris' && !demandeV) $('tqQ').focus({ preventScroll: true }); if (APP.E.vuNeuf !== auj() && APP.E.pret) { APP.E.vuNeuf = auj(); APP.range(); signale() } },
+  tape(e) { if (e.target.id === 'tqQ') { demandeV = e.target.value; $('tqL').innerHTML = demandeV.trim() ? resultats(demandeV) : tout() } },
+  clic(e, b) { const z = b.dataset; if (z.essaie) { demandeV = z.essaie; $('tqQ').value = demandeV; $('tqL').innerHTML = resultats(demandeV); return } if (z.f !== undefined) return ouvre(plates[+z.f][4]); if (z.rep !== undefined) { const v = trouve[+z.rep].va; ouvre(v[0] === 'page' ? page(v[1], v[2]) : () => VERS[v[0]](v[1])) } },
+  ferme() { vuA = APP.E.vuNeuf || '' } };
+const VERS = { accueil: () => onglet('accueil'), cours: j => { if (APP.vue !== 'cours') onglet('cours'); APP.jour(j) }, travail: q => travail(q)(), regl: ou => APP.ouvreRegl(ou), pote: i => { onglet('potes'); APP.ouvrePote(i) }, fiche: i => { travail('fiches')(); APP.ouvrePaquet(i) } };
+/* une page s'ouvre par-dessus : « retour » ramène ici. Un onglet demande de fermer. */
+function ouvre(f) { if (f.page) return APP.page(f.page, f.arg); demandeV = ''; $('dPage').close(); if ($('dRegl').open) $('dRegl').close(); f() }
+const signale = () => $('goRegl').toggleAttribute('data-neuf', PLUS.neuf()); PLUS.peint.push(signale);
+
+/* ---------- la visite : le vrai écran, et un projecteur sur ce dont on parle ---------- */
+const ETAPES = [['accueil', '#phare', 'L’heure où tu pars', 'Tout est déjà compté : trajet, préparation, bus en retard.'], ['accueil', '#pourquoi', 'D’où elle vient', 'Touche une ligne pour changer un temps.'], ['cours', '#jours', 'Tes cours', 'Touche un jour. Un cours annulé est barré, et ton heure change toute seule.'], ['notes', '#p-notes>.segment', 'Ton travail', 'Devoirs, notes, fiches, et tout ce qui simplifie l’école.'], ['panda', '#pVue', 'Ton panda', 'Pars à l’heure : il gagne des couleurs. Ses habits sont déjà à toi.'], ['potes', '#goClasse', 'Tes potes', 'Envoie-leur ton emploi du temps : je trouve quand vous êtes libres.'], ['accueil', '#goRegl', 'Le reste est là', 'Réveil, rappels, style… et « Tout ce que je sais faire ».']];
+const dV = $('tour'); let ici = 0;
+/* le trou se pose autour de ce dont on parle ; la bulle dessous, sinon dessus, sinon en bas */
+function cadre() { const x = document.querySelector(ETAPES[ici][1]), b = dV.querySelector('.dit'); if (!dV.open || !x || !b) return; const r = x.getBoundingClientRect(), h = innerHeight, w = innerWidth, y = Math.max(6, r.top - 8), z = Math.min(h - 6, r.bottom + 8), g = Math.max(6, r.left - 8), d = Math.min(w - 6, r.right + 8), n = b.offsetHeight, dessous = z + 14 + n < h - 8, dessus = y - 14 - n > 8;
+  Object.assign(dV.querySelector('.trou').style, { left: g + 'px', top: y + 'px', width: Math.max(0, d - g) + 'px', height: Math.max(0, z - y) + 'px' }); b.style.top = (dessous ? z + 14 : dessus ? y - 14 - n : Math.max(8, h - n - 12)) + 'px'; b.style.left = Math.max(12, Math.min(w - b.offsetWidth - 12, (g + d - b.offsetWidth) / 2)) + 'px' }
+function visite(n) { const t = ETAPES[n]; if (!t) return dV.close(); document.documentElement.dataset.montre = 1; if (t[0] === 'panda') APP.sP = 'panda'; if (APP.vue !== t[0]) onglet(t[0]); const x = document.querySelector(t[1]); if (!x || !x.offsetHeight) return visite(n + 1); ici = n; const der = n === ETAPES.length - 1;
+  if (!dV.open) { dV.innerHTML = `<div class="trou"></div><div class="dit"><img src="${persoImg('panda', 'joie')}" alt="" width="320" height="320"><div aria-live="polite"><p class="titre" id="toN"></p><h2 id="toT"></h2><p id="toP"></p></div><div class="suite"><button type="button" class="lien" data-tour="fin">Passer</button><button type="button" class="btn petit" id="toS"></button></div></div>`; dV.showModal() }
+  $('toN').textContent = `${n + 1} sur ${ETAPES.length}`; $('toT').textContent = t[2]; $('toP').textContent = t[3]; $('toS').textContent = der ? 'C’est parti' : 'Suivant'; $('toS').dataset.tour = n + 1; dV.querySelector('[data-tour=fin]').style.visibility = der ? 'hidden' : '';
+  const grand = x.offsetHeight > innerHeight * .5; x.scrollIntoView({ block: grand ? 'start' : 'center', behavior: 'auto' }); if (grand) scrollBy(0, -90); cadre(); requestAnimationFrame(cadre); $('toS').focus({ preventScroll: true }) }
+dV.addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (b) { if (b.dataset.tour === 'fin') dV.close(); else visite(+b.dataset.tour) } }); addEventListener('resize', cadre);
+dV.addEventListener('close', () => { dV.innerHTML = ''; delete document.documentElement.dataset.montre; if (!APP.E.demo) { APP.E.visite = 1; APP.range() } if (APP.vue !== 'accueil') onglet('accueil'); else scrollTo(0, 0); APP.peint() }); PLUS.visite = () => visite(0); addEventListener('click', e => { if (e.target.closest('[data-visite]')) visite(0) });
+
+/* ---------- en parler, et la boîte à idées ---------- */
+PLUS.parle = () => maquette ? toast('Ça marchera une fois l’appli en ligne.') : APP.partage({ text: 'Pandodo lit ton emploi du temps et te dit quand partir. Gratuit, sans compte :', url: location.origin + location.pathname }, 'Lien copié. Colle-le où tu veux.');
+/* un formulaire de l'hébergeur (Netlify Forms) : ni compte, ni adresse à donner. On montre tout ce qui part. */
+let genre = 'idee', texte = '', joint = true, etatI = '', erreurI = '', version = ''; if (window.caches) caches.keys().then(l => { version = (l.find(n => /^pandodo-v\d+$/.test(n)) || '').replace('pandodo-', '') }).catch(() => { });
+const appareil = () => { const u = navigator.userAgent, o = iphone ? 'iPhone ou iPad' : /Android/.test(u) ? 'Android' : /CrOS/.test(u) ? 'Chromebook' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Autre appareil', n = /(Edg|SamsungBrowser|OPR|Firefox|CriOS|FxiOS|Chrome)\/(\d+)/.exec(u) || /(?:Version)\/(\d+)/.exec(u); return [o, n ? n[2] ? `${{ Edg: 'Edge', OPR: 'Opera', CriOS: 'Chrome', FxiOS: 'Firefox', SamsungBrowser: 'Samsung Internet' }[n[1]] || n[1]} ${n[2]}` : `Safari ${n[1]}` : '', installee ? 'installé' : 'dans le navigateur', `écran ${innerWidth} × ${innerHeight}`, version].filter(Boolean).join(', ') };
+PG.idee = { titre: 'Une idée, un souci ?', corps: () => etatI === 'parti' ? `<div class="repos grand"><img src="${persoImg('panda', 'joie')}" alt="" width="320" height="320"><b>Bien reçu !</b><small>Merci. Je ne peux pas te répondre, puisque je ne sais pas qui tu es, mais ton message sera lu.</small></div><button type="button" class="btn large" data-fini>Retour</button>`
+  : `<form><div class="segment" role="group" aria-label="C’est quoi ?">${[['idee', 'Une idée'], ['souci', 'Un souci']].map(([k, t]) => `<button type="button" data-genre="${k}" aria-pressed="${k === genre}">${t}</button>`).join('')}</div><label for="idT">${genre === 'idee' ? 'Qu’est-ce qui te simplifierait la vie ?' : 'Qu’est-ce qui ne marche pas ?'}</label><textarea id="idT" class="auto" rows="5" maxlength="1500" placeholder="${genre === 'idee' ? 'J’aimerais que…' : 'Quand je touche…, il se passe…'}">${H(texte)}</textarea>${APP.inter('id="idA"', 'loupe', 'gris', 'Joindre mon type d’appareil', joint, appareil())}${erreurI ? `<p class="erreur" role="alert">${H(erreurI)}</p>` : ''}<button class="btn large"${etatI === 'part' ? ' disabled' : ''}>${etatI === 'part' ? 'Ça part…' : 'Envoyer'}</button>${erreurI && texte ? '<button type="button" class="lien" data-copie>Copier mon message</button>' : ''}<p class="aide">Seuls ton message${joint ? ' et la ligne au-dessus' : ''} partent. N’écris ni ton nom, ni ton établissement, ni ton lien d’emploi du temps.</p></form>`,
+  clic(e, b) { const z = b.dataset; if (z.genre) { genre = z.genre; APP.repage() } if ('fini' in z) APP.retour(); if ('copie' in z) navigator.clipboard.writeText(texte).then(() => toast('Copié.'), () => toast('Ton navigateur refuse de copier.')) },
+  change(e) { if (e.target.id === 'idA') { joint = e.target.checked; APP.repage() } }, tape(e) { if (e.target.id === 'idT') texte = e.target.value },
+  async envoie() { const t = texte.trim(); if (etatI) return; if (t.length < 5) return $('idT').focus(); if (/(?:https?|webcals?):\/\/|\bwww\./i.test(t)) { erreurI = 'Il y a un lien dans ton message. Enlève-le : celui de ton emploi du temps est secret.'; return APP.repage() } if (maquette) { erreurI = 'L’envoi marchera une fois l’appli en ligne.'; return APP.repage() }
+    etatI = 'part'; erreurI = ''; $('idT').blur(); APP.repage(); let ok = false; try { const r = await fetch('/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ 'form-name': 'souci', 'bot-field': '', genre: genre === 'idee' ? 'Une idée' : 'Un souci', message: t, appareil: joint ? appareil() : '' }).toString() }); ok = r.ok } catch (x) { } etatI = ok ? 'parti' : ''; if (ok) texte = ''; else erreurI = 'Ça n’est pas parti. Vérifie ton réseau et réessaie.'; APP.repage() },
+  ferme() { etatI = etatI === 'part' ? 'part' : ''; erreurI = '' } };
+}

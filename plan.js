@@ -139,6 +139,14 @@
     const serie = rate > 1 ? 1 : M.serie + 1; return E.matins = { total: M.total + 1, serie, record: Math.max(M.record || M.serie, serie), dernier: j, jours: [...(M.jours || (M.dernier ? [M.dernier] : [])), j].slice(-200) };
   }
 
+  /* La série à deux : les jours où on avait cours tous les deux et où chacun est parti à l'heure. Même règle que la sienne : un matin raté passe, deux de suite remettent à zéro.
+     p.duo = { depuis, lui: [dates] } ; sans son emploi du temps, on suppose qu'il a cours les mêmes jours. */
+  function aDeux(E, p, j) {
+    const moi = new Set((E.matins || {}).jours || []), lui = new Set(p.duo.lui || []), S = p.cours.length ? semaineDe(E, p) : E, commun = k => coursDu(E, k).length > 0 && coursDu(S, k).length > 0; let n = 0, rate = 0, record = 0;
+    for (let i = Math.min(300, Math.max(0, ecart(p.duo.depuis, j))); i >= 0; i--) { const k = plus(j, -i); if (moi.has(k) && lui.has(k)) { n++; rate = 0; record = Math.max(record, n) } else if (i && commun(k) && ++rate > 1) n = 0 }
+    return { n, record, moi: moi.has(j), lui: lui.has(j), commun: commun(j) };
+  }
+
   /* ---------- donner son emploi du temps à sa classe : la semaine habituelle, et rien d'autre ----------
      Avec un lien iCal, on n'a que des dates : un cours est « habituel » s'il revient au moins une fois sur deux. S'il ne revient qu'une semaine sur deux, c'est A ou B. */
   /* mes trous entre deux cours, un jour donné (au moins « mini » minutes) ; le dernier va de la fin des cours au soir */
@@ -269,6 +277,6 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pandodo//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Pandodo', ...ev, 'END:VCALENDAR'].map(plie).join('\r\n') + '\r\n';
   }
 
-  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, conge, periodes, ferie, ACADEMIES, coursDu, routeDu, fixeDu, trajetDu, autreMaison, allerDu, activitesDu, communs, grille, matiereDe, controle, lisFiches, aRevoir, repond, ouEst, journee, suite, calcul, peutPartir, parti, trous, manques, semaineType, creneaux, decale, teintes, paquet, ouvrePaquet, reveil, lever, dodoDu, phrase, PHRASES, sautesDu, cleCours, rappels, changements, comprend, propre, MATIERES: ORDRE, lisIcs, ecrisIcs };
+  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, conge, periodes, ferie, ACADEMIES, coursDu, routeDu, fixeDu, trajetDu, autreMaison, allerDu, activitesDu, communs, grille, matiereDe, controle, lisFiches, aRevoir, repond, ouEst, journee, suite, calcul, peutPartir, parti, aDeux, trous, manques, semaineType, creneaux, decale, teintes, paquet, ouvrePaquet, reveil, lever, dodoDu, phrase, PHRASES, sautesDu, cleCours, rappels, changements, comprend, propre, MATIERES: ORDRE, lisIcs, ecrisIcs };
   if (typeof module !== 'undefined') module.exports = racine.PLAN;
 })(typeof window !== 'undefined' ? window : globalThis);

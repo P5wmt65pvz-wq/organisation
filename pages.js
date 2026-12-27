@@ -11,7 +11,7 @@ function dessine(garde) {
 const quitte = () => { const p = PAGES[q]; if (p && p.ferme) p.ferme() };
 APP.page = (n, a) => { if (!PAGES[n]) return; if (d.open && q !== n) { quitte(); pile.push([q, arg]) } q = n; arg = a; dernier = ''; dessine(false); if (!d.open) { d.showModal(); d.scrollTop = 0 } };
 APP.repage = () => { if (d.open) dessine(true) };
-APP.pageOuverte = () => d.open ? q : '';
+APP.pageOuverte = () => d.open ? q : ''; APP.PAGE_ARG = () => arg;
 const retour = () => { if (!pile.length) return d.close(); quitte(); [q, arg] = pile.pop(); dernier = ''; dessine(false) };
 APP.retour = retour;
 d.addEventListener('cancel', e => { if (e.target === d && pile.length) { e.preventDefault(); retour() } });

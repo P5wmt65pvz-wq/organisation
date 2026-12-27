@@ -56,6 +56,8 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
   <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"/></symbol>
   <symbol id="i-reveil" viewBox="0 0 24 24"><circle cx="12" cy="13.500" r="7"/><path d="M12 10v3.800l2.500 1.500M4 7l3-2.800M20 7l-3-2.800M7 19l-1.500 2M17 19l1.500 2"/></symbol>
   <symbol id="i-montre" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5.200l3.500 2"/></symbol>
+  <symbol id="i-flamme" viewBox="0 0 24 24"><path d="M12 21c-4 0-6.500-2.700-6.500-6.300 0-3.200 2-5 3.200-7.200.6 1.400 1.300 2 2.200 2.300C10.700 6.500 12 4.300 14 3c-.2 3.600 4.500 5.600 4.500 11.500C18.500 18.300 16 21 12 21z"/></symbol>
+  <symbol id="i-tourne" viewBox="0 0 24 24"><path d="M4.500 10A8 8 0 0 1 19 8.500M19.500 14A8 8 0 0 1 5 15.500M19.500 4.500v4.200h-4.200M4.500 19.500v-4.200h4.200"/></symbol>
   <symbol id="i-des" viewBox="0 0 24 24"><path d="M4 9.500L12 5l8 4.500v7L12 21l-8-4.500zM4 9.500l8 4.500 8-4.500M12 14v7"/><path d="M12 9.500h.1M8 15.300v.1M16 15.300v.1"/></symbol>
   <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 7.500a2.500 2.500 0 0 1 2.500-2.500h11A2.500 2.500 0 0 1 20 7.500v6a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 4v-4A2.500 2.500 0 0 1 4 13.500zM8 9h8M8 12h5"/></symbol>
   <symbol id="i-couverts" viewBox="0 0 24 24"><path d="M7.500 3.500v17M5 3.500V7a2.500 2.500 0 0 0 5 0V3.500M16.800 20.500v-7h-2.300c0-5 .8-8.500 2.300-10z"/></symbol>
@@ -129,7 +131,9 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
   <button type="button" data-onglet="panda"><svg class="ic" aria-hidden="true"><use href="#i-panda"/></svg><span>Panda</span></button>
   <button type="button" data-onglet="potes"><svg class="ic" aria-hidden="true"><use href="#i-potes"/></svg><span>Potes</span></button>
 </nav>
-<div id="tour" role="dialog" aria-label="Le tour" hidden></div>
+<dialog id="tour" aria-labelledby="toT"></dialog>
+<!-- la boîte à idées : Netlify repère ce formulaire à la mise en ligne ; l'appli l'envoie elle-même (guide.js) -->
+<form name="souci" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden><input type="hidden" name="form-name" value="souci"><input name="bot-field"><input name="genre"><textarea name="message"></textarea><input name="appareil"></form>
 
 <div id="compagnon" hidden><span id="coSvg"></span><button type="button" id="coBtn" aria-label="Le panda"></button><div class="bulle" id="coBulle" role="status"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -152,6 +156,8 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 
 <script src="plan.js"></script>
 <script src="moyenne.js"></script>
+<script src="copie.js"></script>
+<script src="demande.js"></script>
 <script src="trajet.js"></script>
 <script src="veille.js"></script>
 <script src="photo.js"></script>
@@ -174,5 +180,8 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 <script src="traversee.js"></script>
 <script src="reveil.js"></script>
 <script src="prevenir.js"></script>
+<script src="potes.js"></script>
+<script src="comptes.js"></script>
+<script src="guide.js"></script>
 </body>
 </html>
