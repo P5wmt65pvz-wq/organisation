@@ -119,7 +119,7 @@ window.BETES = (function () {
       if (u <= 0) continue; const w = doux(0, .75, u) * doux(large, large * .6, lat); if (!w) continue;
       if (g === 'flamme') { const f = u * 3.4 - t * 9 * vie + bx * .01; x += (sin(f) * 9 + jx * 70) * w * vie; y += (sin(t * 11 + bx) * 7 * vie + jz * 30) * w * u + (y - by) * c.fl * w; continue }
       if (g === 'fleur') { const z = doux(0, .5, u) * doux(large, large * .6, lat); x = bx + (x - bx) * (1 + c.fl * 1.15 * z); y = by + (y - by) * (1 + (c.fl > 0 ? c.fl * .7 : -c.fl * .25) * z) }
-      const a = g === 'oreille' ? (n % 2 ? 1 : -1) * (borne(jz * .6 + Math.abs(jx) * .2 - c.or, -.34, .42)) + (sin(t * 2.9 + n) > .985 ? .16 * vie : 0) + jx * .3 : g === 'pousse' ? jx * 1.2 + sin(t * 2.3) * .09 * vie : jx * .18 + sin(t * 1.4) * .018 * vie, p = tourne(x, y, [bx, by], a * w); x = p[0]; y = p[1]; n++ } return [x, y] };
+      const a = g === 'oreille' ? s.coiffe ? 0 /* un chapeau tient les oreilles en place, sinon il se plierait avec elles */ : (n % 2 ? 1 : -1) * (borne(jz * .6 + Math.abs(jx) * .2 - c.or, -.34, .42)) + (sin(t * 2.9 + n) > .985 ? .16 * vie : 0) + jx * .3 : g === 'pousse' ? jx * 1.2 + sin(t * 2.3) * .09 * vie : jx * .18 + sin(t * 1.4) * .018 * vie, p = tourne(x, y, [bx, by], a * w); x = p[0]; y = p[1]; n++ } return [x, y] };
     /* le corps : chaque patte tourne à la hanche, le pied reste au sol quand le dos s'abaisse */
     const court = .85 * Math.min(1, (P0(s) - 40) / 225), sinkA = c.ar * court, sinkV = c.av * court;
     const corps0 = (x, y) => { let fx = 0, fy = 0, pied = 0;

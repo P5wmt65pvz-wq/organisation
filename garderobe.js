@@ -10,6 +10,8 @@ let at = null, toile = null, attend = null; const LARGE = [-34, -64, 172], SERRE
 function atelier() { return attend = attend || new Promise((ok, non) => { toile = document.createElement('canvas'); toile.width = toile.height = 600; at = PANTIN.atelier(toile, true); if (!at) return non(Error('sans WebGL')); at.prepare('panda-1', () => { at.peau('panda-1'); ok(at) }) }) }
 async function portrait(humeur, cadre, cote = 600) { await atelier(); if (toile.width !== cote) toile.width = toile.height = cote; at.colore(teintDe('panda', APP.E.panda || 0)); at.dessine({ ...PANTIN.REPOS }, humeur, 1, cadre, {}); const c = document.createElement('canvas'); c.width = c.height = cote; c.getContext('2d').drawImage(toile, 0, 0); return c }
 APP.portrait = portrait; APP.CADRES = { LARGE, SERRE };
+/* plusieurs gestes d'un coup, pour le jeu : { nom: [dessin, geste, corps, humeur, œil ouvert, détails] } */
+APP.poses = async (liste, cadre, cote) => { await atelier(); toile.width = toile.height = cote; const im = {}; try { for (const k in liste) { const [nom, etat, q, h, cil, info] = liste[k]; at.peau(nom); at.colore(teintDe('panda', APP.E.panda || 0)); at.dessine({ ...PANTIN.REPOS, ...q }, h, cil, cadre, { etat, T: 0, h: 0, chemin: 0, ...info }); const c = im[k] = document.createElement('canvas'); c.width = c.height = cote; c.getContext('2d').drawImage(toile, 0, 0) } } finally { at.peau('panda-1') } return im };
 
 /* les autres images du panda, un peu partout dans l'appli, portent la même tenue */
 let vu = '';

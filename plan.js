@@ -18,7 +18,8 @@
 
   const DEFAUT = () => ({ v: 2, nom: '', cours: [], dates: {}, annules: {}, plage: null, lien: '', maj: 0, nouveau: [], activites: [], notes: [], zone: '', moy: { l: [], exam: 'brevet', vise: 14 }, vacances: '', semA: '', bus: null, fixe: null, deux: null, potes: [], fiches: [], style: { panda: true, anim: true, vibre: true, accent: '', theme: '', teinte: '', carte: '', fond: '', police: '', verre: false, unico: false, mat: {} }, routes: {}, pret: false,
     regl: { prep: 45, trajet: 20, avance: 5, trajets: {}, midi: false, sac: '20:30', dodo: '22:00', nuit: 0, soir: '19:00', phrase: '07:00', tot: 5 }, rappels: { reveil: true, depart: true, activite: true, libre: true, sac: false, dodo: false, soir: false, cours: false, phrase: false, meteo: true },
-    reveil: { mode: 'auto', fixe: '07:00', libre: '', sauf: [], fois: 2, pause: 5, son: 'foret', monte: true, mission: '', niveau: 1 }, sautes: {}, temps: {}, envoyes: {}, tenue: {} });
+    reveil: { mode: 'auto', fixe: '07:00', libre: '', sauf: [], fois: 2, pause: 5, son: 'foret', monte: true, mission: '', niveau: 1 }, sautes: {}, temps: {}, envoyes: {}, tenue: {},
+    absences: [], cantine: { jours: [], lundi: '' }, signe: '', jeu: { niveau: '6e', chrono: true, records: {}, defi: {} } });
 
   /* ---------- ce qui est fixe un jour donné ---------- */
   const enVacances = (E, j) => !!E.vacances && j < E.vacances; // « vacances » = le jour de la reprise, réglé à la main
@@ -140,6 +141,10 @@
 
   /* ---------- donner son emploi du temps à sa classe : la semaine habituelle, et rien d'autre ----------
      Avec un lien iCal, on n'a que des dates : un cours est « habituel » s'il revient au moins une fois sur deux. S'il ne revient qu'une semaine sur deux, c'est A ou B. */
+  /* mes trous entre deux cours, un jour donné (au moins « mini » minutes) ; le dernier va de la fin des cours au soir */
+  function trous(E, j, mini = 30) { const c = coursDu(E, j), l = []; if (!c.length) return l; let f = min(c[0].a); for (const x of c.slice(1)) { if (min(x.de) - f >= mini) l.push({ de: f, a: min(x.de) }); f = Math.max(f, min(x.a)) } l.push({ de: f, a: 1440, soir: 1 }); return l }
+  /* les cours manqués pas encore rattrapés, les plus récents d'abord */
+  const manques = E => (E.absences || []).flatMap(a => a.l.filter(c => !c.ok).map(c => ({ ...c, jour: a.j, id: a.id })));
   function semaineType(E, auj) {
     const net = c => ({ j: c.j, de: c.de, a: c.a, nom: c.nom, ou: c.ou || '', s: c.s || '' }); if (!Object.keys(E.dates || {}).length) return { cours: E.cours.map(net), semA: E.semA };
     const L0 = lundi(auj), vus = {}, jours = {}; for (const j in E.dates) { const s = Math.round(ecart(L0, lundi(j)) / 7), p = ((s % 2) + 2) % 2, d = sem(j); if (!E.dates[j].length) continue; (jours[d] = jours[d] || [0, 0])[p]++; for (const c of E.dates[j]) { const k = d + c.de + c.a + c.nom, v = vus[k] = vus[k] || { c: { ...net(c), j: d }, n: [0, 0] }; v.n[p]++; if (c.ou) v.c.ou = c.ou } }
@@ -264,6 +269,6 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pandodo//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Pandodo', ...ev, 'END:VCALENDAR'].map(plie).join('\r\n') + '\r\n';
   }
 
-  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, conge, periodes, ferie, ACADEMIES, coursDu, routeDu, fixeDu, trajetDu, autreMaison, allerDu, activitesDu, communs, grille, matiereDe, controle, lisFiches, aRevoir, repond, ouEst, journee, suite, calcul, peutPartir, parti, semaineType, creneaux, decale, teintes, paquet, ouvrePaquet, reveil, lever, dodoDu, phrase, PHRASES, sautesDu, cleCours, rappels, changements, comprend, propre, MATIERES: ORDRE, lisIcs, ecrisIcs };
+  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, conge, periodes, ferie, ACADEMIES, coursDu, routeDu, fixeDu, trajetDu, autreMaison, allerDu, activitesDu, communs, grille, matiereDe, controle, lisFiches, aRevoir, repond, ouEst, journee, suite, calcul, peutPartir, parti, trous, manques, semaineType, creneaux, decale, teintes, paquet, ouvrePaquet, reveil, lever, dodoDu, phrase, PHRASES, sautesDu, cleCours, rappels, changements, comprend, propre, MATIERES: ORDRE, lisIcs, ecrisIcs };
   if (typeof module !== 'undefined') module.exports = racine.PLAN;
 })(typeof window !== 'undefined' ? window : globalThis);

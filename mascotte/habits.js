@@ -185,7 +185,7 @@ window.HABITS = (function () {
   /* la fiche habillée remplace celle du dessin : les ateliers s'en aperçoivent et refont leur peau */
   function fiche(nom) {
     const D = window.PEINTS, b = BASE[nom] = BASE[nom] || D[nom]; if (!b) return; if (!Object.keys(tenue).length) return D[nom] = b;
-    const place = range(nom, calques(nom)), f = Object.assign({}, b, { c: Object.assign({}, b.c), place, habit: version, hT: Object.keys(place).length ? 1024 : 512, I: null, deface: null, plan: null, sansBambou: !!porte('main') }); for (const n in place) f.c[b.q4 ? NOMQ[n] : n] = place[n];
+    const place = range(nom, calques(nom)), f = Object.assign({}, b, { c: Object.assign({}, b.c), place, habit: version, hT: Object.keys(place).length ? 1024 : 512, I: null, deface: null, plan: null, sansBambou: !!porte('main'), coiffe: !!porte('tete') }); for (const n in place) f.c[b.q4 ? NOMQ[n] : n] = place[n];
     if (b.q4) f.plan = [['queue', 8], ['flanc', 26], ['corps', 26], ...(b.c.patte ? [['patte', 6]] : []), ...(place.dos ? [['corH', 12]] : []), ...(place.cou ? [['tetC0', 12]] : []), ['tete0', 12], ['expr0', 5], ...(place.chef ? [['tetH0', 12]] : [])]; return D[nom] = f;
   }
   function mets(t) { const n = {}; for (const r in RAYONS) if (t && t[r] && RAYONS[r][t[r]]) n[r] = t[r]; if (JSON.stringify(n) === JSON.stringify(tenue)) return false; tenue = n; version++; fiche('panda-1'); fiche('panda-1d'); return true }
