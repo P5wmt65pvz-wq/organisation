@@ -21,8 +21,10 @@
 <link rel="preload" href="polices/rubik.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* essais : ?quand=2027-01-11T17:20 fait croire à l'appli qu'il est cette heure-là */
 const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?new Date(q)-Date.now():0;return()=>new Date(Date.now()+(d||0))})()</script>
+<script src="gouts.js"></script>
 <script src="ciel.js"></script>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="gouts.css">
 </head>
 <body data-vue="accueil">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -52,6 +54,8 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
   <symbol id="i-balle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500c-3 5-3 12 0 17M4 9.500c5 3 11 3 16 0"/></symbol>
   <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"/></symbol>
   <symbol id="i-montre" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5.200l3.500 2"/></symbol>
+  <symbol id="i-des" viewBox="0 0 24 24"><path d="M4 9.500L12 5l8 4.500v7L12 21l-8-4.500zM4 9.500l8 4.500 8-4.500M12 14v7"/><path d="M12 9.500h.1M8 15.300v.1M16 15.300v.1"/></symbol>
+  <symbol id="i-goutte" viewBox="0 0 24 24"><path d="M12 3.500c4 4.700 6 7.900 6 10.700a6 6 0 0 1-12 0c0-2.800 2-6 6-10.700zM9 14.500a3 3 0 0 0 2.500 2.900"/></symbol>
 </defs></svg>
 
 <header class="tete">
@@ -104,6 +108,7 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
   <section class="page" id="p-panda" aria-label="Panda" hidden></section>
   <section class="page" id="p-potes" aria-label="Potes" hidden></section>
 </main>
+<div id="fond" class="fond" aria-hidden="true"></div>
 <div id="sol" aria-hidden="true"></div>
 <nav class="onglets" aria-label="Menu">
   <button type="button" data-onglet="cours"><svg class="ic" aria-hidden="true"><use href="#i-jours"/></svg><span>Cours</span></button>
@@ -136,6 +141,7 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 <script src="veille.js"></script>
 <script src="photo.js"></script>
 <script src="persos.js"></script>
+<script src="coffre.js"></script>
 <script src="mascotte/pantin.js"></script>
 <script src="mascotte/peints.js"></script>
 <script src="mascotte/betes.js"></script>
@@ -143,5 +149,6 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 <script src="mascotte/peint.js"></script>
 <script src="mascotte/mascotte.js"></script>
 <script src="app.js"></script>
+<script src="vitrine.js"></script>
 </body>
 </html>

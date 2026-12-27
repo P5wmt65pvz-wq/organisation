@@ -1,7 +1,7 @@
 /* Pandodo : hors connexion (uniquement les fichiers du site) et alertes reçues appli fermée. Changer V à chaque mise en ligne. */
-const V = 'pandodo-v7';
-const F = ['./', 'index.html', 'mentions.html', 'style.css', 'ciel.js', 'plan.js', 'moyenne.js', 'trajet.js', 'veille.js', 'photo.js', 'persos.js', 'app.js', 'qr/qrcode.js', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png',
-  ...['pantin', 'peints', 'betes', 'eclats', 'peint', 'mascotte'].map(f => `mascotte/${f}.js`), 'polices/bagel.woff2', 'polices/rubik.woff2',
+const V = 'pandodo-v8';
+const F = ['./', 'index.html', 'mentions.html', 'style.css', 'gouts.css', 'gouts.js', 'ciel.js', 'coffre.js', 'plan.js', 'moyenne.js', 'trajet.js', 'veille.js', 'photo.js', 'persos.js', 'app.js', 'vitrine.js', 'qr/qrcode.js', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png',
+  ...['pantin', 'peints', 'betes', 'eclats', 'peint', 'mascotte'].map(f => `mascotte/${f}.js`), ...['bagel', 'rubik', 'fredoka', 'patrick', 'bangers', 'jersey', 'mono', 'mono-gras', 'playfair', 'atkinson'].map(f => `polices/${f}.woff2`),
   ...['', '-joie', '-effort'].map(h => `persos/panda${h}.webp`), 'persos/vif/panda-1.webp', 'persos/vif/panda-1d.webp', 'persos/vif/eclats.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(F.map(f => new Request(f, { cache: 'reload' }))))); self.skipWaiting() });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => /^pandodo-v\d+$/.test(n) && n !== V).map(n => caches.delete(n))))); self.clients.claim() });

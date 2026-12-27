@@ -1,7 +1,7 @@
 /* La lumière de l'appli suit le vrai soleil : heure, date, latitude de la France. Chargé dans l'en-tête pour éviter un éclair au démarrage.
    Essais : ?heure=21.5  ?jour=04-01  ?lumiere=nuit */
 const CIEL = (() => {
-  const R = Math.PI / 180, q = new URLSearchParams(location.search), COULEUR = { jour: '#10305E', matin: '#3B2058', soir: '#2E1D55', nuit: '#0D1233' };
+  const R = Math.PI / 180, q = new URLSearchParams(location.search), COULEUR = { jour: '#10305E', matin: '#3B2058', soir: '#2E1D55', nuit: '#0D1233' }, CLAIR = { jour: '#DCEBFF', matin: '#FFEADC', soir: '#F0E3FA', nuit: '#DFE2F9' };
   function maintenant() {
     const d = typeof maint === 'function' ? maint() : new Date(), j = q.get('jour'), h = q.get('heure');
     if (/^\d\d-\d\d$/.test(j || '')) d.setMonth(+j.slice(0, 2) - 1, +j.slice(3));
@@ -28,7 +28,7 @@ const CIEL = (() => {
   }
   function applique() {
     const m = moment(), e = document.documentElement; e.dataset.ciel = m;
-    const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = COULEUR[m]; return m;
+    const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = e.dataset.theme === 'mono' ? '#0A0A0A' : (e.dataset.theme === 'clair' ? CLAIR : COULEUR)[m]; return m;
   }
   applique(); return { maintenant, soleil, moment, saison, applique };
 })();
