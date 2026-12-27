@@ -21,8 +21,13 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - **Notes**, écrites à la main : moyenne avec coefficients, « Et si j'avais… », et la note à viser aux épreuves pour une mention. Elles ne quittent jamais l'appareil.
 - **Un exemple** pour regarder sans rien remplir : tout y est inventé, et l'écran le dit.
 - **Potes** : chacun envoie son emploi du temps par un lien, l'appli compare. Sans compte. C'est la semaine habituelle, pas les cours annulés.
+- **Série à deux** : elle monte chaque matin où les deux sont partis à l'heure ; un matin raté passe, deux de suite la remettent à zéro. Le serveur ne garde que des dates.
+- **Photo du matin** et **carte du mois** : fabriquées sur l'appareil, jamais envoyées par nous. Six cadres, et le panda pour cacher son visage.
 - **Le lien à envoyer** (pote ou classe) : il contient les cours (après le « # », donc jamais reçu par le serveur). Ni nom, ni arrêts, ni activités.
-- **Réglages** : une page, une recherche, des parties ; un tour en 5 écrans qu'on peut passer.
+- **Demande-moi** : « maths », « je finis quand ? », « vacances », un pote, une salle. Réponses tirées de l'emploi du temps, sans IA ni réseau (`demande.js`) ; et la liste de tout ce que l'appli sait faire (`guide.js`).
+- **Réglages** : une page, une recherche, des parties ; une visite en 7 étapes qui éclaire les vrais boutons.
+- **Plusieurs profils** sur le même appareil (6 au plus), sans mot de passe. **Une copie** dans un fichier, à reprendre ailleurs ; chaque champ est vérifié à la lecture (`copie.js`).
+- **Une idée, un souci ?** : un formulaire de l'hébergeur (Netlify Forms), sans compte.
 - **Rappels** : debout, départ, activités, temps libre ; sac et dodo si on veut.
 - **Même appli fermée**, si on l'accepte : un petit serveur envoie les notifications.
 
@@ -46,7 +51,7 @@ Un élève qui prend le bus en fait une cinquantaine. **Si Pandodo devient payan
 ## Les données
 
 Sur l'appareil (`localStorage`, clé `pandodo.etat`). Si les alertes sont activées, une copie sans le nom est gardée dans Netlify Blobs ;
-elle est effacée quand on les coupe, ou après 60 jours sans ouvrir l'appli. Jamais de mot de passe. Le lien d'emploi du temps n'est jamais écrit dans les journaux.
+elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (les grandes vacances en durent une soixantaine). Une série à deux : deux listes de dates, effacées quand l'un arrête ou après 120 jours. Jamais de mot de passe. Le lien d'emploi du temps n'est jamais écrit dans les journaux.
 
 ## Les fichiers
 
@@ -59,9 +64,16 @@ elle est effacée quand on les coupe, ou après 60 jours sans ouvrir l'appli. Ja
 | `qr/` | Le QR code de l'emploi du temps, dessiné sur l'appareil (QR Code Generator for JavaScript, MIT). |
 | `photo.js`, `lecture/` | La lecture d'une photo ([Tesseract](https://github.com/naptha/tesseract.js), Apache 2.0). |
 | `app.js`, `index.html`, `style.css`, `ciel.js` | L'écran ; le ciel suit l'heure. |
+| `coffre.js` | Les profils, et les fichiers trop gros pour l'état (IndexedDB). |
+| `pages.js`, `pages.css` | Les pages entières : `PAGES.nom = { titre, corps, clic… }`. |
+| `gouts.js`, `gouts.css`, `vitrine.js`, `garderobe.js` | Le style et la garde-robe. |
+| `ecole.js`, `calcul.js`, `traversee.js` | Absences, messages, cantine, fiches à échanger, le jeu. |
+| `reveil.js`, `sons.js`, `prevenir.js` | Le réveil, ses sons, les rappels. |
+| `potes.js`, `comptes.js`, `copie.js` | Photo, série à deux, lien reçu ; profils ; copie de sauvegarde. |
+| `demande.js`, `guide.js` | Les réponses, le catalogue, la visite, la boîte à idées. |
 | `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute. |
 | `persos.js`, `persos/`, `mascotte/` | Le panda et ses couleurs. |
-| `sw.js` | Hors connexion et notifications. **Changer le numéro de `pandodo-v6` à chaque mise en ligne.** |
+| `sw.js` | Hors connexion et notifications. **Changer le numéro de `pandodo-v…` à chaque mise en ligne.** Un fichier ajouté va aussi dans `index.html`, `sw.js` et `construire.mjs` (`tests/listes.cjs` le vérifie). |
 
 ## Essayer
 
@@ -73,4 +85,8 @@ elle est effacée quand on les coupe, ou après 60 jours sans ouvrir l'appli. Ja
 
 ## Avant de mettre en ligne
 
-Les mentions légales (`mentions.html`) n'affichent pas l'identité de l'éditeur, ce que la loi permet à un particulier **si l'hébergeur la connaît** : le compte Netlify doit porter la vraie identité. Relire la page si l'hébergeur ou les données changent. Puis essayer sur un vrai téléphone : le lien, une photo, une notification appli fermée.
+Les mentions légales (`mentions.html`) n'affichent pas l'identité de l'éditeur, ce que la loi permet à un particulier **si l'hébergeur la connaît** : le compte Netlify doit porter la vraie identité. Relire la page si l'hébergeur ou les données changent.
+
+La boîte à idées : dans Netlify, « Forms », « Enable form detection », **puis remettre en ligne**, et s'envoyer un message pour vérifier (« Form notifications » pour recevoir un e-mail). Effacer les messages au plus tard au bout de six mois : c'est promis dans les mentions.
+
+Puis essayer sur un vrai téléphone : le lien, une photo, une notification appli fermée.
