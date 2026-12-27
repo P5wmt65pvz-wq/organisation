@@ -64,6 +64,7 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
     if (e.encore) { const el = e.encore, b = bords().find(k => k.el === el); e.encore = null; if (b && e.ap !== el) return vise(b, false) }
     /* jamais deux gestes sur place à la suite : elle se balade toujours entre les deux */
     let quoi = Math.random() < .22 ? tire(FAVORIS[id] || ['danse']) : sac.pop(); if (pose && !BOUGE.includes(quoi)) { if (!sac.includes(quoi)) sac.unshift(quoi); quoi = tire(assise() ? ['sautille', 'saute'] : ['marche', 'marche', 'saute', 'course']) } pose = !BOUGE.includes(quoi);
+    if (quoi === 'mange' && window.HABITS && HABITS.tient()) quoi = 'assis'; /* la patte est prise : pas de goûter */
     const g = e.ap ? e.g : G0(), dr = e.ap ? e.d : innerWidth - 34;
     if (['marche', 'sautille', 'course', 'equilibre'].includes(quoi)) { e.but = X(alea(g, dr)); if (Math.abs(e.but - e.x) < 70) e.but = X(e.x - g > dr - e.x ? g + alea(0, 20) : dr - alea(0, 20)); e.sens = e.but > e.x ? 1 : -1; e.pas0 = pas = 0; return va(quoi) }
     if (quoi === 'saute') { const l = bords().filter(b => b.el !== e.ap && Math.abs(b.y - e.y) > 40), m = l.filter(b => !b.debout); if (l.length) return vise(tire(m.length && Math.random() < .8 ? m : l)); return va('danse', 3) }

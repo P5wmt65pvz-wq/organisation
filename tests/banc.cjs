@@ -1,9 +1,10 @@
 /* Le banc d'essai commun : sert le dépôt avec la même protection (CSP) qu'en ligne, imite notre serveur, et compte les réussites. */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..'), TY = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json', json: 'application/json' }, CSP = /Content-Security-Policy = "([^"]+)"/.exec(fs.readFileSync(path.join(R, 'netlify.toml'), 'utf8'))[1];
-module.exports = async (nom, O) => {
+/* gl: false : sans la 3D (le panda devient une image). Plus léger, et ça vérifie au passage que tout marche sur un appareil qui n'en a pas */
+module.exports = async (nom, O, { gl = true } = {}) => {
   const S = http.createServer((q, r) => { let f = decodeURIComponent(q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html'; fs.readFile(path.join(R, f), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TY[f.split('.').pop()] || 'application/octet-stream', 'content-security-policy': CSP }); r.end(e ? '' : d) }) });
-  await new Promise(r => S.listen(0, r)); const U = 'http://localhost:' + S.address().port + '/', b = await chromium.launch(), err = []; let n = 0;
+  await new Promise(r => S.listen(0, r)); const U = 'http://localhost:' + S.address().port + '/', b = await chromium.launch({ args: gl ? [] : ['--disable-3d-apis'] }), err = []; let n = 0;
   const ok = (t, v, x) => { if (v) n++; else { console.log('RATÉ', t, x === undefined ? '' : JSON.stringify(x)); process.exitCode = 1 } };
   const COURS = [['Maths', 'B204', 0, '08:00', '09:00'], ['Anglais', 'C3', 0, '09:00', '10:00'], ['SVT', 'LAB1', 0, '10:15', '12:15'], ['Histoire-géo', 'A12', 0, '13:30', '15:30'], ['Français', 'A7', 1, '08:00', '10:00'], ['Maths', 'B204', 2, '08:00', '10:00'], ['Français', 'A7', 3, '09:00', '11:00'], ['Anglais', 'C3', 4, '08:00', '09:00']].map(([nom, ou, j, de, a]) => ({ nom, ou, j, de, a, s: '' }));
   const base = o => ({ v: 2, pret: true, cours: COURS, dates: {}, plage: null, lien: '', maj: 0, nouveau: [], debut: 1, activites: [], notes: [], vacances: '', zone: 'A', semA: '', bus: null, routes: {}, envoyes: {}, ...o, regl: { prep: 45, trajet: 20, avance: 0, sac: '20:30', dodo: '22:00', ...(o || {}).regl }, rappels: { reveil: true, depart: true, activite: true, libre: true, sac: false, dodo: false, ...(o || {}).rappels } });

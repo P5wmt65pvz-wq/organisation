@@ -1,5 +1,5 @@
 /* Les goûts : thèmes, cartes, fonds, écritures, couleurs. node tests/style.cjs [dossier des captures] */
-require('./banc.cjs')('essais de style', process.argv[2]).then(async ({ page, ok, base, etat, txt, photo, large, lance }) => {
+require('./banc.cjs')('essais de style', process.argv[2], { gl: false }).then(async ({ page, ok, base, etat, txt, photo, large, lance }) => {
   const Q = '2027-01-11T07:01', ouvre = async p => { await p.click('.onglets [data-onglet=panda]'); await p.click('[data-seg="p:style"]') }, jeton = (p, k) => p.evaluate(k => getComputedStyle(document.documentElement).getPropertyValue(k).trim(), k);
   const themes = async () => { const p = await page(390, 844, Q, base()); await ouvre(p); await large(p, 'style');
     for (const [t, fond] of [['clair', 'light'], ['mono', 'dark'], ['', 'dark']]) { await p.click(`[data-gout="theme:${t}"]`); ok('thème ' + t, (await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme)) === fond && (await p.getAttribute(`[data-gout="theme:${t}"]`, 'aria-pressed')) === 'true') }
