@@ -1,4 +1,5 @@
-/* Les sonneries, fabriquées sur place (Web Audio) : aucun fichier, aucun son pris ailleurs. SONS.lance(nom) sonne jusqu'à stop(). */
+/* Les sonneries, fabriquées sur place (Web Audio) : aucun fichier, aucun son pris ailleurs. SONS.lance(nom) sonne jusqu'à stop().
+   Ou bien sa propre musique : un fichier choisi sur le téléphone, qui n'en sort pas. */
 const SONS = (() => {
   /* une note : une onde, une attaque, une chute */
   const note = (c, s, f, t, d, o = {}) => { const w = c.createOscillator(), g = c.createGain(); w.type = o.type || 'sine'; w.frequency.setValueAtTime(f, t); if (o.vers) w.frequency.exponentialRampToValueAtTime(o.vers, t + (o.en || d)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.v || .3, t + (o.a || .006)); g.gain.exponentialRampToValueAtTime(.0008, t + d); w.connect(g).connect(s); w.start(t); w.stop(t + d + .03) };
@@ -17,6 +18,12 @@ const SONS = (() => {
     fanfare: (c, s, t) => { [[392, 0, .16], [392, .18, .16], [392, .36, .16], [523, .54, .5], [440, 1.08, .3], [523, 1.4, .16], [659, 1.6, .7]].forEach(([f, k, d]) => { note(c, s, f, t + k, d + .12, { type: 'sawtooth', v: .13, a: .02 }); note(c, s, f / 2, t + k, d + .12, { type: 'square', v: .07, a: .02 }) }); return 2.7 },
     bip: (c, s, t) => { for (let i = 0; i < 4; i++) { note(c, s, 988, t + i * .2, .12, { type: 'square', v: .3 }); note(c, s, 1976, t + i * .2, .1, { type: 'square', v: .12 }) } return 1.4 },
   };
+  /* sa musique : décodée d'avance, en une seule voix et plus légère pour tenir en mémoire toute la nuit ; cinq minutes au plus, puis elle reprend. Rend sa durée. */
+  let perso = null;
+  async function charge(f, debut = 0) { const lu = await f.arrayBuffer(), O = window.OfflineAudioContext || window.webkitOfflineAudioContext; let b; try { b = await new O(1, 1, 24000).decodeAudioData(lu.slice(0)) } catch (e) { b = await new O(1, 1, 44100).decodeAudioData(lu) }
+    if (!(b.duration >= 1)) throw Error('trop court'); const r = b.sampleRate, de = Math.floor(Math.min(Math.max(0, debut), Math.max(0, b.duration - 5)) * r), n = Math.min(b.length - de, r * 300), c = new AudioBuffer({ length: n, numberOfChannels: 1, sampleRate: r }), d = c.getChannelData(0); let s = 0;
+    for (let k = 0; k < b.numberOfChannels; k++) { const x = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] += x[i + de] / b.numberOfChannels } for (let i = 0; i < n; i += 7) s += d[i] * d[i]; perso = { b: c, v: Math.min(8, .17 / Math.max(.01, Math.sqrt(s / (n / 7)))) }; return b.duration }
+  AIRS.perso = (c, s, t) => { const x = c.createBufferSource(); x.buffer = perso.b; x.connect(s); x.start(t); perso.joue = x; return perso.b.duration };
   const FORCE = { foret: 2.6, gouttes: 2.1, vagues: 2.4, bambou: 1.35, carillon: 1.15, guitare: 1, pixel: 2.7, fanfare: 5, bip: 2.5 }; // tous au même niveau à l'oreille
   const LISTE = [['foret', 'Forêt', 'Doux'], ['gouttes', 'Gouttes', 'Doux'], ['vagues', 'Vagues', 'Doux'], ['bambou', 'Bambou', 'Joyeux'], ['carillon', 'Carillon', 'Joyeux'], ['guitare', 'Guitare', 'Joyeux'], ['pixel', 'Pixel', 'Énergique'], ['fanfare', 'Fanfare', 'Énergique'], ['bip', 'Bip bip', 'Dors lourd']];
   /* le téléphone n'accepte le son qu'après un toucher : prepare() est appelé dans le clic. Sur iPhone, une piste muette fait passer le son même en mode silencieux */
@@ -24,15 +31,15 @@ const SONS = (() => {
   function prepare() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume().catch(() => { }); if (navigator.audioSession) navigator.audioSession.type = 'playback'; if (!piste) { piste = new Audio(MUET); piste.loop = true; piste.setAttribute('playsinline', '') } const p = piste.play(); if (p) p.catch(() => { }) } catch (e) { } return ctx }
   function repos() { if (piste) piste.pause(); try { if (navigator.audioSession) navigator.audioSession.type = 'auto' } catch (e) { } }
   let enCours = null;
-  function lance(nom, { monte = 0, tours = 0, fin } = {}) {
-    stop(); const c = prepare(); if (!c) return null; const air = AIRS[nom] || AIRS.foret, g = c.createGain(), l = c.createDynamicsCompressor(), m = c.createGain(); m.gain.value = 1; g.connect(m).connect(l).connect(c.destination); l.threshold.value = -8; l.ratio.value = 8;
-    let t = 0, n = 0; const moi = { nom, stop: () => { clearInterval(moi.iv); g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0, c.currentTime, .04); setTimeout(() => g.disconnect(), 400); if (enCours === moi) enCours = null }, baisse: v => m.gain.setTargetAtTime(v, c.currentTime, .2) };
-    const suite = () => { if (c.state !== 'running') { c.resume().catch(() => { }); if (c.state !== 'running') return } if (!t) { t = c.currentTime + .06; const v = FORCE[nom] || 1; g.gain.setValueAtTime(monte ? v * .12 : v, t); if (monte) g.gain.linearRampToValueAtTime(v, t + monte) } while (t < c.currentTime + 1.6) { if (tours && n >= tours) { if (c.currentTime > t) { moi.stop(); if (fin) fin() } return } t += air(c, g, t); n++ } };
+  function lance(nom, { monte = 0, tours = 0, court = 0, fin } = {}) {
+    stop(); const c = prepare(); if (!c) return null; if (nom === 'perso' && !perso) nom = 'foret'; const air = AIRS[nom] || AIRS.foret, g = c.createGain(), l = c.createDynamicsCompressor(), m = c.createGain(); m.gain.value = 1; g.connect(m).connect(l).connect(c.destination); l.threshold.value = -8; l.ratio.value = 8;
+    let t = 0, n = 0, t0 = 0; const moi = { nom, stop: () => { clearInterval(moi.iv); g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0, c.currentTime, .04); setTimeout(() => g.disconnect(), 400); if (nom === 'perso') try { perso.joue.stop(c.currentTime + .35) } catch (e) { } if (enCours === moi) enCours = null }, baisse: v => m.gain.setTargetAtTime(v, c.currentTime, .2) };
+    const suite = () => { if (c.state !== 'running') { c.resume().catch(() => { }); if (c.state !== 'running') return } if (!t) { t = t0 = c.currentTime + .06; const v = nom === 'perso' ? perso.v : FORCE[nom] || 1; g.gain.setValueAtTime(monte ? v * .12 : v, t); if (monte) g.gain.linearRampToValueAtTime(v, t + monte) } if (court && c.currentTime > t0 + court) { moi.stop(); if (fin) fin(); return } while (t < c.currentTime + 1.6) { if (tours && n >= tours) { if (c.currentTime > t) { moi.stop(); if (fin) fin() } return } t += air(c, g, t); n++ } };
     moi.iv = setInterval(suite, 350); enCours = moi; suite(); return moi;
   }
   const stop = () => { if (enCours) enCours.stop() };
   /* petits bruits de l'appli (jeu, bonnes réponses) */
   const petit = { oui: (c, s, t) => { bois(c, s, 784, t, .3); bois(c, s, 1047, t + .09, .3) }, non: (c, s, t) => note(c, s, 196, t, .25, { type: 'triangle', vers: 130, v: .3 }), saut: (c, s, t) => note(c, s, 330, t, .16, { vers: 720, v: .2 }), plouf: (c, s, t) => { bruit(c, s, t, .5, { f: 900, vers: 300, v: .35, a: .05 }); note(c, s, 420, t, .3, { vers: 110, v: .25 }) }, gagne: (c, s, t) => [523, 659, 784, 1047].forEach((f, i) => bois(c, s, f, t + i * .1, .32)) };
   const fais = n => { try { const c = ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (c.state !== 'running') c.resume().catch(() => { }); const g = c.createGain(); g.gain.value = .6; g.connect(c.destination); petit[n](c, g, c.currentTime + .01) } catch (e) { } };
-  return { LISTE, AIRS, FORCE, lance, stop, prepare, repos, fais, get enCours() { return enCours }, get etat() { return ctx ? ctx.state : '' } };
+  return { LISTE, AIRS, FORCE, charge, get perso() { return !!perso }, oublie: () => { perso = null }, lance, stop, prepare, repos, fais, get enCours() { return enCours }, get etat() { return ctx ? ctx.state : '' } };
 })();

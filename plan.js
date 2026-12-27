@@ -18,8 +18,9 @@
 
   const DEFAUT = () => ({ v: 2, nom: '', cours: [], dates: {}, annules: {}, plage: null, lien: '', maj: 0, nouveau: [], activites: [], notes: [], zone: '', moy: { l: [], exam: 'brevet', vise: 14 }, vacances: '', semA: '', bus: null, fixe: null, deux: null, potes: [], fiches: [], style: { panda: true, anim: true, vibre: true, accent: '', theme: '', teinte: '', carte: '', fond: '', police: '', verre: false, unico: false, mat: {} }, routes: {}, pret: false,
     regl: { prep: 45, trajet: 20, avance: 5, trajets: {}, midi: false, sac: '20:30', dodo: '22:00', nuit: 0, soir: '19:00', phrase: '07:00', tot: 5 }, rappels: { reveil: true, depart: true, activite: true, libre: true, sac: false, dodo: false, soir: false, cours: false, phrase: false, meteo: true },
-    reveil: { mode: 'auto', fixe: '07:00', libre: '', sauf: [], fois: 2, pause: 5, son: 'foret', monte: true, mission: '', niveau: 1 }, sautes: {}, temps: {}, envoyes: {}, tenue: {},
-    absences: [], cantine: { jours: [], lundi: '' }, signe: '', jeu: { niveau: '6e', chrono: true, records: {}, defi: {} } });
+    reveil: { mode: 'auto', fixe: '07:00', libre: '', sauf: [], fois: 2, pause: 5, son: 'foret', monte: true, mission: '', niveau: 1, encore: false, musique: null }, sautes: {}, temps: {}, envoyes: {}, tenue: {},
+    absences: [], cantine: { jours: [], lundi: '' }, signe: '', jeu: { niveau: '6e', chrono: true, records: {}, defi: {} },
+    caches: [], duree: {}, boulot: {}, defis: [] });
 
   /* ---------- ce qui est fixe un jour donné ---------- */
   const enVacances = (E, j) => !!E.vacances && j < E.vacances; // « vacances » = le jour de la reprise, réglé à la main
@@ -45,18 +46,23 @@
   const lettre = (E, j) => !E.semA ? '' : Math.round(ecart(E.semA, lundi(j)) / 7) % 2 ? 'B' : 'A'; // semA = un lundi de semaine A
   const trie = l => l.slice().sort((a, b) => min(a.de) - min(b.de));
   const cleCours = c => c.de + '|' + c.nom, tousCours = (E, j) => coursDu({ ...E, sautes: null }, j), sautesDu = (E, j) => (E.sautes || {})[j] ? tousCours(E, j).filter(c => E.sautes[j].includes(cleCours(c))) : [];
+  /* un cours qui n'est pas pour moi (option, autre groupe, colle) : caché partout, ou seulement à ce créneau */
+  const cache = (E, j, c) => (E.caches || []).some(x => x.nom === c.nom && (x.j === undefined || x.j === sem(j) && x.de === c.de));
   function coursDu(E, j) {
     if (conge(E, j)) return []; const x = (E.sautes || {})[j]; if (x && x.length) return tousCours(E, j).filter(c => !x.includes(cleCours(c)));
-    if (E.plage && j >= E.plage[0] && j <= E.plage[1]) return trie(E.dates[j] || []);
-    const L = lettre(E, j); return trie(E.cours.filter(c => c.j === sem(j) && (!c.s || !L || c.s === L)));
+    const L = lettre(E, j), l = E.plage && j >= E.plage[0] && j <= E.plage[1] ? E.dates[j] || [] : E.cours.filter(c => c.j === sem(j) && (!c.s || !L || c.s === L));
+    return trie(E.caches && E.caches.length ? l.filter(c => !cache(E, j, c)) : l);
   }
+  /* les prochaines fois qu'on a cette matière, à partir d'un jour (non compris) */
+  function prochains(E, nom, j, n = 3) { const l = []; for (let i = 1; i < 60 && l.length < n; i++) for (const c of coursDu(E, plus(j, i))) if (c.nom === nom && l.length < n) l.push({ ...c, jour: plus(j, i) }); return l }
   /* minutes entre le départ et le premier cours : le temps habituel, ou l'itinéraire du jour trouvé par trajet.js (routes[jour]) */
   /* une semaine sur deux dans l'autre maison (« ref » = un lundi là-bas) ; sinon, un temps propre à certains jours, ou le temps habituel */
   const autreMaison = (E, j) => !!E.deux && Math.abs(Math.round(ecart(E.deux.ref, lundi(j)) / 7)) % 2 === 0;
   const trajetDu = (E, j) => autreMaison(E, j) ? E.deux.trajet : E.fixe ? E.fixe.marche + E.fixe.route : !E.bus && (E.regl.trajets || {})[sem(j)] != null ? E.regl.trajets[sem(j)] : E.regl.trajet;
-  /* le bus à heures fixes : le dernier passage qui arrive à temps */
+  /* le bus à heures fixes : le dernier passage qui arrive à temps, sans attendre trop longtemps devant les cours (le car de 7 h ne sert à rien pour un cours à 14 h) */
+  const ATTENTE = 120;
   function fixeDu(E, j) {
-    if (!E.fixe || autreMaison(E, j)) return null; const c = coursDu(E, j)[0]; if (!c) return null; const { marche, route } = E.fixe, h = E.fixe.h.map(min).filter(h => h + route <= min(c.de) - (E.regl.avance || 0)).sort((a, b) => b - a)[0];
+    if (!E.fixe || autreMaison(E, j)) return null; const c = coursDu(E, j)[0]; if (!c) return null; const { marche, route, attente = ATTENTE } = E.fixe, la = min(c.de) - (E.regl.avance || 0), h = E.fixe.h.map(min).filter(h => h + route <= la && la - h - route <= attente).sort((a, b) => b - a)[0];
     return h === undefined || h < marche ? null : { h, dep: h - marche, arr: h + route };
   }
   const routeDu = (E, j) => { const r = !autreMaison(E, j) && E.bus && E.routes && E.routes[j], c = r && r.dep && coursDu(E, j)[0]; return c && c.de === r.cible ? r : null };
@@ -127,6 +133,26 @@
 
   /* ---------- le mot du jour : une phrase par jour, dans le même ordre pour tout le monde ---------- */
   const PHRASES = ['Un pas, puis un autre. Je fais pareil avec le bambou.', 'Le plus dur, c’est la couette. Après, ça va.', 'Aujourd’hui, vise juste un peu mieux qu’hier.', 'Cinq minutes de travail valent mieux que zéro.', 'Range ton sac ce soir : demain te dira merci.', 'Tu as le droit de ne pas tout savoir. Pose la question.', 'Bois un verre d’eau. Les pandas aussi le font.', 'Une fiche relue aujourd’hui, c’est dix minutes gagnées avant le contrôle.', 'Se tromper, c’est la preuve que tu essaies.', 'Lève les yeux dehors : il se passe toujours quelque chose.', 'Commence par le plus petit devoir. Le reste suivra.', 'Tu n’es pas en retard dans ta vie. Juste peut-être pour le bus.', 'Dis bonjour en premier, pour voir.', 'Un panda dort dix heures. Je ne dis rien, je t’informe.', 'Écris ce qui te tracasse, puis ferme le carnet.', 'Ce qui est fait est fait, même à moitié.', 'Pose ton téléphone vingt minutes. Il ne va pas pleurer.', 'Tu as déjà réussi des choses plus dures que ça.', 'Une bonne note, c’est bien. Comprendre, c’est mieux.', 'Mange quelque chose avant de partir. Même une banane.', 'Le calme aussi, ça s’apprend.', 'Aide quelqu’un aujourd’hui : ça marche dans les deux sens.', 'On n’a pas besoin d’être motivé pour commencer.', 'Relis la consigne. Toujours.', 'Ce soir, note trois choses que tu as apprises.', 'Respire lentement quatre fois avant l’interro.', 'Un cours raté se rattrape. Demande à un pote.', 'Le bambou pousse sans faire de bruit. Toi aussi.', 'Fais le trajet sans écouteurs, une fois.', 'Demain commence ce soir, au moment du dodo.', 'Un problème coupé en trois, c’est trois petits problèmes.', 'Tu peux recommencer la journée à n’importe quelle heure.', 'Ton brouillon a le droit d’être moche.', 'Explique ta leçon à voix haute. Je t’écoute.', 'Le travail régulier bat le travail de la veille.', 'Fais une pause vraie : debout, dehors, sans écran.', 'Personne ne regarde autant que tu crois. Lance-toi.', 'Dix minutes en avance, c’est dix minutes tranquille.', 'Quand tu bloques, passe à la question suivante.', 'Être fatigué n’est pas être nul.', 'Un sourire au chauffeur du bus, c’est gratuit.', 'La curiosité, c’est ton meilleur prof.', 'Fini vaut mieux que parfait.', 'Garde une heure rien que pour toi.', 'Ta place est autant au premier rang qu’au fond.', 'Aujourd’hui, range un seul truc.', 'Ne te compare qu’à toi, la semaine dernière.', 'Appelle quelqu’un que tu aimes bien.', 'Une question bête évite une erreur bête.', 'Même la pluie finit par s’arrêter.', 'Tu avances plus vite quand tu sais pourquoi.', 'Marche un peu. Les idées viennent en marchant.', 'Merci d’être là ce matin.', 'Prépare la question que tu poseras en cours.', 'On apprend mieux après avoir bien dormi.', 'Laisse une marge. Le bus aussi a des soucis.', 'Fais-toi une fiche courte. Très courte.', 'Ce qui te paraît long l’est moins une fois commencé.', 'Une journée moyenne reste une bonne journée.', 'Dernière ligne droite : le week-end arrive toujours.'];
+  /* ---------- le temps que prennent les devoirs : ses vrais temps, matière par matière (les huit derniers) ---------- */
+  const mediane = l => { const t = l.slice().sort((a, b) => a - b), n = t.length; return n ? n % 2 ? t[(n - 1) / 2] : (t[n / 2 - 1] + t[n / 2]) / 2 : 0 };
+  /* 0 = je ne sais pas encore. Une matière jamais chronométrée prend le temps habituel, dès trois devoirs mesurés */
+  function dureeDe(E, nom) { const D = E.duree || {}, l = D[nom] || [], t = Object.values(D).flat(), x = l.length ? mediane(l) : t.length > 2 ? mediane(t) : 0; return x ? Math.max(5, Math.round(x / 5) * 5) : 0 }
+  function noteDuree(E, nom, m) { if (!(m >= 1)) return; const D = E.duree = E.duree || {}; D[nom || '*'] = [...(D[nom || '*'] || []), Math.min(300, Math.round(m))].slice(-8) }
+  /* ce soir : ce qu'il faut rendre au prochain jour de cours (et avant). min : le temps estimé des devoirs ; flou : combien n'ont pas de temps connu ; ctrl : les contrôles, à part (réviser n'a pas de fin) */
+  function soiree(E, j, m, noms) {
+    let k = plus(j, 1); for (let i = 1; i < 80; i++) if (coursDu(E, plus(j, i)).length) { k = plus(j, i); break }
+    const c = coursDu(E, j)[0], l = E.notes.filter(n => { const p = n.pour || n.j; return !n.fait && p <= k && (p > j || p === j && !!c && m < min(c.de)) }), t = l.filter(n => !controle(n.txt)).map(n => { const d = dureeDe(E, matiereDe(n.txt, noms)); return d && n.t ? Math.max(5, d - Math.round(n.t / 6e4)) : d });
+    return { jour: k, l, min: Math.ceil(t.reduce((a, b) => a + b, 0) / 5) * 5, flou: t.filter(x => !x).length, ctrl: l.length - t.length };
+  }
+  /* ---------- le défi d'une semaine, à plusieurs. Chacun dépose des numéros de jour (0 = le premier) : a = il a cours, j = parti à l'heure, d = debout du premier coup ---------- */
+  const DEFI = 7;
+  function defi(D, l, auj) {
+    const t = ecart(D.du, auj), mb = l.map(x => { const bon = D.mode === 'debout' ? x.d : x.j, e = Array.from({ length: DEFI }, (_, i) => !x.a.includes(i) ? '' : bon.includes(i) ? 'oui' : i < t ? 'non' : i === t ? 'auj' : 'avant'); return { nom: x.nom, c: x.c, e, bon: e.filter(y => y === 'oui').length, sur: e.filter(Boolean).length, rate: e.filter(y => y === 'non').length } });
+    const sur = mb.reduce((s, x) => s + x.sur, 0), faits = mb.reduce((s, x) => s + x.bon, 0), but = Math.ceil(sur * .8), reste = mb.reduce((s, x) => s + x.e.filter(y => y === 'auj' || y === 'avant').length, 0);
+    return { mb, sur, faits, but, reste, jour: t, fini: t >= DEFI, gagne: D.mode === 'tour' ? sur > 0 && faits >= but : mb.some(x => x.sur && !x.rate && x.bon === x.sur) };
+  }
+  /* ma part : les jours de cours de la semaine du défi, et ce que j'en ai fait */
+  function maPart(E, du) { const J = (E.matins || {}).jours || [], V = E.levers || [], r = { a: [], j: [], d: [] }; for (let i = 0; i < DEFI; i++) { const k = plus(du, i); if (coursDu(E, k).length || J.includes(k)) r.a.push(i); if (J.includes(k)) r.j.push(i); if (V.some(x => x.j === k && x.s < 60 * ((E.reveil || {}).pause || 5))) r.d.push(i) } return r }
   const phrase = j => PHRASES[((ecart('2026-01-01', j) * 7) % PHRASES.length + PHRASES.length) % PHRASES.length];
 
   /* ---------- d'où vient l'heure de départ : debout, pars, arrive, cours ---------- */
@@ -156,8 +182,8 @@
   /* les cours manqués pas encore rattrapés, les plus récents d'abord */
   const manques = E => (E.absences || []).flatMap(a => a.l.filter(c => !c.ok).map(c => ({ ...c, jour: a.j, id: a.id })));
   function semaineType(E, auj) {
-    const net = c => ({ j: c.j, de: c.de, a: c.a, nom: c.nom, ou: c.ou || '', s: c.s || '' }); if (!Object.keys(E.dates || {}).length) return { cours: E.cours.map(net), semA: E.semA };
-    const L0 = lundi(auj), vus = {}, jours = {}; for (const j in E.dates) { const s = Math.round(ecart(L0, lundi(j)) / 7), p = ((s % 2) + 2) % 2, d = sem(j); if (!E.dates[j].length) continue; (jours[d] = jours[d] || [0, 0])[p]++; for (const c of E.dates[j]) { const k = d + c.de + c.a + c.nom, v = vus[k] = vus[k] || { c: { ...net(c), j: d }, n: [0, 0] }; v.n[p]++; if (c.ou) v.c.ou = c.ou } }
+    const net = c => ({ j: c.j, de: c.de, a: c.a, nom: c.nom, ou: c.ou || '', s: c.s || '' }); const J1 = '2026-08-31' /* un lundi : pour demander « ce jour de la semaine est-il caché ? » */; if (!Object.keys(E.dates || {}).length) return { cours: E.cours.filter(c => !cache(E, plus(J1, c.j), c)).map(net), semA: E.semA };
+    const L0 = lundi(auj), vus = {}, jours = {}; for (const j in E.dates) { const s = Math.round(ecart(L0, lundi(j)) / 7), p = ((s % 2) + 2) % 2, d = sem(j); if (!E.dates[j].length) continue; (jours[d] = jours[d] || [0, 0])[p]++; for (const c of E.dates[j]) { if (cache(E, j, c)) continue; const k = d + c.de + c.a + c.nom, v = vus[k] = vus[k] || { c: { ...net(c), j: d }, n: [0, 0] }; v.n[p]++; if (c.ou) v.c.ou = c.ou } }
     const l = Object.values(vus).map(({ c, n }) => { const J = jours[c.j], t = n[0] + n[1], alterne = J[0] > 1 && J[1] > 1, p = n[0] ? 0 : 1; if (alterne && !n[1 - p] && n[p] / J[p] >= .5) return { c: { ...c, s: 'AB'[p] }, f: n[p] / J[p] }; return { c, f: t / (J[0] + J[1]) } }).filter(x => x.f >= .5).sort((a, b) => b.f - a.f), garde = [];
     for (const { c } of l) if (!garde.some(x => x.j === c.j && min(x.de) < min(c.a) && min(c.de) < min(x.a) && (!x.s || !c.s || x.s === c.s))) garde.push(c);
     return { cours: garde.sort((a, b) => a.j - b.j || min(a.de) - min(b.de)), semA: garde.some(c => c.s) ? L0 : '' };
@@ -279,6 +305,6 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pandodo//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Pandodo', ...ev, 'END:VCALENDAR'].map(plie).join('\r\n') + '\r\n';
   }
 
-  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, annee, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, conge, periodes, ferie, ACADEMIES, coursDu, routeDu, fixeDu, trajetDu, autreMaison, allerDu, activitesDu, communs, grille, matiereDe, controle, lisFiches, aRevoir, repond, ouEst, journee, suite, calcul, peutPartir, parti, aDeux, trous, manques, semaineType, creneaux, decale, teintes, paquet, ouvrePaquet, reveil, lever, dodoDu, phrase, PHRASES, sautesDu, cleCours, rappels, changements, comprend, propre, MATIERES: ORDRE, lisIcs, ecrisIcs };
+  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, annee, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, conge, periodes, ferie, ACADEMIES, coursDu, routeDu, fixeDu, trajetDu, autreMaison, allerDu, activitesDu, communs, grille, matiereDe, controle, lisFiches, aRevoir, repond, ouEst, journee, suite, calcul, peutPartir, parti, aDeux, cache, prochains, ATTENTE, dureeDe, noteDuree, soiree, defi, maPart, DEFI, trous, manques, semaineType, creneaux, decale, teintes, paquet, ouvrePaquet, reveil, lever, dodoDu, phrase, PHRASES, sautesDu, cleCours, rappels, changements, comprend, propre, MATIERES: ORDRE, lisIcs, ecrisIcs };
   if (typeof module !== 'undefined') module.exports = racine.PLAN;
 })(typeof window !== 'undefined' ? window : globalThis);

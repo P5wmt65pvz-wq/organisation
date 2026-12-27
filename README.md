@@ -12,8 +12,9 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - **Les jours différents** : un autre trajet certains jours, deux maisons une semaine sur deux, le midi à la maison.
 - **Vacances et jours fériés** : zones A, B et C, dates officielles 2026-2027 et 2027-2028 (`VACANCES` dans `plan.js`, **à compléter chaque année**).
 - **Activités** : « Judo le mardi de 18h à 19h30 », avec trajet et préparation. Le temps libre est ce qui reste vraiment.
-- **Cours** : les cours avec leur salle, la récréation, la pause de midi, et les cours marqués annulés dans le calendrier, barrés.
+- **Cours** : les cours avec leur salle, la récréation, la pause de midi, et les cours marqués annulés dans le calendrier, barrés. On touche un cours pour dire qu'il n'a pas lieu, noter un devoir, ou le cacher (l'option des autres). Choisir une date, glisser d'un jour à l'autre, tirer pour relire, et un fond d'écran verrouillé avec la semaine.
 - **Fiches** : une par ligne, « question = réponse ». Une fiche sue revient après 1, 3, 7, 15 puis 30 jours ; une fiche ratée repart à zéro. Elles restent sur l'appareil.
+- **Au travail** : un chrono par devoir ; à force, l'appli sait combien de temps prendra la soirée.
 - **Contrôles** : « Contrôle de SVT jeudi » retrouve l'heure et la salle dans l'emploi du temps.
 - **« Mon matin »** : debout, pars, arrive, cours, de haut en bas. Chaque durée se change sur place.
 - **« Je pars ! »** : chaque matin à l'heure compte et donne des couleurs au panda ; le mois et le record sont gardés. Rien à acheter, pas de pub.
@@ -22,10 +23,13 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - **Un exemple** pour regarder sans rien remplir : tout y est inventé, et l'écran le dit.
 - **Potes** : chacun envoie son emploi du temps par un lien, l'appli compare. Sans compte. C'est la semaine habituelle, pas les cours annulés.
 - **Série à deux** : elle monte chaque matin où les deux sont partis à l'heure ; un matin raté passe, deux de suite la remettent à zéro. Le serveur ne garde que des dates.
+- **Défi à plusieurs** (deux à huit, une semaine, trois façons de jouer) et **Devine ma note** : tout passe par le serveur fermé à clé (AES-GCM), et la clé reste dans le lien, après le « # ».
+- **Le réveil** : il suit les cours ; mode nuit avec écran allumé, dix sonneries dont sa propre musique, des missions pour l'arrêter.
+- **Mon bilan du mois** : il se propose tout seul la première semaine du mois suivant.
 - **Photo du matin** et **carte du mois** : fabriquées sur l'appareil, jamais envoyées par nous. Six cadres, et le panda pour cacher son visage.
 - **Le lien à envoyer** (pote ou classe) : il contient les cours (après le « # », donc jamais reçu par le serveur). Ni nom, ni arrêts, ni activités.
 - **Demande-moi** : « maths », « je finis quand ? », « vacances », un pote, une salle. Réponses tirées de l'emploi du temps, sans IA ni réseau (`demande.js`) ; et la liste de tout ce que l'appli sait faire (`guide.js`).
-- **Réglages** : une page, une recherche, des parties ; une visite en 7 étapes qui éclaire les vrais boutons.
+- **Réglages** : une page, une recherche, des parties ; une visite en 8 étapes qui éclaire les vrais boutons, et où on fait les gestes soi-même.
 - **Plusieurs profils** sur le même appareil (6 au plus), sans mot de passe. **Une copie** dans un fichier, à reprendre ailleurs ; chaque champ est vérifié à la lecture (`copie.js`).
 - **Une idée, un souci ?** : un formulaire de l'hébergeur (Netlify Forms), sans compte.
 - **Rappels** : debout, départ, activités, temps libre ; sac et dodo si on veut.
@@ -51,7 +55,7 @@ Un élève qui prend le bus en fait une cinquantaine. **Si Pandodo devient payan
 ## Les données
 
 Sur l'appareil (`localStorage`, clé `pandodo.etat`). Si les alertes sont activées, une copie sans le nom est gardée dans Netlify Blobs ;
-elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (les grandes vacances en durent une soixantaine). Une série à deux : deux listes de dates, effacées quand l'un arrête ou après 120 jours. Jamais de mot de passe. Le lien d'emploi du temps n'est jamais écrit dans les journaux.
+elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (les grandes vacances en durent une soixantaine). Une série à deux : deux listes de dates, effacées quand l'un arrête ou après 120 jours. Un défi : un mot chiffré par personne, illisible pour le serveur, effacé après 21 jours. Jamais de mot de passe. Le lien d'emploi du temps n'est jamais écrit dans les journaux.
 
 ## Les fichiers
 
@@ -67,11 +71,14 @@ elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (l
 | `coffre.js` | Les profils, et les fichiers trop gros pour l'état (IndexedDB). |
 | `pages.js`, `pages.css` | Les pages entières : `PAGES.nom = { titre, corps, clic… }`. |
 | `gouts.js`, `gouts.css`, `vitrine.js`, `garderobe.js` | Le style et la garde-robe. |
+| `jours.js`, `mur.js`, `lecon.js` | Choisir une date, glisser, tirer pour relire ; le fond d'écran ; la fiche d'un cours et les cours cachés. |
+| `travail.js`, `bilan.js` | Le chrono des devoirs, le temps de la soirée ; le bilan du mois. |
 | `ecole.js`, `calcul.js`, `traversee.js` | Absences, messages, cantine, fiches à échanger, le jeu. |
 | `reveil.js`, `sons.js`, `prevenir.js` | Le réveil, ses sons, les rappels. |
+| `salon.js` | Le défi à plusieurs et « Devine ma note » : le chiffrement et l'écran. |
 | `potes.js`, `comptes.js`, `copie.js` | Photo, série à deux, lien reçu ; profils ; copie de sauvegarde. |
 | `demande.js`, `guide.js` | Les réponses, le catalogue, la visite, la boîte à idées. |
-| `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute. |
+| `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute, la série à deux, les petits groupes. |
 | `persos.js`, `persos/`, `mascotte/` | Le panda et ses couleurs. |
 | `sw.js` | Hors connexion et notifications. **Changer le numéro de `pandodo-v…` à chaque mise en ligne.** Un fichier ajouté va aussi dans `index.html`, `sw.js` et `construire.mjs` (`tests/listes.cjs` le vérifie). |
 

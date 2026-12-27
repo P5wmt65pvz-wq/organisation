@@ -39,7 +39,7 @@ page.addEventListener('change', e => { if (e.target.id === 'goAccent') repeint('
 /* une matière, sa couleur : 16 toutes faites, ou la sienne (assombrie s'il le faut : le texte dessus est blanc) */
 function choisitMat(n) { const c = APP.teinteMat(n).toLowerCase(), perso = (APP.E.style.mat || {})[n];
   feuille('mat', n, `<div class="ronds nus">${G.PALETTE.map(x => `<button type="button" class="degr" data-teinte="${x}"${choisi(x.toLowerCase() === c)} aria-label="Couleur ${x}"><i style="background:${x}">${ic('check')}</i></button>`).join('')}<label><i class="roue"></i><input type="color" id="goMat" value="${c}" aria-label="Ma propre couleur"></label></div>`, perso ? '<button type="button" class="lien" data-teinte="">Remettre sa couleur de départ</button>' : ''); dB.dataset.mat = n }
-const poseMat = c => { const n = dB.dataset.mat; change(() => { const m = { ...APP.E.style.mat }; if (c) m[n] = G.enBloc(c); else delete m[n]; APP.E.style.mat = m }); repeint() };
+APP.couleurMat = choisitMat; const poseMat = c => { const n = dB.dataset.mat; change(() => { const m = { ...APP.E.style.mat }; if (c) m[n] = G.enBloc(c); else delete m[n]; APP.E.style.mat = m }); repeint() };
 dB.addEventListener('click', e => { const b = e.target.closest('[data-teinte]'); if (b) { poseMat(b.dataset.teinte); dB.close() } });
 dB.addEventListener('change', e => { if (e.target.id === 'goMat') { poseMat(e.target.value); dB.close() } });
 

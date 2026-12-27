@@ -8,8 +8,9 @@ const travail = q => () => { onglet('notes'); segment('t', q) }, panda = q => ()
 const FONCTIONS = [
   ['Partir à l’heure', [
     ['maison', 'vert', 'L’heure où tu pars', 'Trajet, préparation, bus en retard et cours annulés déjà comptés', () => onglet('accueil'), 'depart partir bus trajet retard'],
-    ['montre', 'rose', 'Régler mon matin', 'Temps pour te préparer, trajet, deux maisons', () => APP.ouvreMatin(), 'preparation trajet parent garde alternee velo marche'],
+    ['montre', 'rose', 'Régler mon matin', 'Temps pour te préparer, trajet, deux maisons', () => APP.ouvreMatin(), 'preparation trajet parent garde alternee velo marche avance portail grille porte fermeture'],
     ['reveil', 'rose', 'Le réveil', 'Il suit tes cours : prof absent, tu dors plus', page('reveil'), 'sonnerie alarme lever mission'],
+    ['cloche', 'violet', 'Me réveiller avec ma musique', 'Un MP3 de ton téléphone, et tu choisis où il commence', page('reveil'), 'son chanson mp3 sonnerie morceau playlist', N1],
     ['lune', 'violet', 'Le mode nuit', 'Ton téléphone devient un réveil de chevet', () => APP.chevet(), 'veille dormir horloge nuit'],
     ['cloche', 'orange', 'Les rappels', 'Départ, sac, dodo, devoirs, météo : tu choisis', page('rappels'), 'notification alerte prevenir sac'],
     ['balle', 'orange', 'Ajouter une activité', 'Sport, musique, sortie : le trajet est compté', () => APP.ouvreAjout(), 'foot danse club entrainement rendez-vous'],
@@ -18,6 +19,8 @@ const FONCTIONS = [
     ['jours', 'bleu', 'Ma semaine', 'Salles, pauses, cours annulés. Glisse pour changer de jour', () => onglet('cours'), 'emploi du temps edt planning salle'],
     ['jours', 'orange', 'Aller à une date', 'Tout le mois, avec tes contrôles et tes vacances', page('mois'), 'calendrier jour agenda', N1],
     ['photo', 'violet', 'Mon fond d’écran', 'Ton emploi du temps sur l’écran verrouillé', page('mur'), 'widget image verrouille wallpaper', N1],
+    ['croix', 'orange', 'Un cours qui n’a pas lieu', 'Touche-le dans ta journée : ton heure suit', () => onglet('cours'), 'annule absent prof sauter sauf', N1],
+    ['cadenas', 'violet', 'Cacher un cours', 'L’option ou le groupe des autres ne compte plus', page('caches'), 'masquer enlever option groupe langue', N1],
     ['tourne', 'vert', 'Relire maintenant', 'Ou tire l’écran vers le bas', async () => toast(await APP.relire()), 'actualiser rafraichir recharger synchroniser mettre a jour', N1],
     ['lien', 'bleu', 'Mettre mon emploi du temps', 'Lien École Directe ou Pronote, photo, QR code, à la main', () => APP.commence('source'), 'connecter importer ent ical photo'],
     ['main', 'violet', 'Corriger un cours', 'Horaires, salles, semaines A et B', () => APP.ouvreEdt(), 'modifier changer supprimer quinzaine'],
@@ -31,6 +34,7 @@ const FONCTIONS = [
     ['balle', 'vert', 'La traversée', 'Un jeu de calcul mental, ou avec tes fiches', page('jeu'), 'jouer jeu maths calcul record'],
     ['sac', 'orange', 'Rattraper une absence', 'La liste des cours ratés, et tu coches', page('absences'), 'absent malade retard copier'],
     ['message', 'bleu', 'Des messages tout prêts', 'À un prof, à la vie scolaire, à un pote', page('messages'), 'mail mot excuse stage lettre'],
+    ['montre', 'orange', 'Je m’y mets', 'Un chrono par devoir, et le temps que prendra ta soirée', page('bosse'), 'chronometre minuteur duree temps devoirs concentration pomodoro', N1],
     ['couverts', 'vert', 'La cantine', 'Le menu en photo, et tes jours', page('cantine'), 'menu manger midi self'],
   ]],
   ['Mon panda', [
@@ -38,12 +42,15 @@ const FONCTIONS = [
     ['goutte', 'violet', 'Mon style', 'Couleurs, fonds, écritures, ta photo', panda('style'), 'theme couleur fond police sombre clair personnaliser'],
     ['bambou', 'vert', 'Mes matins', 'Ton mois, ta série, ton record', panda('matins'), 'serie streak record calendrier'],
     ['photo', 'rose', 'Ma carte du mois', 'Une image de tes matins à l’heure, à envoyer', page('carteM', 0), 'partager image story recap', N1],
+    ['jauge', 'violet', 'Mon bilan du mois', 'Matins, travail, notes : tes chiffres à toi', page('bilan', 0), 'statistiques recap resume', N1],
   ]],
   ['Avec mes potes', [
     ['potes', 'bleu', 'Comparer nos emplois du temps', 'Qui est libre, quand, et dans quelle salle', () => onglet('potes'), 'amis libre pause ensemble'],
     ['flamme', 'orange', 'La série à deux', 'Elle monte quand vous partez tous les deux à l’heure', () => onglet('potes'), 'flamme serie ami defi', N1],
     ['photo', 'rose', 'La photo du matin', 'Six cadres, et ton panda pour cacher ta tête', page('photo'), 'selfie camera cadre story', N1],
-    ['lien', 'bleu', 'J’ai reçu un lien', 'Un emploi du temps, des fiches ou une série', page('recu'), 'coller recevoir', N1],
+    ['bambou', 'vert', 'Un défi à plusieurs', 'Une semaine, de deux à huit, trois façons de jouer', page('defi'), 'challenge groupe tour bambou jouer', N1],
+    ['jauge', 'violet', 'Devine ma note', 'Tes potes répondent, puis tu montres. Ou pas.', page('devine'), 'controle pari jeu deviner', N1],
+    ['lien', 'bleu', 'J’ai reçu un lien', 'Un emploi du temps, des fiches, une série ou un défi', page('recu'), 'coller recevoir', N1],
   ]],
   ['Sur cet appareil', [
     ['potes', 'bleu', 'Plusieurs profils', 'Ton frère, ta sœur et toi, chacun le sien', page('profils'), 'compte famille changer utilisateur', N1],
@@ -72,17 +79,28 @@ function ouvre(f) { if (f.page) return APP.page(f.page, f.arg); demandeV = ''; $
 const signale = () => $('goRegl').toggleAttribute('data-neuf', PLUS.neuf()); PLUS.peint.push(signale);
 
 /* ---------- la visite : le vrai écran, et un projecteur sur ce dont on parle ---------- */
-const ETAPES = [['accueil', '#phare', 'L’heure où tu pars', 'Tout est déjà compté : trajet, préparation, bus en retard.'], ['accueil', '#pourquoi', 'D’où elle vient', 'Touche une ligne pour changer un temps.'], ['cours', '#jours', 'Tes cours', 'Touche un jour. Un cours annulé est barré, et ton heure change toute seule.'], ['notes', '#p-notes>.segment', 'Ton travail', 'Devoirs, notes, fiches, et tout ce qui simplifie l’école.'], ['panda', '#pVue', 'Ton panda', 'Pars à l’heure : il gagne des couleurs. Ses habits sont déjà à toi.'], ['potes', '#goClasse', 'Tes potes', 'Envoie-leur ton emploi du temps : je trouve quand vous êtes libres.'], ['accueil', '#goTout', 'Demande-moi', '« Je finis quand ? », « maths », « vacances »… Et juste à côté, tes réglages.']];
-const dV = $('tour'); let ici = 0;
+/* [onglet, ce qu'on éclaire, titre, texte, le geste à essayer, ce qu'il touche vraiment] */
+const ETAPES = [
+  ['accueil', '#phare', 'L’heure où tu pars', 'Tout est déjà compté : trajet, préparation, bus en retard.'],
+  ['accueil', '#pourquoi', 'D’où elle vient', 'Quand tu voudras changer un temps, touche sa ligne.'],
+  ['accueil', '.onglets [data-onglet=cours]', 'Tes onglets', 'Cours, travail, panda, potes : tout est rangé en bas.', 'Vas-y, touche l’onglet éclairé.', '.onglets [data-onglet=cours]'],
+  ['cours', '#jours', 'Tes cours', 'Un cours annulé est barré, et ton heure change toute seule.', 'Vas-y, touche un jour.', '#jours button'],
+  ['notes', '#p-notes>.segment', 'Ton travail', 'Devoirs, notes, fiches, et tout ce qui simplifie l’école.', 'Vas-y, touche « Notes ».', '#p-notes>.segment button'],
+  ['panda', '#p-panda .scene', 'Ton panda', 'Ses habits sont déjà à toi. Ses couleurs se gagnent en partant à l’heure.', 'Vas-y, touche-le : il se change.', '#p-panda [data-hasard]'],
+  ['potes', '#goClasse', 'Tes potes', 'Envoie-leur ton emploi du temps : je trouve quand vous êtes libres.'],
+  ['accueil', '#goTout', 'Demande-moi', '« Je finis quand ? », « maths », « vacances »… Et juste à côté, tes réglages.']];
+const dV = $('tour'); let ici = 0, tenueV = null, bravo = 0;
 /* le trou se pose autour de ce dont on parle ; la bulle dessous, sinon dessus, sinon en bas */
 function cadre() { const x = document.querySelector(ETAPES[ici][1]), b = dV.querySelector('.dit'); if (!dV.open || !x || !b) return; const r = x.getBoundingClientRect(), h = innerHeight, w = innerWidth, y = Math.max(6, r.top - 8), z = Math.min(h - 6, r.bottom + 8), g = Math.max(6, r.left - 8), d = Math.min(w - 6, r.right + 8), n = b.offsetHeight, dessous = z + 14 + n < h - 8, dessus = y - 14 - n > 8;
   Object.assign(dV.querySelector('.trou').style, { left: g + 'px', top: y + 'px', width: Math.max(0, d - g) + 'px', height: Math.max(0, z - y) + 'px' }); b.style.top = (dessous ? z + 14 : dessus ? y - 14 - n : Math.max(8, h - n - 12)) + 'px'; b.style.left = Math.max(12, Math.min(w - b.offsetWidth - 12, (g + d - b.offsetWidth) / 2)) + 'px' }
-function visite(n) { const t = ETAPES[n]; if (!t) return dV.close(); document.documentElement.dataset.montre = 1; if (t[0] === 'panda') APP.sP = 'panda'; if (APP.vue !== t[0]) onglet(t[0]); const x = document.querySelector(t[1]); if (!x || !x.offsetHeight) return visite(n + 1); ici = n; const der = n === ETAPES.length - 1;
-  if (!dV.open) { dV.innerHTML = `<div class="trou"></div><div class="dit"><img src="${persoImg('panda', 'joie')}" alt="" width="320" height="320"><div aria-live="polite"><p class="titre" id="toN"></p><h2 id="toT"></h2><p id="toP"></p></div><div class="suite"><button type="button" class="lien" data-tour="fin">Passer</button><button type="button" class="btn petit" id="toS"></button></div></div>`; dV.showModal() }
-  $('toN').textContent = `${n + 1} sur ${ETAPES.length}`; $('toT').textContent = t[2]; $('toP').textContent = t[3]; $('toS').textContent = der ? 'C’est parti' : 'Suivant'; $('toS').dataset.tour = n + 1; dV.querySelector('[data-tour=fin]').style.visibility = der ? 'hidden' : '';
+function visite(n) { const t = ETAPES[n]; if (!t) return dV.close(); document.documentElement.dataset.montre = 1; if (t[0] === 'panda') APP.sP = 'panda'; if (APP.vue !== t[0]) onglet(t[0]); const x = document.querySelector(t[1]); if (!x || !x.offsetHeight) return visite(n + 1); ici = n; clearTimeout(bravo); bravo = 0; const der = n === ETAPES.length - 1;
+  if (!dV.open) { tenueV = { ...APP.E.tenue }; dV.innerHTML = `<div class="trou"></div><div class="dit"><img src="${persoImg('panda', 'joie')}" alt="" width="320" height="320"><div aria-live="polite"><p class="titre" id="toN"></p><h2 id="toT"></h2><p id="toP"></p><p id="toG"></p></div><div class="suite"><button type="button" class="lien" data-tour="fin">Passer</button><button type="button" class="btn petit" id="toS"></button></div></div>`; dV.showModal() }
+  $('toN').textContent = `${n + 1} sur ${ETAPES.length}`; $('toT').textContent = t[2]; $('toP').textContent = t[3]; $('toG').textContent = t[4] || ''; dV.querySelector('.trou').classList.toggle('geste', !!t[4]); $('toS').textContent = der ? 'C’est parti' : 'Suivant'; $('toS').dataset.tour = n + 1; dV.querySelector('[data-tour=fin]').style.visibility = der ? 'hidden' : '';
   const grand = x.offsetHeight > innerHeight * .5; x.scrollIntoView({ block: grand ? 'start' : 'center', behavior: 'auto' }); if (grand) scrollBy(0, -90); cadre(); requestAnimationFrame(cadre); $('toS').focus({ preventScroll: true }) }
-dV.addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (b) { if (b.dataset.tour === 'fin') dV.close(); else visite(+b.dataset.tour) } }); addEventListener('resize', cadre);
-dV.addEventListener('close', () => { dV.innerHTML = ''; delete document.documentElement.dataset.montre; if (!APP.E.demo) { APP.E.visite = 1; APP.range() } if (APP.vue !== 'accueil') onglet('accueil'); else scrollTo(0, 0); APP.peint() }); PLUS.visite = () => visite(0); addEventListener('click', e => { if (e.target.closest('[data-visite]')) visite(0) });
+/* on touche ce qui est éclairé : le vrai bouton réagit, puis la visite continue toute seule */
+function geste(e) { const t = ETAPES[ici]; if (bravo) return; if (!t[4]) return visite(ici + 1); const loin = n => { const r = n.getBoundingClientRect(); return Math.hypot(e.clientX - (r.left + r.right) / 2, e.clientY - (r.top + r.bottom) / 2) }, n = [...document.querySelectorAll(t[5])].sort((a, b) => loin(a) - loin(b))[0]; if (n) n.click(); APP.vibre(15); $('toT').textContent = 'C’est ça !'; $('toG').textContent = ''; dV.querySelector('.trou').classList.remove('geste'); bravo = setTimeout(() => visite(ici + 1), 1100); requestAnimationFrame(cadre) }
+dV.addEventListener('click', e => { if (e.target.closest('.trou')) return geste(e); const b = e.target.closest('[data-tour]'); if (b) { if (b.dataset.tour === 'fin') dV.close(); else visite(+b.dataset.tour) } }); addEventListener('resize', cadre);
+dV.addEventListener('close', () => { clearTimeout(bravo); bravo = 0; dV.innerHTML = ''; if (tenueV && Object.keys(tenueV).length) APP.E.tenue = tenueV; tenueV = null; APP.vis(); delete document.documentElement.dataset.montre; if (!APP.E.demo) { APP.E.visite = 1; APP.range() } if (APP.vue !== 'accueil') onglet('accueil'); else scrollTo(0, 0); APP.peint() }); PLUS.visite = () => visite(0); addEventListener('click', e => { if (e.target.closest('[data-visite]')) visite(0) });
 
 /* ---------- en parler, et la boîte à idées ---------- */
 PLUS.parle = () => maquette ? toast('Ça marchera une fois l’appli en ligne.') : APP.partage({ text: 'Pandodo lit ton emploi du temps et te dit quand partir. Gratuit, sans compte :', url: location.origin + location.pathname }, 'Lien copié. Colle-le où tu veux.');

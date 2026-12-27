@@ -102,7 +102,7 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
       <div class="cote"><h2 id="jNom"></h2>
       <ol class="fil" id="fil"></ol>
       <button type="button" class="btn large creux" data-ajout><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter une activité</button>
-      <div class="groupe"><button type="button" class="rl" data-page="mur"><span class="pastille c-violet"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg></span><span><b>En fond d’écran</b><small>Ma semaine sur l’écran verrouillé</small></span><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button></div></div>
+      <div class="groupe"><button type="button" class="rl" data-page="mur"><span class="pastille c-violet"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg></span><span><b>En fond d’écran</b><small>Ma semaine sur l’écran verrouillé</small></span><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button></div><div id="caches"></div></div>
     </div>
   </section>
   <section class="page" id="p-notes" aria-label="Mon travail" hidden>
@@ -188,6 +188,10 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 <script src="comptes.js"></script>
 <script src="jours.js"></script>
 <script src="mur.js"></script>
+<script src="lecon.js"></script>
+<script src="travail.js"></script>
+<script src="salon.js"></script>
+<script src="bilan.js"></script>
 <script src="guide.js"></script>
 </body>
 </html>
