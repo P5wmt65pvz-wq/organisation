@@ -22,6 +22,8 @@ const feuille = (g, x, y, l, r, c) => { g.save(); g.translate(x, y); g.rotate(r)
 /* une image avec un liseré tout autour, comme un autocollant */
 function colle(im, c = '#FFF8E6', ep = 13) { const n = im.width, o = document.createElement('canvas'); o.width = o.height = n; const g = o.getContext('2d'); for (let k = 0; k < 24; k++) g.drawImage(im, Math.cos(k * Math.PI / 12) * ep, Math.sin(k * Math.PI / 12) * ep); g.globalCompositeOperation = 'source-in'; g.fillStyle = c; g.fillRect(0, 0, n, n); g.globalCompositeOperation = 'source-over'; g.drawImage(im, 0, 0); return o }
 
+APP.dessin = { polices, boite, mot, pilule, feuille, colle }; // pour mur.js
+
 /* ---------- les cadres de la photo : tous à nous, tous gratuits. Dessinés dans 1080 sur 1920, par-dessus la photo ; « zone » : la photo n'occupe que ce rectangle.
    I = { h : l'heure, j : le jour, n : les matins de suite } ; panda : [x, bas, taille] quand il est dans le coin ---------- */
 const suite = n => n > 1 ? `${n} matins de suite` : 'À l’heure';

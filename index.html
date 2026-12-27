@@ -73,6 +73,7 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
   <img src="icone-180.png" alt="" width="42" height="42">
   <div class="nom"><h1 id="titre">Pandodo</h1><p id="date"></p></div>
   <button type="button" class="pilule" id="goPanda" hidden><svg class="ic" aria-hidden="true"><use href="#i-bambou"/></svg><b></b></button>
+  <button type="button" class="rond verre" id="goTout" data-page="tout" data-arg="ecris" aria-label="Demande-moi"><svg class="ic" aria-hidden="true"><use href="#i-loupe"/></svg><b>Demande-moi</b></button>
   <button type="button" class="rond verre" id="goRegl" aria-label="Réglages"><svg class="ic" aria-hidden="true"><use href="#i-regles"/></svg></button>
 </header>
 
@@ -86,6 +87,7 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
     <div id="soir"></div>
     <div id="tuiles" class="bento"></div>
     <div id="sept" class="cote"></div>
+    <div id="mot"></div>
     </div>
     <div class="cote">
     <div id="debut"></div>
@@ -95,11 +97,12 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
   </section>
   <section class="page" id="p-cours" aria-label="Emploi du temps" hidden>
     <div id="cCours" class="deux">
-      <div class="cote"><div class="semaine"><button type="button" class="rond verre" id="jAv" aria-label="Semaine d’avant"><svg class="ic" aria-hidden="true"><use href="#i-gauche"/></svg></button><p id="sNom"></p><button type="button" class="rond verre" id="jAp" aria-label="Semaine d’après"><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button></div>
+      <div class="cote"><div class="semaine"><button type="button" class="rond verre" id="jAv" aria-label="Semaine d’avant"><svg class="ic" aria-hidden="true"><use href="#i-gauche"/></svg></button><button type="button" class="choixJ" data-page="mois"><span class="sr">Choisir un jour. </span><b id="sNom"></b><svg class="ic" aria-hidden="true"><use href="#i-jours"/></svg></button><button type="button" class="rond verre" id="jAp" aria-label="Semaine d’après"><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button></div>
       <div class="jours" id="jours" role="group" aria-label="Jour"></div></div>
       <div class="cote"><h2 id="jNom"></h2>
       <ol class="fil" id="fil"></ol>
-      <button type="button" class="btn large creux" data-ajout><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter une activité</button></div>
+      <button type="button" class="btn large creux" data-ajout><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter une activité</button>
+      <div class="groupe"><button type="button" class="rl" data-page="mur"><span class="pastille c-violet"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg></span><span><b>En fond d’écran</b><small>Ma semaine sur l’écran verrouillé</small></span><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button></div></div>
     </div>
   </section>
   <section class="page" id="p-notes" aria-label="Mon travail" hidden>
@@ -137,6 +140,7 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 
 <div id="compagnon" hidden><span id="coSvg"></span><button type="button" id="coBtn" aria-label="Le panda"></button><div class="bulle" id="coBulle" role="status"></div></div>
 <div class="toast" id="toast" role="status"></div>
+<div id="tire" aria-hidden="true"><img src="icone-180.png" alt="" width="46" height="46"></div>
 
 <dialog id="dAjout" aria-labelledby="aT"><form id="fAjout" autocomplete="off"></form></dialog>
 <dialog id="dMatin" class="plein" aria-labelledby="tT"></dialog>
@@ -182,6 +186,8 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 <script src="prevenir.js"></script>
 <script src="potes.js"></script>
 <script src="comptes.js"></script>
+<script src="jours.js"></script>
+<script src="mur.js"></script>
 <script src="guide.js"></script>
 </body>
 </html>

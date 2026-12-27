@@ -40,6 +40,8 @@
     const v = periodes(E.zone).find(([d, r]) => j > d && j < r); return v ? { nom: 'Vacances', reprise: v[1] } : ferie(j) ? { nom: 'Jour férié' } : PONTS.includes(j) && E.zone !== 'non' ? { nom: 'Pont' } : null;
   }
   const lundi = j => plus(j, -sem(j));
+  /* l'année scolaire où l'on est, d'août à août : on s'y promène, pas au-delà */
+  const annee = auj => { const n = +auj.slice(0, 4) - (auj.slice(5) < '08-01' ? 1 : 0); return [n + '-08-01', n + 1 + '-08-31'] };
   const lettre = (E, j) => !E.semA ? '' : Math.round(ecart(E.semA, lundi(j)) / 7) % 2 ? 'B' : 'A'; // semA = un lundi de semaine A
   const trie = l => l.slice().sort((a, b) => min(a.de) - min(b.de));
   const cleCours = c => c.de + '|' + c.nom, tousCours = (E, j) => coursDu({ ...E, sautes: null }, j), sautesDu = (E, j) => (E.sautes || {})[j] ? tousCours(E, j).filter(c => E.sautes[j].includes(cleCours(c))) : [];
@@ -277,6 +279,6 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pandodo//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Pandodo', ...ev, 'END:VCALENDAR'].map(plie).join('\r\n') + '\r\n';
   }
 
-  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, conge, periodes, ferie, ACADEMIES, coursDu, routeDu, fixeDu, trajetDu, autreMaison, allerDu, activitesDu, communs, grille, matiereDe, controle, lisFiches, aRevoir, repond, ouEst, journee, suite, calcul, peutPartir, parti, aDeux, trous, manques, semaineType, creneaux, decale, teintes, paquet, ouvrePaquet, reveil, lever, dodoDu, phrase, PHRASES, sautesDu, cleCours, rappels, changements, comprend, propre, MATIERES: ORDRE, lisIcs, ecrisIcs };
+  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, annee, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, conge, periodes, ferie, ACADEMIES, coursDu, routeDu, fixeDu, trajetDu, autreMaison, allerDu, activitesDu, communs, grille, matiereDe, controle, lisFiches, aRevoir, repond, ouEst, journee, suite, calcul, peutPartir, parti, aDeux, trous, manques, semaineType, creneaux, decale, teintes, paquet, ouvrePaquet, reveil, lever, dodoDu, phrase, PHRASES, sautesDu, cleCours, rappels, changements, comprend, propre, MATIERES: ORDRE, lisIcs, ecrisIcs };
   if (typeof module !== 'undefined') module.exports = racine.PLAN;
 })(typeof window !== 'undefined' ? window : globalThis);
