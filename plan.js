@@ -20,7 +20,7 @@
     regl: { prep: 45, trajet: 20, avance: 5, trajets: {}, midi: false, sac: '20:30', dodo: '22:00', nuit: 0, soir: '19:00', phrase: '07:00', tot: 5, examen: 30 }, rappels: { reveil: true, depart: true, activite: true, libre: true, sac: false, dodo: false, soir: false, cours: false, phrase: false, meteo: true, silence: true, pastille: true },
     reveil: { mode: 'auto', fixe: '07:00', libre: '', sauf: [], fois: 2, pause: 5, son: 'foret', monte: true, mission: '', niveau: 1, encore: false, musique: null }, sautes: {}, temps: {}, envoyes: {}, tenue: {}, epreuves: {}, avenir: { classe: '', voeux: [] },
     absences: [], cantine: { jours: [], lundi: '' }, signe: '', jeu: { niveau: '6e', chrono: true, records: {}, defi: {} },
-    caches: [], duree: {}, boulot: {}, defis: [] });
+    caches: [], duree: {}, boulot: {}, defis: [], ville: null, large: {}, vuTemps: 0 });
 
   /* ---------- ce qui est fixe un jour donné ---------- */
   const enVacances = (E, j) => !!E.vacances && j < E.vacances; // « vacances » = le jour de la reprise, réglé à la main
@@ -50,7 +50,9 @@
   const cache = (E, j, c) => (E.caches || []).some(x => x.nom === c.nom && (x.j === undefined || x.j === sem(j) && x.de === c.de));
   /* un jour d'épreuve (brevet, bac, partiels) : elle passe avant les cours. { jour: [{ k, nom, de, a, ou, seul, conv }] } ; seul : aucun autre cours ce jour-là ; conv : il faut sa convocation. Sinon, seuls les cours qui tombent en même temps s'effacent */
   const epreuvesDu = (E, j) => (E.epreuves || {})[j] || [];
-  function coursDu(E, j) {
+  /* « large » : partir plus tôt un jour précis (neige, verglas). Ces minutes se posent sur le premier cours ; l'avance, le réveil, le bus et les alertes suivent */
+  const coursDu = (E, j) => { const l = tousDu(E, j), n = (E.large || {})[j]; return n && l.length ? [{ ...l[0], large: n }, ...l.slice(1)] : l };
+  function tousDu(E, j) {
     const x = epreuvesDu(E, j); if (!x.length) return ordinaires(E, j);
     return trie([...x.map(e => ({ de: e.de, a: e.a, nom: e.nom, ou: e.ou || '', ep: e.k })), ...(x.some(e => e.seul) ? [] : ordinaires(E, j).filter(c => !x.some(e => min(c.de) < min(e.a) && min(e.de) < min(c.a))))]);
   }
@@ -64,7 +66,7 @@
   /* minutes entre le départ et le premier cours : le temps habituel, ou l'itinéraire du jour trouvé par trajet.js (routes[jour]) */
   /* une semaine sur deux dans l'autre maison (« ref » = un lundi là-bas) ; sinon, un temps propre à certains jours, ou le temps habituel */
   /* l'avance qu'on prend sur le premier cours ; plus grande quand la journée commence par une épreuve */
-  const marge = (E, c) => c && c.ep ? Math.max(E.regl.avance || 0, E.regl.examen ?? 30) : E.regl.avance || 0, avanceDu = (E, j) => marge(E, coursDu(E, j)[0]);
+  const marge = (E, c) => (c && c.ep ? Math.max(E.regl.avance || 0, E.regl.examen ?? 30) : E.regl.avance || 0) + (c && c.large || 0), avanceDu = (E, j) => marge(E, coursDu(E, j)[0]);
   const autreMaison = (E, j) => !!E.deux && Math.abs(Math.round(ecart(E.deux.ref, lundi(j)) / 7)) % 2 === 0;
   const trajetDu = (E, j) => autreMaison(E, j) ? E.deux.trajet : E.fixe ? E.fixe.marche + E.fixe.route : !E.bus && (E.regl.trajets || {})[sem(j)] != null ? E.regl.trajets[sem(j)] : E.regl.trajet;
   /* le bus à heures fixes : le dernier passage qui arrive à temps, sans attendre trop longtemps devant les cours (le car de 7 h ne sert à rien pour un cours à 14 h) */
@@ -128,11 +130,11 @@
   const aRendre = (E, j) => E.rappels.pastille ? E.notes.filter(n => !n.fait && n.pour === plus(j, 1)).length : 0;
   function rappels(E, j, l) {
     l = l || journee(E, j); const fx = fixeDu(E, j), r = [], A = E.rappels, c = l.filter(x => x.k === 'cours'), dir = l.filter(x => x.k === 'activite' && x.direct).map(x => x.nom), met = (k, h, titre, txt, id) => r.push({ k, h: Math.max(0, h), titre, txt, id: id || '' });
-    const lv = lever(E, j), conv = k => epreuvesDu(E, k).some(x => x.conv), ciel = A.meteo && (E.temps || {})[j] ? ' ' + E.temps[j] : '';
+    const lv = lever(E, j), conv = k => epreuvesDu(E, k).some(x => x.conv), temps = k => A.meteo && (E.temps || {})[k] ? ' ' + E.temps[k] : '', ciel = temps(j);
     if (A.reveil && lv !== null && !c.length) met('reveil', lv, 'Debout !', 'Pas cours aujourd’hui : c’est l’heure que tu as choisie.' + ciel);
     if (A.reveil && lv !== null && c.length) met('reveil', lv, 'Debout !', `${c[0].nom === 'Cours' ? 'Premier cours' : c[0].nom} à ${hm(c[0].de)}, départ à ${hm(c[0].de - allerDu(E, j))}.${routeDu(E, j) && routeDu(E, j).souci ? ' ' + routeDu(E, j).souci : ''}${dir.length ? ` Prends tes affaires : ${noms(dir)}, tu y vas directement.` : ''}${conv(j) ? ' Prends ta convocation et ta pièce d’identité.' : ''}${ciel}`);
     if (A.phrase && E.regl.phrase) met('phrase', Math.max(min(E.regl.phrase), debout(E, j)), 'Le mot du panda', phrase(j));
-    if (A.soir && E.regl.soir) { const k = plus(j, 1), d = coursDu(E, k), v = calcul(E, k), N = E.notes.filter(x => !x.fait && (x.pour || x.j) === k), n = N.filter(x => !x.ech).map(x => x.txt), t = N.filter(x => x.ech).map(x => x.txt); if (d.length || N.length) met('soir', min(E.regl.soir), 'Demain', (d.length ? `${d[0].nom === 'Cours' ? 'Premier cours' : d[0].nom} à ${hm(min(d[0].de))}, fini à ${hm(Math.max(...d.map(x => min(x.a))))}. Départ à ${hm(v.pars)}.${conv(k) ? ' Mets ta convocation et ta pièce d’identité dans ton sac.' : ''}` : 'Pas cours.') + (n.length ? ` À rendre : ${noms(n)}.` : '') + (t.length ? ` À ne pas rater : ${noms(t)}.` : '')) }
+    if (A.soir && E.regl.soir) { const k = plus(j, 1), d = coursDu(E, k), v = calcul(E, k), N = E.notes.filter(x => !x.fait && (x.pour || x.j) === k), n = N.filter(x => !x.ech).map(x => x.txt), t = N.filter(x => x.ech).map(x => x.txt); if (d.length || N.length) met('soir', min(E.regl.soir), 'Demain', (d.length ? `${d[0].nom === 'Cours' ? 'Premier cours' : d[0].nom} à ${hm(min(d[0].de))}, fini à ${hm(Math.max(...d.map(x => min(x.a))))}. Départ à ${hm(v.pars)}.${conv(k) ? ' Mets ta convocation et ta pièce d’identité dans ton sac.' : ''}${temps(k)}` : 'Pas cours.') + (n.length ? ` À rendre : ${noms(n)}.` : '') + (t.length ? ` À ne pas rater : ${noms(t)}.` : '')) }
     if (A.cours) c.forEach((x, i) => { if (i) met('cours', x.de - (E.regl.tot || 5), `${x.nom} dans ${E.regl.tot || 5} min`, `À ${hm(x.de)}${x.ou ? `, ${x.ou}` : ''}.`, String(x.de)) });
     l.forEach((x, i) => {
       if (x.k === 'trajet' && !x.retour) { const s = l.slice(i + 1).find(y => (y.k === 'cours' || y.k === 'activite') && y.de >= x.a), prev = l.slice(0, i).reverse().find(y => y.k === 'cours' || y.k === 'activite'), h = prev ? Math.max(x.de - 10, Math.min(prev.a, x.de)) : x.de - 10, d = x.de - h, ec = s && s.k === 'cours';

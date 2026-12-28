@@ -13,6 +13,7 @@ const FONCTIONS = [
     ['cloche', 'violet', 'Me réveiller avec ma musique', 'Un MP3 de ton téléphone, et tu choisis où il commence', page('reveil'), 'son chanson mp3 sonnerie morceau playlist', N1],
     ['lune', 'violet', 'Le mode nuit', 'Ton téléphone devient un réveil de chevet', () => APP.chevet(), 'veille dormir horloge nuit'],
     ['lune', 'bleu', 'Dormir assez', 'L’heure du dodo suit celle de ton réveil', page('reveil'), 'sommeil coucher fatigue nuit heures', N1],
+    ['eclaircie', 'bleu', 'La météo du trajet', 'Quoi mettre, et partir plus tôt quand ça glisse', page('meteo'), 'temps pluie neige gel verglas parapluie manteau froid chaud temperature vent orage ville', N1],
     ['cloche', 'orange', 'Les rappels', 'Départ, sac, dodo, devoirs, météo : tu choisis', page('rappels'), 'notification alerte prevenir sac'],
     ['cadenas', 'gris', 'Silence à l’école', 'Rien ne sonne entre ton premier et ton dernier cours', page('rappels'), 'telephone interdit confisque portable vibreur notification muet', N1],
     ['balle', 'orange', 'Ajouter une activité', 'Sport, musique, sortie : le trajet est compté', () => APP.ouvreAjout(), 'foot danse club entrainement rendez-vous'],
@@ -72,7 +73,7 @@ let vuA = APP.E.vuNeuf || ''; const plates = FONCTIONS.flatMap(([, l]) => l), ne
 const ligneF = (f, i) => `<button type="button" class="rl" data-f="${i}">${past(f[0], f[1])}<span><b>${H(f[2])}${neuve(f) ? ' <em class="neuf">Nouveau</em>' : ''}</b><small>${H(f[3])}</small></span>${ic('droite')}</button>`;
 const tout = () => { let i = 0; return FONCTIONS.map(([t, l]) => `<p class="titre">${t}</p><div class="groupe">${l.map(f => ligneF(f, i++)).join('')}</div>`).join('') };
 /* la réponse d'abord, puis les fonctions qui portent ce mot */
-let trouve = []; function resultats(v) { trouve = DEMANDE.reponds(APP.E, auj(), mnt(), v, APP.noms); const q = plat(v).split(/\s+/).filter(m => m.length > 2 || /^\d/.test(m) || v.trim().length < 3), f = plates.map((f, i) => [f, i, q.filter(m => plat(f[2]).includes(m)).length * 3 + q.filter(m => (plat(f[3]) + ' ' + (f[5] || '')).includes(m)).length]).filter(x => x[2]).sort((a, b) => b[2] - a[2]).slice(0, 5);
+let trouve = []; function resultats(v) { trouve = DEMANDE.reponds(APP.E, auj(), mnt(), v, APP.noms, PLUS.ciel()); const q = plat(v).split(/\s+/).filter(m => m.length > 2 || /^\d/.test(m) || v.trim().length < 3), f = plates.map((f, i) => [f, i, q.filter(m => plat(f[2]).includes(m)).length * 3 + q.filter(m => (plat(f[3]) + ' ' + (f[5] || '')).includes(m)).length]).filter(x => x[2]).sort((a, b) => b[2] - a[2]).slice(0, 5);
   return (trouve.length ? `<div class="groupe reponse">${trouve.map((r, i) => `<button type="button" class="rl" data-rep="${i}">${past(r.i, r.c)}<span><b>${H(r.t)}</b><small>${H(r.x)}</small></span>${ic('droite')}</button>`).join('')}</div>` : '') + (f.length ? `<p class="titre">Dans Pandodo</p><div class="groupe">${f.map(x => ligneF(x[0], x[1])).join('')}</div>` : '') || `<div class="repos"><img src="${persoImg('panda')}" alt="" width="320" height="320"><b>Je ne sais pas</b><small>Essaie une matière, un jour, un pote ou « vacances ».</small></div>` }
 const ESSAIE = () => { const n = APP.noms; return [n[0] || 'Maths', 'Demain', 'Je finis quand ?', 'Vacances', ...(APP.E.potes[0] ? [APP.E.potes[0].nom] : [])] };
 let demandeV = '';
