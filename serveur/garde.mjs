@@ -43,7 +43,7 @@ async function visite(boite, id, pousse, d, outils) {
   const b = await VEILLE.bus(E, d, outils.fetch, a.mem); if (b) dit.push(b); dit.push(...VEILLE.dus(E, d, 12)); E.nouveau = [];
   /* noter avant d'envoyer : mieux vaut un rappel perdu que deux. Et ne pas écraser un changement fait pendant ce temps */
   const v = await boite.lis('a/' + id); if (!v) return 0; const suite = VEILLE.prochain(E, d); if (v.vu !== a.vu) { v.E.envoyes = { ...v.E.envoyes, ...E.envoyes }; await boite.mets('a/' + id, v) } else await boite.mets('a/' + id, a);
-  for (const r of dit) { const e = await pousse(a.sub, { k: r.k, titre: r.titre, txt: r.txt, ...(r.muet ? { muet: 1 } : {}), ...(a.qui ? { qui: a.qui } : {}) }); if (e === 'parti') { await boite.ote('a/' + id); return 0 } } return suite;
+  for (const r of dit) { const e = await pousse(a.sub, { k: r.k, titre: r.titre, txt: r.txt, b: P.aRendre(E, P.iso(d)), ...(r.muet ? { muet: 1 } : {}), ...(a.qui ? { qui: a.qui } : {}) }); if (e === 'parti') { await boite.ote('a/' + id); return 0 } } return suite;
 }
 export async function tour(boite, pousse, t = Date.now(), outils = {}) {
   const lim = fiche(t + 1000, ''), l = (await boite.liste('t/')).filter(k => k < lim).sort(), ids = [...new Set(l.map(k => k.split('/')[2]))].slice(0, 60), zones = {}; let n = 0;

@@ -12,6 +12,7 @@ const FONCTIONS = [
     ['reveil', 'rose', 'Le réveil', 'Il suit tes cours : prof absent, tu dors plus', page('reveil'), 'sonnerie alarme lever mission'],
     ['cloche', 'violet', 'Me réveiller avec ma musique', 'Un MP3 de ton téléphone, et tu choisis où il commence', page('reveil'), 'son chanson mp3 sonnerie morceau playlist', N1],
     ['lune', 'violet', 'Le mode nuit', 'Ton téléphone devient un réveil de chevet', () => APP.chevet(), 'veille dormir horloge nuit'],
+    ['lune', 'bleu', 'Dormir assez', 'L’heure du dodo suit celle de ton réveil', page('reveil'), 'sommeil coucher fatigue nuit heures', N1],
     ['cloche', 'orange', 'Les rappels', 'Départ, sac, dodo, devoirs, météo : tu choisis', page('rappels'), 'notification alerte prevenir sac'],
     ['cadenas', 'gris', 'Silence à l’école', 'Rien ne sonne entre ton premier et ton dernier cours', page('rappels'), 'telephone interdit confisque portable vibreur notification muet', N1],
     ['balle', 'orange', 'Ajouter une activité', 'Sport, musique, sortie : le trajet est compté', () => APP.ouvreAjout(), 'foot danse club entrainement rendez-vous'],
@@ -57,6 +58,8 @@ const FONCTIONS = [
   ['Sur cet appareil', [
     ['potes', 'bleu', 'Plusieurs profils', 'Ton frère, ta sœur et toi, chacun le sien', page('profils'), 'compte famille changer utilisateur', N1],
     ['copie', 'vert', 'Garder une copie', 'Pour changer de téléphone sans rien perdre', page('copie'), 'sauvegarde restaurer exporter transferer', N1],
+    ['maison', 'violet', 'Sur mon écran d’accueil', 'Une vraie icône, et elle s’ouvre même sans réseau', () => APP.installe(), 'installer icone application raccourci hors connexion', N1],
+    ['envoi', 'violet', 'Partager vers Pandodo', 'Sur Android, une fois installé : une photo, un lien ou un devoir', () => APP.commence('source'), 'envoyer autre appli capture fichier', N1],
     ['jours', 'orange', 'Dans mon agenda', 'Mes départs dans le calendrier du téléphone', () => APP.agenda(), 'calendrier google apple exporter'],
     ['message', 'orange', 'Une idée, un souci ?', 'Écris-moi, sans compte', page('idee'), 'bug probleme aide contact signaler', N1],
   ]],

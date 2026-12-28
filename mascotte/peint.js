@@ -51,7 +51,7 @@
     let base = '', nI = 0; function pose(nom) { S = D[nom]; nomS = nom; if (S.q4 && !S.I) S.I = BETES.index(S); const i = S.q4 ? S.I : I; nI = i.length; gl.bindTexture(gl.TEXTURE_2D, peau0(nom, coul[3])); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, i, gl.STATIC_DRAW) }
     const ASSISE = { mange: 1, assis: 1, dodo: 1, sonne: 1, compte: 1 };
     return Object.assign({}, a, {
-      prepare(nom, ok) { if (!D[nom]) return a.prepare(nom, ok); const l = [nom, D[nom].debout].filter(n => n && !imgs[n]); if (!l.length) return ok(nom); let n = l.length; for (const x of l) { const im = new Image(); im.onload = () => { imgs[x] = im; peau0(x, null); if (!--n) ok(nom) }; im.src = 'persos/vif/' + x + '.webp' } },
+      prepare(nom, ok) { if (!D[nom]) return a.prepare(nom, ok); const l = [nom, D[nom].debout].filter(n => n && !imgs[n]); if (!l.length) return ok(nom); let n = l.length; for (const x of l) { const im = new Image(); im.onload = async () => { await im.decode().catch(() => { }); /* décodée à part : la page ne se fige pas */ imgs[x] = im; peau0(x, null); if (!--n) ok(nom) }; im.src = 'persos/vif/' + x + '.webp' } },
       peau(nom) { if (!D[nom]) { S = null; return a.peau(nom) } if (!imgs[nom]) return false; base = nom; pose(nom); etat.dx = etat.dy = 0; return true },
       dessine(q, humeur, cil, cadre, info) {
         if (!S) return a.dessine(q, humeur, cil, cadre, info); if (S !== D[nomS]) pose(nomS); /* il vient de changer d'habit */ if (S.sansBambou || D[base].sansBambou) info = Object.assign({}, info, { mange: 0 }); const t = garde ? 0 : performance.now() / 1000, dt = borne(t - avant, 0, .05); avant = t; const y = Math.sin(q.yaw * RD); if (y > .2) etat.cote = 1; else if (y < -.2) etat.cote = -1;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-ouvre>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -10,7 +10,7 @@
 <meta property="og:description" content="Ton emploi du temps te dit quand partir : trajet, bus en retard et cours annulés compris.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#10305E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
@@ -71,7 +71,7 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 </defs></svg>
 
 <header class="tete">
-  <img src="icone-180.png" alt="" width="42" height="42">
+  <img src="images/tete.webp" alt="" width="42" height="42">
   <div class="nom"><h1 id="titre">Pandodo</h1><p id="date"></p></div>
   <button type="button" class="pilule" id="goPanda" hidden><svg class="ic" aria-hidden="true"><use href="#i-bambou"/></svg><b></b></button>
   <button type="button" class="rond verre" id="goTout" data-page="tout" data-arg="ecris" aria-label="Demande-moi"><svg class="ic" aria-hidden="true"><use href="#i-loupe"/></svg><b>Demande-moi</b></button>
@@ -139,9 +139,9 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 <!-- la boîte à idées : Netlify repère ce formulaire à la mise en ligne ; l'appli l'envoie elle-même (guide.js) -->
 <form name="souci" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden><input type="hidden" name="form-name" value="souci"><input name="bot-field"><input name="genre"><textarea name="message"></textarea><input name="appareil"></form>
 
-<div id="compagnon" hidden><span id="coSvg"></span><button type="button" id="coBtn" aria-label="Le panda"></button><div class="bulle" id="coBulle" role="status"></div></div>
+<aside id="compagnon" aria-label="Ton panda" hidden><span id="coSvg"></span><button type="button" id="coBtn" aria-label="Le panda"></button><div class="bulle" id="coBulle" role="status"></div></aside>
 <div class="toast" id="toast" role="status"></div>
-<div id="tire" aria-hidden="true"><img src="icone-180.png" alt="" width="46" height="46"></div>
+<div id="tire" aria-hidden="true"><img src="images/tete.webp" alt="" width="46" height="46"></div>
 
 <dialog id="dAjout" aria-labelledby="aT"><form id="fAjout" autocomplete="off"></form></dialog>
 <dialog id="dMatin" class="plein" aria-labelledby="tT"></dialog>
@@ -195,5 +195,6 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 <script src="salon.js"></script>
 <script src="bilan.js"></script>
 <script src="guide.js"></script>
+<script src="entrees.js"></script>
 </body>
 </html>

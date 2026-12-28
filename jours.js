@@ -9,7 +9,7 @@ const du = j => { const d = P.jourDe(j); return `${d.getDate() === 1 ? '1er' : d
 function cases() { const E = APP.E, a = auj(), v = APP.jourVu(), deb = mois + '-01', av = P.sem(deb), l = [];
   for (let i = 0; i < av; i++) l.push('<span></span>');
   for (let j = deb; j.slice(0, 7) === mois; j = plus(j, 1)) { const c = P.coursDu(E, j).length, cg = P.conge(E, j), t = E.notes.filter(n => !n.fait && (n.pour || n.j) === j), ct = t.some(n => P.controle(n.txt)), ac = P.activitesDu(E, j).length;
-    l.push(`<button type="button" data-aller="${j}" class="${[cg ? 'cong' : c || ac ? '' : 'vide', j === a ? 'auj' : ''].join(' ').trim()}" aria-pressed="${j === v}" aria-label="${H(`${P.JOURS[P.sem(j)]} ${du(j)}, ${cg ? cg.nom.toLowerCase() : c ? c + ' cours' : 'pas cours'}${ct ? ', contrôle' : t.length ? ', à rendre' : ''}`)}"><b>${+j.slice(8)}</b>${ct || t.length ? `<i class="${ct ? 'ct' : ''}"></i>` : ''}</button>`) }
+    l.push(`<button type="button" data-aller="${j}" class="${[cg ? 'cong' : c || ac ? '' : 'vide', j === a ? 'auj' : ''].join(' ').trim()}" aria-pressed="${j === v}"><span class="sr">${P.JOURS[P.sem(j)]} </span><b>${+j.slice(8)}</b><span class="sr">${H(`${du(j).replace(/^\d+/, '')}, ${cg ? cg.nom.toLowerCase() : c ? c + ' cours' : 'pas cours'}${ct ? ', contrôle' : t.length ? ', à rendre' : ''}`)}</span>${ct || t.length ? `<i class="${ct ? 'ct' : ''}"></i>` : ''}</button>`) }
   return l.join('') }
 /* sous le mois : ce qui y tombe */
 function dedans() { const E = APP.E, deb = mois + '-01', fin = plus(autreMois(1) + '-01', -1), a = auj(), l = [];

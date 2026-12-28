@@ -107,3 +107,4 @@ main{touch-action:pan-y pinch-zoom}#tire{position:fixed;z-index:7;top:var(--haut
 .papierV{width:min(340px,86vw);margin:6px auto 18px;background:#fff;aspect-ratio:210/297;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--bord),0 14px 30px rgba(4,8,24,.32)}.papierV canvas{display:block;width:100%;height:auto}.btn.large+.btn.large{margin-top:10px}
 /* la feuille seule sort de l'imprimante */
 #papier{display:none}@page{size:A4 portrait;margin:0}@media print{html.imprime,html.imprime body{display:block;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}html.imprime body>:not(#papier){display:none!important}html.imprime #papier{display:block;width:100vw;height:auto;max-height:100vh;object-fit:contain}}
+.alerteN{color:var(--orange,#FFB37A)}

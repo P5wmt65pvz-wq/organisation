@@ -32,7 +32,10 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - **Réglages** : une page, une recherche, des parties ; une visite en 8 étapes qui éclaire les vrais boutons, et où on fait les gestes soi-même.
 - **Plusieurs profils** sur le même appareil (6 au plus), sans mot de passe. **Une copie** dans un fichier, à reprendre ailleurs ; chaque champ est vérifié à la lecture (`copie.js`).
 - **Une idée, un souci ?** : un formulaire de l'hébergeur (Netlify Forms), sans compte.
-- **Rappels** : debout, départ, activités, temps libre ; sac et dodo si on veut.
+- **Rappels** : debout, départ, activités, temps libre ; sac et dodo si on veut. **Rien ne sonne pendant les cours** (téléphone interdit au collège, et au lycée depuis la rentrée 2026) : ce qui tombe là attend la sortie, un cours annulé arrive en silence.
+- **Ma semaine sur papier** : une feuille A4 ou des cartes à découper, avec l'heure de départ de chaque jour.
+- **Dormir assez** : la durée de la nuit qui vient, et un mot si elle passe sous 8 heures (repère de Santé.fr).
+- **Installé sur l'écran d'accueil** : il s'ouvre sans réseau, montre le nombre de devoirs pour demain, et sur Android il reçoit ce qu'on lui partage (photo, lien, `.ics`, phrase) et a des raccourcis.
 - **Même appli fermée**, si on l'accepte : un petit serveur envoie les notifications.
 
 ## Ce qui n'est pas encore vérifié
@@ -40,6 +43,7 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - Le chemin **Pronote** vient de l'aide d'Index Éducation, mais ses menus changent selon les versions. Le lien iCal d'**École Directe** : décrit par des sources non officielles, jamais essayé sur un vrai compte. L'établissement peut ne pas l'activer.
 - Les notifications et la relecture sur le **vrai serveur** : essayées avec un faux rangement et de faux envois, pas encore en ligne.
 - La note à viser est une **estimation** : contrôle continu 40 %, épreuves 60 %, avec une moyenne simple à la place des vrais coefficients d'examen. Seuils 12, 14, 16 et 18 : Code de l'éducation, art. D334-11 pour le bac ; pour le brevet 2027, seuls des sites non officiels ont été lus.
+- « Partager » vers Pandodo et les raccourcis : essayés dans Chromium, pas sur un vrai Android. L'impression depuis l'appli installée sur iPhone : si elle ne marche pas, « Enregistrer l'image » reste.
 - De vrais téléphones, une vraie photo d'emploi du temps. Sur iPhone, l'appli doit être ajoutée à l'écran d'accueil.
 - Le temps réel des bus dépend des réseaux : le 24/12/2026 au soir, présent à Bordeaux, Lyon, Poitiers, Paris, Nantes, Rennes, Toulouse ; absent à Lille, Marseille, Agen, Limoges, Niort. Sans direct, l'appli le dit et montre les horaires prévus.
 
@@ -71,7 +75,8 @@ elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (l
 | `coffre.js` | Les profils, et les fichiers trop gros pour l'état (IndexedDB). |
 | `pages.js`, `pages.css` | Les pages entières : `PAGES.nom = { titre, corps, clic… }`. |
 | `gouts.js`, `gouts.css`, `vitrine.js`, `garderobe.js` | Le style et la garde-robe. |
-| `jours.js`, `mur.js`, `lecon.js` | Choisir une date, glisser, tirer pour relire ; le fond d'écran ; la fiche d'un cours et les cours cachés. |
+| `jours.js`, `mur.js`, `papier.js`, `lecon.js` | Choisir une date, glisser, tirer pour relire ; le fond d'écran ; la semaine à imprimer ; la fiche d'un cours et les cours cachés. |
+| `entrees.js` | Raccourcis de l'icône, « Partager » depuis une autre appli, le chiffre sur l'icône, le passage à une nouvelle version. |
 | `travail.js`, `bilan.js` | Le chrono des devoirs, le temps de la soirée ; le bilan du mois. |
 | `ecole.js`, `calcul.js`, `traversee.js` | Absences, messages, cantine, fiches à échanger, le jeu. |
 | `reveil.js`, `sons.js`, `prevenir.js` | Le réveil, ses sons, les rappels. |
@@ -80,7 +85,9 @@ elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (l
 | `demande.js`, `guide.js` | Les réponses, le catalogue, la visite, la boîte à idées. |
 | `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute, la série à deux, les petits groupes. |
 | `persos.js`, `persos/`, `mascotte/` | Le panda et ses couleurs. |
-| `sw.js` | Hors connexion et notifications. **Changer le numéro de `pandodo-v…` à chaque mise en ligne.** Un fichier ajouté va aussi dans `index.html`, `sw.js` et `construire.mjs` (`tests/listes.cjs` le vérifie). |
+| `sw.js` | L'appli s'ouvre depuis le téléphone, et reçoit les notifications. Le numéro `pandodo-v…` est calculé tout seul par `construire.mjs`. Un fichier ajouté va aussi dans `index.html`, `sw.js` et `construire.mjs` (`tests/listes.cjs` le vérifie). |
+| `images/`, `outils/images.cjs` | L'aperçu quand on partage le lien, les captures de l'installation, les icônes des raccourcis. **À refaire quand le style change.** |
+| `404.html`, `robots.txt` | La page d'un mauvais lien ; ce que les moteurs de recherche peuvent lire. |
 
 ## Essayer
 
