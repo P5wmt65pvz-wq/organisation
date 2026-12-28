@@ -108,3 +108,8 @@ main{touch-action:pan-y pinch-zoom}#tire{position:fixed;z-index:7;top:var(--haut
 /* la feuille seule sort de l'imprimante */
 #papier{display:none}@page{size:A4 portrait;margin:0}@media print{html.imprime,html.imprime body{display:block;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}html.imprime body>:not(#papier){display:none!important}html.imprime #papier{display:block;width:100vw;height:auto;max-height:100vh;object-fit:contain}}
 .alerteN{color:var(--orange,#FFB37A)}
+
+/* avenir : les dates, les épreuves, les vœux */
+#tuiles [data-page=avenir]>small{-webkit-line-clamp:2}#dPage .inter{padding-block:9px}#dPage .carte>div>.lab:first-child{margin-top:0}.rl.info{cursor:default}.rl.info>span:last-child{grid-column:2/-1}.okV{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--vert);color:#fff}.okV .ic{width:18px;height:18px}
+.bilanT>b.mots{font-size:42px}.avT>img{width:120px;height:120px}.avT>span{max-width:20ch;text-wrap:balance}.classes{justify-content:center}.classes button{min-height:52px;padding:6px 18px;font-size:17px}
+.passe2 .dedans{padding-bottom:16px}p.alerteN{display:flex;align-items:center;gap:8px;margin:0 4px;font-weight:700}p.alerteN .ic{width:22px;height:22px;flex:none}.sources a{color:inherit}

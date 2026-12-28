@@ -8,7 +8,7 @@ let photo = null, fichier = null, tour = 0; const tactile = matchMedia('(pointer
 
 /* la semaine habituelle, sur une vraie semaine sans jour férié, de la bonne lettre (ou depuis la bonne maison) : le calcul du départ est celui de l'appli */
 const variantes = () => P.semaineType(APP.E, auj()).semA ? [['A', 'Semaine A'], ['B', 'Semaine B']] : APP.E.deux ? [['1', 'Maison 1'], ['2', 'Maison 2']] : [], laquelle = v => variantes().some(x => x[0] === v) ? v : (variantes()[0] || [''])[0];
-function semaine(L) { const E = APP.E, t = P.semaineType(E, auj()), X = { ...E, cours: t.cours, semA: t.semA, dates: {}, plage: null, sautes: {}, vacances: '', zone: 'non', routes: {} }; let lu = P.lundi(auj());
+function semaine(L) { const E = APP.E, t = P.semaineType(E, auj()), X = { ...E, cours: t.cours, semA: t.semA, dates: {}, plage: null, sautes: {}, epreuves: {}, vacances: '', zone: 'non', routes: {} }; let lu = P.lundi(auj());
   for (let i = 0; i < 40 && ([0, 1, 2, 3, 4, 5].some(k => P.conge(X, plus(lu, k))) || (t.semA ? P.lettre(X, lu) !== L : E.deux && P.autreMaison(X, lu) !== (L === '2'))); i++) lu = plus(lu, 7);
   return { nom: (variantes().find(x => x[0] === L) || [])[1] || '', jours: [0, 1, 2, 3, 4, 5, 6].map(k => { const j = plus(lu, k), c = P.coursDu(X, j).map(x => ({ de: min(x.de), a: min(x.a), nom: x.nom, ou: x.ou })), m = P.calcul(X, j); return { k, c, pars: m && m.pars, fin: c.length ? Math.max(...c.map(x => x.a)) : 0 } }).filter(x => x.k < 5 || x.c.length) } }
 /* l'image fait la taille de l'écran. Sur un ordinateur, celle d'un téléphone courant */

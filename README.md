@@ -34,6 +34,8 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - **Une idée, un souci ?** : un formulaire de l'hébergeur (Netlify Forms), sans compte.
 - **Rappels** : debout, départ, activités, temps libre ; sac et dodo si on veut. **Rien ne sonne pendant les cours** (téléphone interdit au collège, et au lycée depuis la rentrée 2026) : ce qui tombe là attend la sortie, un cours annulé arrive en silence.
 - **Ma semaine sur papier** : une feuille A4 ou des cartes à découper, avec l'heure de départ de chaque jour.
+- **Avenir** : selon la classe, les dates officielles du brevet, du bac, du CAP, de Parcoursup et de Mon Master, à noter d'un coup ou une par une ; le compte à rebours ; un carnet de vœux qui calcule le dernier jour pour répondre à une proposition. Rien n'est envoyé à Parcoursup. Une date pas encore publiée est annoncée comme telle.
+- **Un jour d'épreuve** : l'épreuve remplace les cours, le réveil et le départ suivent avec 30 minutes d'avance (réglable), la convocation et la pièce d'identité sont rappelées la veille et le matin, et rien ne sonne pendant l'épreuve.
 - **Dormir assez** : la durée de la nuit qui vient, et un mot si elle passe sous 8 heures (repère de Santé.fr).
 - **Installé sur l'écran d'accueil** : il s'ouvre sans réseau, montre le nombre de devoirs pour demain, et sur Android il reçoit ce qu'on lui partage (photo, lien, `.ics`, phrase) et a des raccourcis.
 - **Même appli fermée**, si on l'accepte : un petit serveur envoie les notifications.
@@ -43,6 +45,7 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - Le chemin **Pronote** vient de l'aide d'Index Éducation, mais ses menus changent selon les versions. Le lien iCal d'**École Directe** : décrit par des sources non officielles, jamais essayé sur un vrai compte. L'établissement peut ne pas l'activer.
 - Les notifications et la relecture sur le **vrai serveur** : essayées avec un faux rangement et de faux envois, pas encore en ligne.
 - La note à viser est une **estimation** : contrôle continu 40 %, épreuves 60 %, avec une moyenne simple à la place des vrais coefficients d'examen. Seuils 12, 14, 16 et 18 : Code de l'éducation, art. D334-11 pour le bac ; pour le brevet 2027, seuls des sites non officiels ont été lus.
+- Les **heures** des épreuves viennent de L'Étudiant et du CIDJ (les jours, de Service-Public) : à comparer avec les annexes du Bulletin officiel. L'appli répète que seule la convocation fait foi.
 - « Partager » vers Pandodo et les raccourcis : essayés dans Chromium, pas sur un vrai Android. L'impression depuis l'appli installée sur iPhone : si elle ne marche pas, « Enregistrer l'image » reste.
 - De vrais téléphones, une vraie photo d'emploi du temps. Sur iPhone, l'appli doit être ajoutée à l'écran d'accueil.
 - Le temps réel des bus dépend des réseaux : le 24/12/2026 au soir, présent à Bordeaux, Lyon, Poitiers, Paris, Nantes, Rennes, Toulouse ; absent à Lille, Marseille, Agen, Limoges, Niort. Sans direct, l'appli le dit et montre les horaires prévus.
@@ -78,6 +81,7 @@ elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (l
 | `jours.js`, `mur.js`, `papier.js`, `lecon.js` | Choisir une date, glisser, tirer pour relire ; le fond d'écran ; la semaine à imprimer ; la fiche d'un cours et les cours cachés. |
 | `entrees.js` | Raccourcis de l'icône, « Partager » depuis une autre appli, le chiffre sur l'icône, le passage à une nouvelle version. |
 | `travail.js`, `bilan.js` | Le chrono des devoirs, le temps de la soirée ; le bilan du mois. |
+| `dates.js`, `avenir.js` | Les dates officielles des examens et de l'orientation, avec leurs sources (**à refaire chaque année**) ; les pages Avenir, épreuve et vœux. |
 | `ecole.js`, `calcul.js`, `traversee.js` | Absences, messages, cantine, fiches à échanger, le jeu. |
 | `reveil.js`, `sons.js`, `prevenir.js` | Le réveil, ses sons, les rappels. |
 | `salon.js` | Le défi à plusieurs et « Devine ma note » : le chiffrement et l'écran. |

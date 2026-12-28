@@ -34,12 +34,12 @@
   async function calcule(bus, j, cible, mnt, memoire, f) {
     const d = P.jourDe(j); d.setHours(0, P.min(cible) - (bus.marge || 0), 0, 0); const q = `${API}/v6/plan?fromPlace=${encodeURIComponent(bus.de.p)}&toPlace=${encodeURIComponent(bus.vers.p)}&time=${encodeURIComponent(d.toISOString())}&arriveBy=true&numItineraries=5&maxPreTransitTime=1500&maxPostTransitTime=1500&detailedLegs=false&language=fr`, k = j + cible + bus.de.p + bus.vers.p + bus.marge;
     let prevus = memoire && memoire.k === k && memoire.l; if (!prevus) { prevus = lis(await va(q + '&realtimeMode=OFF', f)); if (memoire) { memoire.k = k; memoire.l = prevus } }
-    return compare(prevus, lis(await va(q + '&realtimeMode=REALTIME', f)), +d, cible, mnt);
+    const r = compare(prevus, lis(await va(q + '&realtimeMode=REALTIME', f)), +d, cible, mnt); if (r) r.marge = bus.marge || 0; return r;
   }
   /* quand redemander : toutes les 4 min dans l'heure et demie avant le départ, sinon toutes les 3 h ; jamais plus de 2 jours à l'avance */
   function aFaire(E, auj, mnt) {
     if (!E.bus || !E.bus.de || !E.bus.vers) return null;
-    for (const j of [auj, P.plus(auj, 1)]) { const c = P.coursDu(E, j)[0]; if (!c) continue; const m = mnt.getHours() * 60 + mnt.getMinutes(); if (j === auj && m >= P.min(c.de)) continue; const r = E.routes[j]; if (j === auj && r && r.dep && r.cible === c.de && m >= P.min(r.dep)) continue; /* déjà parti : on ne change plus d'avis */ const dep = P.min(c.de) - P.allerDu(E, j) + (j === auj ? 0 : 1440), proche = dep - m < 90 + E.regl.prep, age = r ? (mnt - Math.max(r.maj, r.essai || 0)) / MN : 1e9; return !r || r.cible !== c.de || age >= (proche || !r.maj ? 4 : 180) ? { j, cible: c.de } : null }
+    for (const j of [auj, P.plus(auj, 1)]) { const c = P.coursDu(E, j)[0]; if (!c) continue; const m = mnt.getHours() * 60 + mnt.getMinutes(); if (j === auj && m >= P.min(c.de)) continue; const r = E.routes[j]; if (j === auj && r && r.dep && r.cible === c.de && m >= P.min(r.dep)) continue; /* déjà parti : on ne change plus d'avis */ const dep = P.min(c.de) - P.allerDu(E, j) + (j === auj ? 0 : 1440), proche = dep - m < 90 + E.regl.prep, age = r ? (mnt - Math.max(r.maj, r.essai || 0)) / MN : 1e9; return !r || r.cible !== c.de || r.marge !== undefined && r.marge !== P.avanceDu(E, j) || age >= (proche || !r.maj ? 4 : 180) ? { j, cible: c.de } : null }
     return null;
   }
   racine.TRAJET = { cherche, lis, compare, calcule, aFaire };

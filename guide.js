@@ -38,6 +38,9 @@ const FONCTIONS = [
     ['sac', 'orange', 'Rattraper une absence', 'La liste des cours ratés, et tu coches', page('absences'), 'absent malade retard copier'],
     ['message', 'bleu', 'Des messages tout prêts', 'À un prof, à la vie scolaire, à un pote', page('messages'), 'mail mot excuse stage lettre'],
     ['montre', 'orange', 'Je m’y mets', 'Un chrono par devoir, et le temps que prendra ta soirée', page('bosse'), 'chronometre minuteur duree temps devoirs concentration pomodoro', N1],
+    ['diplome', 'rose', 'Avenir', 'Brevet, bac, Parcoursup : les dates officielles, et je te préviens', page('avenir'), 'examen parcoursup orientation convocation cap master bourse resultats', N1],
+    ['jours', 'rose', 'Un jour d’épreuve', 'Bac blanc, oral, partiels : réveil et départ suivent', page('epreuve'), 'examen brevet blanc concours convocation controle commun', N1],
+    ['copie', 'bleu', 'Mes vœux', 'Mes formations, mes notes, et la date pour répondre', page('avenir'), 'parcoursup voeux formation ecole portes ouvertes proposition', N1],
     ['couverts', 'vert', 'La cantine', 'Le menu en photo, et tes jours', page('cantine'), 'menu manger midi self'],
   ]],
   ['Mon panda', [
