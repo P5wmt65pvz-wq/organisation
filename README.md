@@ -38,6 +38,7 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - **Rappels** : debout, départ, activités, temps libre ; sac et dodo si on veut. **Rien ne sonne pendant les cours** (téléphone interdit au collège, et au lycée depuis la rentrée 2026) : ce qui tombe là attend la sortie, un cours annulé arrive en silence.
 - **Ma semaine sur papier** : une feuille A4 ou des cartes à découper, avec l'heure de départ de chaque jour.
 - **Avenir** : selon la classe, les dates officielles du brevet, du bac, du CAP, de Parcoursup et de Mon Master, à noter d'un coup ou une par une ; le compte à rebours ; un carnet de vœux qui calcule le dernier jour pour répondre à une proposition. Rien n'est envoyé à Parcoursup. Une date pas encore publiée est annoncée comme telle.
+- **Chercher une formation** : celles de Parcoursup, avec leur taux d'accès officiel, leurs places et les bacs de ceux qui y entrent. On écrit comme on parle (« staps », « bts mco lyon », avec des fautes) ; sans rien dans la ville, on voit les plus proches. La liste arrive une fois, la recherche se fait sur l'appareil. « Ajouter à mes vœux » la range dans le carnet.
 - **Un jour d'épreuve** : l'épreuve remplace les cours, le réveil et le départ suivent avec 30 minutes d'avance (réglable), la convocation et la pièce d'identité sont rappelées la veille et le matin, et rien ne sonne pendant l'épreuve.
 - **Dormir assez** : la durée de la nuit qui vient, et un mot si elle passe sous 8 heures (repère de Santé.fr).
 - **iPhone et Mac** : l'appli posée sur l'écran d'accueil (ou le Dock) a sa propre mémoire, séparée de Safari. Pandodo met donc tout ce qu'on a rempli dans l'adresse que l'icône retient, après le « # » : rien ne passe par le serveur, et l'icône s'ouvre remplie. Si elle s'ouvrait vide : « Copier mon Pandodo », puis « Coller ».
@@ -56,6 +57,7 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - « Partager » vers Pandodo et les raccourcis : essayés dans Chromium, pas sur un vrai Android. L'impression depuis l'appli installée sur iPhone : si elle ne marche pas, « Enregistrer l'image » reste.
 - La **météo** : essayée avec de fausses réponses, écrites d'après la documentation d'Open-Meteo ; pas encore avec le vrai service. Les repères pour s'habiller sont les nôtres.
 - Les **menus des restos U** : essayés avec de fausses réponses, écrites d'après le code public de CROUStillant ; pas encore avec le vrai service. En ligne, regarder l'en-tête `Cache-Status` de `/api/resto` : le réseau doit garder la réponse.
+- Les **formations** : essayées avec des données inventées, et avec une copie publique des mêmes données (14 252 formations, session 2025) qui n'est pas dans ce dépôt ; pas encore avec le vrai service du ministère. En ligne, regarder `Cache-Status` et `content-encoding` de `/api/formations`. Le ministère ne calcule pas de taux pour l'apprentissage : la page le dit.
 - De vrais téléphones, une vraie photo d'emploi du temps. Sur iPhone, l'appli doit être ajoutée à l'écran d'accueil.
 - Le temps réel des bus dépend des réseaux : le 24/12/2026 au soir, présent à Bordeaux, Lyon, Poitiers, Paris, Nantes, Rennes, Toulouse ; absent à Lille, Marseille, Agen, Limoges, Niort. Sans direct, l'appli le dit et montre les horaires prévus.
 
@@ -74,9 +76,12 @@ Il freine plus vite les hébergeurs partagés comme Netlify : c'est le télépho
 [CROUStillant](https://croustillant.menu/) est gratuit et sans clé pour un usage **non commercial**, 200 demandes par minute au plus. Il faut le citer avec un lien, et dire dans chaque demande quelle application appelle et où la joindre :
 c'est l'adresse du site, prise dans la variable `URL` de Netlify (`serveur/resto.mjs`). Un navigateur ne peut pas envoyer cette signature, d'où le passage par notre serveur, qui garde chaque menu une heure et la liste un jour.
 
+Les données de [Parcoursup](https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-parcoursup) sont libres (Licence Ouverte), à condition de citer le ministère et la date de mise à jour : c'est écrit sous la liste.
+Notre serveur les relit une fois par semaine pour tout le monde (`serveur/formations.mjs`), et la nouvelle session arrive toute seule quand le ministère la publie.
+
 ## Les données
 
-Sur l'appareil (`localStorage`, clé `pandodo.etat`). Si les alertes sont activées, une copie sans le nom est gardée dans Netlify Blobs ;
+Sur l'appareil (`localStorage`, clé `pandodo.etat`). La liste des formations est à part (cache `pandodo-parcoursup`, relue au bout de quinze jours). Si les alertes sont activées, une copie sans le nom est gardée dans Netlify Blobs ;
 elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (les grandes vacances en durent une soixantaine). Une série à deux : deux listes de dates, effacées quand l'un arrête ou après 120 jours. Un défi : un mot chiffré par personne, illisible pour le serveur, effacé après 21 jours. Aucun mot de passe n'est gardé. Le lien d'emploi du temps n'est jamais écrit dans les journaux.
 
 ## Les fichiers
@@ -100,13 +105,14 @@ elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (l
 | `entrees.js` | Raccourcis de l'icône, « Partager » depuis une autre appli, le chiffre sur l'icône, le passage à une nouvelle version. |
 | `travail.js`, `bilan.js` | Le chrono des devoirs, le temps de la soirée ; le bilan du mois. |
 | `dates.js`, `avenir.js` | Les dates officielles des examens et de l'orientation, avec leurs sources (**à refaire chaque année**) ; les pages Avenir, épreuve et vœux. |
+| `recherche.js`, `formations.js` | Chercher une formation : comprendre les mots, les villes et les fautes (sans écran) ; la page et la fiche. |
 | `ecole.js`, `calcul.js`, `traversee.js` | Absences, messages, cantine, fiches à échanger, le jeu. |
 | `reveil.js`, `sons.js`, `prevenir.js` | Le réveil, ses sons, les rappels. |
 | `salon.js` | Le défi à plusieurs et « Devine ma note » : le chiffrement et l'écran. |
 | `potes.js`, `comptes.js`, `copie.js` | Photo, série à deux, lien reçu ; profils ; copie de sauvegarde. |
 | `reprise.js`, `installe.webmanifest` | Emporter son Pandodo dans l'adresse : l'icône de l'iPhone et du Mac, la sortie d'Instagram et compagnie. Le manifeste est la copie de `manifest.webmanifest` sans `start_url` (`tests/listes.cjs` le vérifie). |
 | `demande.js`, `guide.js` | Les réponses, le catalogue, la visite, la boîte à idées. |
-| `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute, la série à deux, les petits groupes, les menus des restos U, l'entrée à École Directe. |
+| `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute, la série à deux, les petits groupes, les menus des restos U, la liste des formations, l'entrée à École Directe. |
 | `persos.js`, `persos/`, `mascotte/` | Le panda et ses couleurs. |
 | `sw.js` | L'appli s'ouvre depuis le téléphone, et reçoit les notifications. Le numéro `pandodo-v…` est calculé tout seul par `construire.mjs`. Un fichier ajouté va aussi dans `index.html`, `sw.js` et `construire.mjs` (`tests/listes.cjs` le vérifie). |
 | `images/`, `outils/images.cjs` | L'aperçu quand on partage le lien, les captures de l'installation, les icônes des raccourcis. **À refaire quand le style change.** |

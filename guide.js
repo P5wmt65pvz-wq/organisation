@@ -42,6 +42,7 @@ const FONCTIONS = [
     ['diplome', 'rose', 'Avenir', 'Brevet, bac, Parcoursup : les dates officielles, et je te préviens', page('avenir'), 'examen parcoursup orientation convocation cap master bourse resultats', N1],
     ['jours', 'rose', 'Un jour d’épreuve', 'Bac blanc, oral, partiels : réveil et départ suivent', page('epreuve'), 'examen brevet blanc concours convocation controle commun', N1],
     ['copie', 'bleu', 'Mes vœux', 'Mes formations, mes notes, et la date pour répondre', page('avenir'), 'parcoursup voeux formation ecole portes ouvertes proposition', N1],
+    ['loupe', 'bleu', 'Chercher une formation', 'Celles de Parcoursup, avec leur taux d’accès officiel', page('formations'), 'parcoursup taux acces bts but licence prepa ecole orientation voeux superieur place', N1],
     ['couverts', 'vert', 'La cantine', 'Le menu en photo, et tes jours', page('cantine'), 'menu manger midi self'],
     ['couverts', 'orange', 'Le resto U', 'Le menu du Crous, jour par jour, pour les étudiants', page('resto'), 'restaurant universitaire crous menu manger midi repas euro izly etudiant ru', N1],
   ]],

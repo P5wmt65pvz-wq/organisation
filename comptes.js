@@ -23,7 +23,7 @@ addEventListener('click', e => { const b = e.target.closest('[data-profil]'); if
 PLUS.efface = async tous => { const ids = tous ? PROFILS.tous().map(p => p.id) : [PROFILS.ici], etats = ids.map(id => id === PROFILS.ici ? APP.E : PROFILS.etat(id) || {});
   if (!maquette) for (const e of etats) for (const p of e.potes || []) if (p.duo && !p.duo.fini) APP.demande('api/duo', { method: 'DELETE', body: JSON.stringify({ id: p.duo.id, cle: p.duo.cle, cote: p.duo.cote }) }).catch(() => { });
   if (etats.some(e => e.alerte)) await APP.desabonne(ids); APP.clore();
-  if (tous || PROFILS.tous().length < 2) { await COFFRE.videTout(); try { for (const k of Object.keys(localStorage)) if (k.startsWith('pandodo.') && k !== 'pandodo.repris') localStorage.removeItem(k) } catch (x) { } }
+  if (tous || PROFILS.tous().length < 2) { await COFFRE.videTout(); try { for (const k of Object.keys(localStorage)) if (k.startsWith('pandodo.') && k !== 'pandodo.repris') localStorage.removeItem(k); await caches.delete('pandodo-parcoursup') } catch (x) { } }
   else { await COFFRE.vide(); const id = PROFILS.enleve(PROFILS.ici); GOUTS.garde(APP.complete(PROFILS.etat(id)).style); await prenoms() } location.reload() };
 
 /* ---------- une copie de tout, dans un fichier ---------- */
