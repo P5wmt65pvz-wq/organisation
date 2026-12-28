@@ -4,12 +4,15 @@ const { $, H, P, ic, past, toast, change, PLUS, onglet, segment, maquette, auj, 
 
 /* ---------- ce que Pandodo sait faire. [icône, couleur, titre, explication, ouvre, mots en plus, depuis quand]
    Une nouveauté = une date ici : elle porte « Nouveau » pour ceux qui étaient là avant. ---------- */
-const travail = q => () => { onglet('notes'); segment('t', q) }, panda = q => () => { APP.sP = q; if (APP.vue === 'panda') APP.peintPanda(); else onglet('panda'); APP.vis() }, page = (n, arg) => ({ page: n, arg }), regl = ou => () => APP.ouvreRegl(ou), N1 = '2026-12-27';
+const travail = q => () => { onglet('notes'); segment('t', q) }, panda = q => () => { APP.sP = q; if (APP.vue === 'panda') APP.peintPanda(); else onglet('panda'); APP.vis() }, page = (n, arg) => ({ page: n, arg }), regl = ou => () => APP.ouvreRegl(ou), N1 = '2026-12-27', N2 = '2026-12-28';
 const FONCTIONS = [
   ['Partir à l’heure', [
     ['maison', 'vert', 'L’heure où tu pars', 'Trajet, préparation, bus en retard et cours annulés déjà comptés', () => onglet('accueil'), 'depart partir bus trajet retard'],
-    ['montre', 'rose', 'Régler mon matin', 'Temps pour te préparer, trajet, deux maisons', () => APP.ouvreMatin(), 'preparation trajet parent garde alternee velo marche avance portail grille porte fermeture'],
+    ['montre', 'rose', 'Régler mon matin', 'Temps pour te préparer, trajet, avance', () => APP.ouvreMatin(), 'preparation trajet velo marche avance bus car'],
+    ['cadenas', 'orange', 'Le portail a ses heures', 'Arriver avant qu’il ferme, ou juste quand il ouvre', () => APP.ouvreMatin('mPort'), 'portail grille porte fermeture ouverture retard surveillant', N2],
+    ['maison', 'violet', 'Deux maisons', 'Une semaine sur deux ou certains jours, et un jour échangé', () => APP.ouvreMatin('mDeuxM'), 'parent parents garde alternee papa maman mere pere separes', N2],
     ['reveil', 'rose', 'Le réveil', 'Il suit tes cours : prof absent, tu dors plus', page('reveil'), 'sonnerie alarme lever mission'],
+    ['jours', 'violet', 'Couper des réveils', 'Un matin ou plusieurs, d’un doigt. Le reste ne bouge pas', page('reveil'), 'desactiver enlever eteindre grasse matinee vacances jour sauf', N2],
     ['cloche', 'violet', 'Me réveiller avec ma musique', 'Un MP3 de ton téléphone, et tu choisis où il commence', page('reveil'), 'son chanson mp3 sonnerie morceau playlist', N1],
     ['lune', 'violet', 'Le mode nuit', 'Ton téléphone devient un réveil de chevet', () => APP.chevet(), 'veille dormir horloge nuit'],
     ['lune', 'bleu', 'Dormir assez', 'L’heure du dodo suit celle de ton réveil', page('reveil'), 'sommeil coucher fatigue nuit heures', N1],
@@ -35,7 +38,7 @@ const FONCTIONS = [
     ['jauge', 'rose', 'Mes notes et ma moyenne', 'Ta moyenne, ton objectif, et la note qu’il te faut', travail('notes'), 'brevet bac mention coefficient simuler'],
     ['livre', 'violet', 'Mes fiches', 'Elles reviennent juste avant que tu les oublies', travail('fiches'), 'reviser flashcards apprendre memoriser vocabulaire'],
     ['envoi', 'violet', 'Échanger des fiches', 'Un lien, et ton pote a le paquet', travail('fiches'), 'partager paquet envoyer'],
-    ['balle', 'vert', 'La traversée', 'Un jeu de calcul mental, ou avec tes fiches', page('jeu'), 'jouer jeu maths calcul record'],
+    ['balle', 'vert', 'La traversée', 'Un jeu de calcul, ou avec tes fiches. Chaque erreur est expliquée', page('jeu'), 'jouer jeu maths calcul mental record explication'],
     ['sac', 'orange', 'Rattraper une absence', 'La liste des cours ratés, et tu coches', page('absences'), 'absent malade retard copier'],
     ['message', 'bleu', 'Des messages tout prêts', 'À un prof, à la vie scolaire, à un pote', page('messages'), 'mail mot excuse stage lettre'],
     ['montre', 'orange', 'Je m’y mets', 'Un chrono par devoir, et le temps que prendra ta soirée', page('bosse'), 'chronometre minuteur duree temps devoirs concentration pomodoro', N1],

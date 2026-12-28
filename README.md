@@ -12,11 +12,14 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - **Trajet** : bus, métro, train avec retards, suppressions, travaux et trajet de rechange ; un car à heures fixes ; ou un temps fixe à pied, à vélo, en voiture.
 - **La météo du trajet** : le temps au départ et au retour, quoi mettre (le panda s'habille pareil), sept jours, heure par heure. S'il neige ou s'il gèle sur un sol mouillé : « Partir 10 min plus tôt », en un geste, et le réveil, le bus et les alertes suivent. Les phrases n'arrivent dans les rappels que si elles changent quelque chose.
 - **Le resto U** (étudiants) : le menu du Crous, jour par jour, midi et soir, à côté de sa pause. Le resto se cherche par nom ou par ville ; les plus proches sont triés sur l'appareil. Les jours où on y mange, le plat du midi est sur l'accueil.
-- **Les jours différents** : un autre trajet certains jours, deux maisons une semaine sur deux, le midi à la maison.
+- **Les jours différents** : un autre trajet certains jours, deux maisons (une semaine sur deux ou certains jours, avec un jour échangé), le midi à la maison.
+- **Le portail** : arriver avant qu'il ferme, ou juste quand il ouvre. Il compte pour la première heure du matin seulement.
+- **Quand ça change en route** : un premier cours annulé après le départ ne fait plus rien sonner, et l'accueil montre le cours d'après (« Je suis encore chez moi » remet tout). Un lien qui ne répond plus depuis un jour est signalé une fois ; en attendant, la semaine habituelle prend la suite.
 - **Vacances et jours fériés** : zones A, B et C, dates officielles 2026-2027 et 2027-2028 (`VACANCES` dans `plan.js`, **à compléter chaque année**).
 - **Activités** : « Judo le mardi de 18h à 19h30 », avec trajet et préparation. Le temps libre est ce qui reste vraiment.
 - **Cours** : les cours avec leur salle, la récréation, la pause de midi, et les cours marqués annulés dans le calendrier, barrés. On touche un cours pour dire qu'il n'a pas lieu, noter un devoir, ou le cacher (l'option des autres). Choisir une date, glisser d'un jour à l'autre, tirer pour relire, et un fond d'écran verrouillé avec la semaine.
 - **Fiches** : une par ligne, « question = réponse ». Une fiche sue revient après 1, 3, 7, 15 puis 30 jours ; une fiche ratée repart à zéro. Elles restent sur l'appareil.
+- **La traversée** : un jeu de calcul, des tables au lycée, ou avec ses propres fiches. Une erreur montre la bonne réponse et l'explique, tout de suite et à la fin de la partie.
 - **Au travail** : un chrono par devoir ; à force, l'appli sait combien de temps prendra la soirée.
 - **Contrôles** : « Contrôle de SVT jeudi » retrouve l'heure et la salle dans l'emploi du temps.
 - **« Mon matin »** : debout, pars, arrive, cours, de haut en bas. Chaque durée se change sur place.
@@ -27,7 +30,7 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - **Potes** : chacun envoie son emploi du temps par un lien, l'appli compare. Sans compte. C'est la semaine habituelle, pas les cours annulés.
 - **Série à deux** : elle monte chaque matin où les deux sont partis à l'heure ; un matin raté passe, deux de suite la remettent à zéro. Le serveur ne garde que des dates.
 - **Défi à plusieurs** (deux à huit, une semaine, trois façons de jouer) et **Devine ma note** : tout passe par le serveur fermé à clé (AES-GCM), et la clé reste dans le lien, après le « # ».
-- **Le réveil** : il suit les cours ; mode nuit avec écran allumé, dix sonneries dont sa propre musique, des missions pour l'arrêter.
+- **Le réveil** : il suit les cours, même pendant la nuit ; plusieurs matins se coupent d'un doigt ; mode nuit avec écran allumé, dix sonneries dont sa propre musique, des missions pour l'arrêter.
 - **Mon bilan du mois** : il se propose tout seul la première semaine du mois suivant.
 - **Photo du matin** et **carte du mois** : fabriquées sur l'appareil, jamais envoyées par nous. Six cadres, et le panda pour cacher son visage.
 - **Le lien à envoyer** (pote ou classe) : il contient les cours (après le « # », donc jamais reçu par le serveur). Ni nom, ni arrêts, ni activités.
