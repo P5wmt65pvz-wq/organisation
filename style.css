@@ -195,7 +195,7 @@ dialog[open]{animation:monte .32s var(--doux)}@keyframes monte{from{transform:tr
 dialog.plein{width:100%;height:100dvh;max-height:none;border:0;border-radius:0;background:linear-gradient(var(--ciel),var(--brume)) fixed var(--ciel);padding-top:calc(24px + var(--haut))}
 .haut{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.haut .rond{margin-right:-6px;background:var(--carte2)}.haut .rond:first-child{margin:0}
 label,.lab{display:block;font-weight:700;margin:16px 0 6px}
-input[type=text],input[type=date],input[type=time],select{display:block;width:100%;min-height:52px;padding:10px 16px;background-color:var(--champ);color:var(--creme);border:1.5px solid var(--trait);border-radius:18px 16px 19px 15px;font-size:17px;font-weight:500;-webkit-appearance:none;appearance:none}
+input[type=text],input[type=password],input[type=date],input[type=time],select{display:block;width:100%;min-height:52px;padding:10px 16px;background-color:var(--champ);color:var(--creme);border:1.5px solid var(--trait);border-radius:18px 16px 19px 15px;font-size:17px;font-weight:500;-webkit-appearance:none;appearance:none}
 input:focus-visible,select:focus-visible{border-color:var(--soleil-t);outline-offset:1px}select{-webkit-appearance:auto;appearance:auto}select option{background:var(--fenetre);color:var(--creme)}
 input::placeholder{color:var(--pale);opacity:1}
 .puces{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}.puces button{min-height:44px;padding:6px 15px;background:var(--carte2);border:1.5px solid var(--bord);border-radius:22px;font-weight:700;font-size:15px}.puces [aria-pressed=true]{background:var(--soleil);border-color:var(--soleil);color:var(--fonce)}

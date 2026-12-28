@@ -129,3 +129,6 @@ html:not([data-theme=mono]) .cielM{--h1:#44527D;--h2:#5B5F86}html:not([data-them
 
 /* ---------- reprise : la première page dans Instagram & co ---------- */
 .carte.chez,.deja{margin-top:14px}.carte.chez p{margin:0 0 10px}#dClasse .moi p{margin:6px 0 10px}
+/* ---------- se connecter à École Directe ---------- */
+.mdp{position:relative}.mdp input{padding-right:60px}.mdp input::-ms-reveal{display:none}.mdp .rond{position:absolute;right:3px;top:3px;color:var(--doux2)}.mdp .rond[aria-pressed=true]{color:var(--creme);background:var(--voile)}#kVa{margin-top:18px}#fArrivee :is(input,button):disabled{opacity:.62;cursor:default}
+.erreur.calme{background:var(--carte2);color:var(--creme);border:1.5px solid var(--bord);margin:6px 0 2px}.ques{margin-top:8px;padding:17px 18px;font:700 21px/1.25 var(--titres);background:var(--carte);border:1.5px solid var(--bord);border-radius:26px 23px 27px 22px;overflow-wrap:anywhere}.ques:focus{outline:0}.rep{margin:16px 0 4px;gap:9px}.rep button{min-width:74px;min-height:52px;font-size:17px;overflow-wrap:anywhere}

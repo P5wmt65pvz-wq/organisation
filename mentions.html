@@ -23,7 +23,8 @@
 <li>Pas de compte, pas de publicité, pas de mesure d’audience, pas de cookie.</li>
 <li>Tout est gardé sur ton appareil, sauf si tu actives les alertes « même appli fermée », si tu lances une série à deux ou un défi, ou si tu nous écris.</li>
 <li>Tes fiches, tes photos, ta musique et les emplois du temps de tes potes ne quittent jamais ton appareil. Tes notes sur 20 non plus, sauf celle que tu choisis de montrer dans « Devine ma note ».</li>
-<li>Pandodo ne te demande jamais ton mot de passe École Directe ou Pronote.</li>
+<li data-connexion="non">Pandodo ne te demande jamais ton mot de passe École Directe ou Pronote.</li>
+<li data-connexion="oui" hidden>Si tu te connectes avec ton identifiant École Directe, ton mot de passe sert une seule fois, et Pandodo ne le garde pas. Tu peux toujours t’en passer : copie le lien toi-même, ou prends une photo.</li>
 </ul>
 
 <h2>Qui édite ce site</h2>
@@ -41,6 +42,7 @@
 <h2>Ce qui en sort, et quand</h2>
 <ul>
 <li><b>Tu connectes un lien d’emploi du temps.</b> Il passe par le serveur de Pandodo, qui va le lire à ta place, parce qu’un navigateur n’en a pas le droit. Sans les alertes, il n’y est pas gardé.</li>
+<li data-connexion="oui" hidden><b>Tu te connectes avec ton identifiant École Directe.</b> Ton identifiant et ton mot de passe passent par une connexion chiffrée jusqu’au serveur de Pandodo, qui ouvre École Directe à ta place. Il y prend le lien de ton emploi du temps ou, s’il n’existe pas, tes cours des quatre semaines qui viennent. Puis il oublie : ni ton identifiant, ni ton mot de passe, ni ton nom ne sont gardés ou écrits dans un journal. Tes notes et tes messages ne sont pas lus. Ce n’est pas un service d’École Directe.</li>
 <li><b>Tu actives les alertes.</b> Le serveur garde une copie de ton emploi du temps et de son lien, de tes jours d’épreuve, de tes activités, de tes choses à faire, de tes deux arrêts, de ta ville, de tes réglages de temps, de ton fuseau horaire et de l’adresse technique qui permet de t’envoyer une notification. Pas ton nom. Elle sert seulement à te prévenir. Elle est effacée quand tu coupes les alertes, ou après 100 jours sans ouvrir Pandodo. La notification passe par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft).</li>
 <li><b>Tu choisis « Bus, métro, train ».</b> Tes deux arrêts et ton adresse IP partent chez <a href="https://transitous.org/" target="_blank" rel="noopener">Transitous</a>, qui calcule les trajets.</li>
 <li><b>Tu donnes ta ville pour la météo.</b> Le nom que tu tapes part chez <a href="https://transitous.org/" target="_blank" rel="noopener">Transitous</a>, qui la retrouve. Ensuite, le centre de la ville, au kilomètre près, et ton adresse IP partent chez <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">Open-Meteo</a> (OpenMeteo GmbH, en Suisse), qui dit effacer ses journaux au bout de 90 jours. Jamais ton adresse. Si tu as activé les alertes, le serveur de Pandodo demande aussi le temps de ta ville quand l’appli est fermée.</li>
@@ -54,6 +56,7 @@
 <p>Netlify est aux États-Unis : la copie des alertes, les dates des séries, les défis et les messages peuvent y être gardés.</p>
 
 <h2>Si tu as moins de 15 ans</h2>
+<p data-connexion="oui" hidden>Demande à un parent avant de te connecter avec ton identifiant École Directe.</p>
 <p>Demande à un parent avant d’activer les alertes, de lancer une série à deux ou un défi : en France, avant 15 ans, il faut son accord avec le tien (article 45 de la loi Informatique et Libertés). Sans elles, tout reste sur ton appareil, sauf le lien, les arrêts, la ville et les messages décrits au-dessus.</p>
 
 <h2>Tes droits</h2>
@@ -71,7 +74,7 @@
 <p>Pandodo se lit au clavier et avec un lecteur d’écran, il respecte le réglage « réduire les animations », et « Mon style » propose un thème clair, un thème noir et blanc et une écriture faite pour les malvoyants. Les contrastes sont mesurés par nos essais, mais personne d’extérieur n’a encore contrôlé le site. Quelque chose te bloque ? Dis-le dans « Une idée, un souci ? ».</p>
 
 <h2>Ce que Pandodo ne garantit pas</h2>
-<p>Un horaire de bus peut être faux, une notification peut arriver en retard ou pas du tout. Garde un vrai réveil les jours qui comptent. Une prévision météo peut se tromper : en cas de vigilance orange ou rouge, suis <a href="https://vigilance.meteofrance.fr/" target="_blank" rel="noopener">Météo-France</a> et ton transporteur. Un menu de resto U peut changer, et il ne dit pas tout : si tu as une allergie, demande sur place. L’estimation de la note à viser n’est pas un calcul officiel. Les dates d’examens, de Parcoursup et de Mon Master sont recopiées de sites publics, avec leur source : ta convocation et le site officiel ont toujours raison. Pandodo n’a aucun lien avec Parcoursup, Mon Master, les Crous ou un ministère.</p>
+<p>Un horaire de bus peut être faux, une notification peut arriver en retard ou pas du tout. Garde un vrai réveil les jours qui comptent. Une prévision météo peut se tromper : en cas de vigilance orange ou rouge, suis <a href="https://vigilance.meteofrance.fr/" target="_blank" rel="noopener">Météo-France</a> et ton transporteur. Un menu de resto U peut changer, et il ne dit pas tout : si tu as une allergie, demande sur place. L’estimation de la note à viser n’est pas un calcul officiel. Les dates d’examens, de Parcoursup et de Mon Master sont recopiées de sites publics, avec leur source : ta convocation et le site officiel ont toujours raison. Pandodo n’a aucun lien avec École Directe, Pronote, Parcoursup, Mon Master, les Crous ou un ministère.</p>
 
 <h2>Merci à eux</h2>
 <ul>

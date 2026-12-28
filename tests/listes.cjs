@@ -7,4 +7,9 @@ const ids = [...lis('index.html').matchAll(/<symbol id="i-([\w-]+)"/g)].map(m =>
 for (const [f, t] of js) for (const m of t.matchAll(/\bic\('([\w-]+)'\)|past\('([\w-]+)'/g)) A.ok(ids.includes(m[1] || m[2]), `${f} : icône inconnue « ${m[1] || m[2]} »`);
 /* les deux manifestes ne diffèrent que d'une chose : l'adresse de départ (reprise.js) */
 const m1 = JSON.parse(lis('manifest.webmanifest')), m2 = JSON.parse(lis('installe.webmanifest')); A.equal(m1.start_url, './'); delete m1.start_url; A.deepEqual(m2, m1, 'installe.webmanifest n’est plus la copie de manifest.webmanifest'); for (const f of ['manifest.webmanifest', 'installe.webmanifest']) { A.ok(dedans(sw, f) && dedans(cons, f), f); n++ }
+/* se connecter avec son mot de passe : la page et les mentions s'ouvrent ensemble, et seulement avec CONNEXION=oui */
+const os = require('os'), { execFileSync } = require('child_process'), tmp = fs.mkdtempSync(os.tmpdir() + '/pandodo-');
+for (const [val, ouvert] of [[undefined, 0], ['non', 0], ['Oui', 0], ['oui', 1]]) { const env = { ...process.env }; delete env.CONNEXION; if (val) env.CONNEXION = val; execFileSync(process.execPath, ['construire.mjs', tmp + '/site'], { cwd: d, env }); const p = fs.readFileSync(tmp + '/site/index.html', 'utf8'), m = fs.readFileSync(tmp + '/site/mentions.html', 'utf8');
+  A.equal(p.includes('<meta name="connexion" content="oui">'), !!ouvert, 'la page, CONNEXION=' + val); A.equal(m.includes('ne te demande jamais ton mot de passe'), !ouvert, 'les mentions, CONNEXION=' + val); A.equal((m.match(/ton identifiant École Directe/g) || []).length, ouvert ? 3 : 0); A.ok(!/data-connexion|hidden/.test(m), 'aucune phrase cachée ne reste') }
+fs.rmSync(tmp, { recursive: true });
 console.log(n + ' fichiers rangés aux trois endroits');

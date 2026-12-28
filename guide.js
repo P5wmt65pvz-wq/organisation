@@ -26,7 +26,7 @@ const FONCTIONS = [
     ['croix', 'orange', 'Un cours qui n’a pas lieu', 'Touche-le dans ta journée : ton heure suit', () => onglet('cours'), 'annule absent prof sauter sauf', N1],
     ['cadenas', 'violet', 'Cacher un cours', 'L’option ou le groupe des autres ne compte plus', page('caches'), 'masquer enlever option groupe langue', N1],
     ['tourne', 'vert', 'Relire maintenant', 'Ou tire l’écran vers le bas', async () => toast(await APP.relire()), 'actualiser rafraichir recharger synchroniser mettre a jour', N1],
-    ['lien', 'bleu', 'Mettre mon emploi du temps', 'Lien École Directe ou Pronote, photo, QR code, à la main', () => APP.commence('source'), 'connecter importer ent ical photo'],
+    ['lien', 'bleu', 'Mettre mon emploi du temps', 'Lien École Directe ou Pronote, photo, QR code, à la main', () => APP.commence('source'), 'connecter connexion identifiant mot de passe importer ent ical photo'],
     ['main', 'violet', 'Corriger un cours', 'Horaires, salles, semaines A et B', () => APP.ouvreEdt(), 'modifier changer supprimer quinzaine'],
     ['soleil', 'orange', 'Les vacances', 'Ta zone, les jours fériés, ta reprise', regl('zone'), 'ferie zone academie pont stage'],
   ]],

@@ -7,6 +7,7 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 ## Ce qu'il fait
 
 - **Emploi du temps** : lien iCal d'École Directe ou de Pronote (relu tout seul), photo ou capture (lue sur l'appareil), fichier `.ics`, QR code de quelqu'un de la classe, ou à la main.
+- **Avec son identifiant École Directe** : construit et essayé, mais **fermé** tant qu'on ne l'ouvre pas (plus bas, « La connexion à École Directe »).
 - **À la main** : une grille de la semaine. On choisit une matière, on touche ses cases ; toucher une heure à gauche la change et décale les suivantes (récréation). Ou « Juste mes heures » : le début et la fin de chaque jour.
 - **Trajet** : bus, métro, train avec retards, suppressions, travaux et trajet de rechange ; un car à heures fixes ; ou un temps fixe à pied, à vélo, en voiture.
 - **La météo du trajet** : le temps au départ et au retour, quoi mettre (le panda s'habille pareil), sept jours, heure par heure. S'il neige ou s'il gèle sur un sol mouillé : « Partir 10 min plus tôt », en un geste, et le réveil, le bus et les alertes suivent. Les phrases n'arrivent dans les rappels que si elles changent quelque chose.
@@ -47,6 +48,7 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 ## Ce qui n'est pas encore vérifié
 
 - Le chemin **Pronote** vient de l'aide d'Index Éducation, mais ses menus changent selon les versions. Le lien iCal d'**École Directe** : décrit par des sources non officielles, jamais essayé sur un vrai compte. L'établissement peut ne pas l'activer.
+- La **connexion avec l'identifiant École Directe** : essayée avec un faux École Directe, écrit d'après des documentations non officielles. Jamais avec le vrai, ni avec un vrai compte.
 - Les notifications et la relecture sur le **vrai serveur** : essayées avec un faux rangement et de faux envois, pas encore en ligne.
 - La note à viser est une **estimation** : contrôle continu 40 %, épreuves 60 %, avec une moyenne simple à la place des vrais coefficients d'examen. Seuils 12, 14, 16 et 18 : Code de l'éducation, art. D334-11 pour le bac ; pour le brevet 2027, seuls des sites non officiels ont été lus.
 - **L'icône qui s'ouvre remplie sur iPhone** : déduit du code de WebKit (sans `start_url`, l'adresse de la page est retenue) et essayé avec un faux iPhone dans Chromium, pas sur un vrai. Le secours « Copier / Coller » est là pour ça.
@@ -75,7 +77,7 @@ c'est l'adresse du site, prise dans la variable `URL` de Netlify (`serveur/resto
 ## Les données
 
 Sur l'appareil (`localStorage`, clé `pandodo.etat`). Si les alertes sont activées, une copie sans le nom est gardée dans Netlify Blobs ;
-elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (les grandes vacances en durent une soixantaine). Une série à deux : deux listes de dates, effacées quand l'un arrête ou après 120 jours. Un défi : un mot chiffré par personne, illisible pour le serveur, effacé après 21 jours. Jamais de mot de passe. Le lien d'emploi du temps n'est jamais écrit dans les journaux.
+elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (les grandes vacances en durent une soixantaine). Une série à deux : deux listes de dates, effacées quand l'un arrête ou après 120 jours. Un défi : un mot chiffré par personne, illisible pour le serveur, effacé après 21 jours. Aucun mot de passe n'est gardé. Le lien d'emploi du temps n'est jamais écrit dans les journaux.
 
 ## Les fichiers
 
@@ -83,6 +85,7 @@ elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (l
 | --- | --- |
 | `plan.js` | La journée, l'heure de départ, les rappels, les changements, la phrase tapée, le `.ics`. Sans écran. |
 | `meteo.js`, `dehors.js` | La météo : lire, résumer, quoi mettre, quand redemander (sans écran) ; la tuile et la page. |
+| `connexion.js` | Se connecter avec son identifiant École Directe (fermé par défaut). |
 | `resto.js` | Le resto U : le choisir, son menu, la tuile du midi. |
 | `moyenne.js` | Les moyennes, « et si », les mentions. Sans écran. |
 | `trajet.js` | Le bus : quel trajet, quel problème, quand redemander. |
@@ -103,11 +106,29 @@ elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (l
 | `potes.js`, `comptes.js`, `copie.js` | Photo, série à deux, lien reçu ; profils ; copie de sauvegarde. |
 | `reprise.js`, `installe.webmanifest` | Emporter son Pandodo dans l'adresse : l'icône de l'iPhone et du Mac, la sortie d'Instagram et compagnie. Le manifeste est la copie de `manifest.webmanifest` sans `start_url` (`tests/listes.cjs` le vérifie). |
 | `demande.js`, `guide.js` | Les réponses, le catalogue, la visite, la boîte à idées. |
-| `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute, la série à deux, les petits groupes, les menus des restos U. |
+| `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute, la série à deux, les petits groupes, les menus des restos U, l'entrée à École Directe. |
 | `persos.js`, `persos/`, `mascotte/` | Le panda et ses couleurs. |
 | `sw.js` | L'appli s'ouvre depuis le téléphone, et reçoit les notifications. Le numéro `pandodo-v…` est calculé tout seul par `construire.mjs`. Un fichier ajouté va aussi dans `index.html`, `sw.js` et `construire.mjs` (`tests/listes.cjs` le vérifie). |
 | `images/`, `outils/images.cjs` | L'aperçu quand on partage le lien, les captures de l'installation, les icônes des raccourcis. **À refaire quand le style change.** |
 | `404.html`, `robots.txt` | La page d'un mauvais lien ; ce que les moteurs de recherche peuvent lire. |
+
+## La connexion à École Directe
+
+**Fermée par défaut.** Le site ne montre alors aucune case de mot de passe, et le serveur refuse (`serveur/connexion.mjs`, `netlify/functions/connexion.mjs`).
+
+Une fois ouverte, l'élève tape son identifiant et son mot de passe **une fois** ; le serveur entre à sa place, prend le lien iCal, et oublie tout. Si le lien n'existe pas ou ne s'ouvre pas, il rend les cours des quatre semaines qui viennent. École Directe peut poser une question (« Quelle est ton année de naissance ? ») : le mot de passe reste alors dans la mémoire de la page, trois minutes au plus.
+
+Ce qui protège : rien n'est écrit, ni rangé, ni noté dans un journal ; le mot de passe n'est jamais dans une adresse ; le serveur ne parle qu'à `api.ecoledirecte.com`, sous le nom de Pandodo ; il ne répond qu'à notre page ; dix essais par adresse toutes les trois minutes. Dans l'aperçu, les cases sont bloquées.
+
+**Avant d'ouvrir, à savoir :**
+
+- École Directe ne propose pas d'accès officiel aux autres applis. Je n'ai trouvé ni autorisation ni interdiction écrite ; elle peut changer ou bloquer du jour au lendemain. Le lien et la photo restent là pour ça.
+- Demander un mot de passe d'élève est une vraie responsabilité, surtout avec des mineurs. Les mentions le disent, et demandent l'accord d'un parent avant 15 ans.
+- Le premier essai se fait avec **son propre compte**, sur le site en ligne, jamais avec celui d'un autre.
+
+**Pour ouvrir** : dans Netlify, « Environment variables », ajouter `CONNEXION` avec la valeur `oui`, puis remettre en ligne. Le bouton, les mentions et le serveur s'ouvrent ensemble. **Pour fermer** : enlever la variable et remettre en ligne.
+
+**Pronote par mot de passe n'est pas fait** : chaque région a son propre portail de connexion, et les échanges sont chiffrés à sa façon ; les bibliothèques libres qui savent le faire sont sous une licence (GPL) qui obligerait tout le site à la suivre. Le lien iCal marche déjà et n'a pas besoin de mot de passe.
 
 ## Essayer
 

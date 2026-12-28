@@ -13,8 +13,8 @@ export async function adresse(texte, dns = lookup) {
 }
 /* le corps d'une réponse, sans dépasser « max » octets */
 export async function lis(r, max) { const m = []; let n = 0; try { for await (const x of r.body) { n += x.length; if (n > max) throw new Refus('trop gros'); m.push(x) } } catch (e) { throw e instanceof Refus ? e : new Refus('injoignable') } return new TextDecoder().decode(Buffer.concat(m)) }
-export async function lisLien(texte, { va = fetch, dns = lookup, max = 3e6 } = {}) {
-  let u = await adresse(texte, dns); const fin = AbortSignal.timeout(9000);
+export async function lisLien(texte, { va = fetch, dns = lookup, max = 3e6, fin = AbortSignal.timeout(9000) } = {}) {
+  let u = await adresse(texte, dns);
   for (let i = 0; i < 4; i++) {
     let r; try { r = await va(u, { redirect: 'manual', signal: fin, headers: { accept: 'text/calendar, text/plain;q=.5' } }) } catch (e) { throw new Refus('injoignable') }
     if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { u = await adresse(new URL(r.headers.get('location'), u), dns); continue }
