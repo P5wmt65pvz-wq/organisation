@@ -47,7 +47,7 @@
   /* quand redemander : toutes les 4 min dans l'heure et demie avant le départ, sinon toutes les 3 h ; jamais plus de 2 jours à l'avance */
   function aFaire(E, auj, mnt) {
     if (!E.bus || !E.bus.de || !E.bus.vers) return null;
-    for (const j of [auj, P.plus(auj, 1)]) { const c = P.coursDu(E, j)[0]; if (!c) continue; const m = mnt.getHours() * 60 + mnt.getMinutes(); if (j === auj && m >= P.min(c.de)) continue; const r = E.routes[j]; if (j === auj && r && r.dep && r.cible === c.de && m >= P.min(r.dep)) continue; /* déjà parti : on ne change plus d'avis */ const dep = P.min(c.de) - P.allerDu(E, j) + (j === auj ? 0 : 1440), proche = dep - m < 90 + E.regl.prep, age = r ? (mnt - Math.max(r.maj, r.essai || 0)) / MN : 1e9; return !r || r.cible !== c.de || r.marge !== undefined && r.marge !== P.avanceDu(E, j) || age >= (proche || !r.maj ? 4 : 180) ? { j, cible: c.de } : null }
+    for (const j of [auj, P.plus(auj, 1)]) { const c = P.coursDu(E, j)[0]; if (!c) continue; const m = mnt.getHours() * 60 + mnt.getMinutes(); if (j === auj && (m >= P.min(c.de) || P.deja(E, j))) continue; const r = E.routes[j]; if (j === auj && r && r.dep && r.cible === c.de && m >= P.min(r.dep)) continue; /* déjà parti : on ne change plus d'avis */ const dep = P.min(c.de) - P.allerDu(E, j) + (j === auj ? 0 : 1440), proche = dep - m < 90 + E.regl.prep, age = r ? (mnt - Math.max(r.maj, r.essai || 0)) / MN : 1e9; return !r || r.cible !== c.de || r.marge !== undefined && r.marge !== P.avanceDu(E, j) || age >= (proche || !r.maj ? 4 : 180) ? { j, cible: c.de } : null }
     return null;
   }
   racine.TRAJET = { cherche, villes, centre, lis, compare, calcule, aFaire };
