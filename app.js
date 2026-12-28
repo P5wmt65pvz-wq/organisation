@@ -401,7 +401,7 @@ async function agenda() { const t = P.ecrisIcs(E, auj(), mnt()), f = new File([t
 /* ---------- le temps qui passe ---------- */
 const vibre = v => { if (E.style.vibre && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(v) };
 async function sonne(titre, txt) { if (!window.Notification || Notification.permission !== 'granted') return; const o = { body: txt, icon: 'icone-192.png', badge: 'icone-192.png', tag: 'pandodo', renotify: true, lang: 'fr' }; try { const r = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration(); if (r) await r.showNotification(titre, o); else new Notification(titre, o) } catch (e) { } }
-const annonce = r => { if (document.hidden) { if (!E.alerte) sonne('🐼 ' + r.titre, r.txt) } else { bulle(r.txt, 9000, r.titre); vibre(80) } };
+const annonce = r => { if (document.hidden) { if (!E.alerte) sonne('🐼 ' + r.titre, r.txt) } else { bulle(r.txt, 9000, r.titre); if (!P.calme(E, auj(), mnt())) vibre(80) } };
 let occupe = false, dernierM = -1, essaiLien = 0;
 async function rafraichis(force) { // relire l'emploi du temps (15 min) et regarder le bus (trajet.js dit quand). Rend ce qu'il y a à dire à qui l'a demandé
   if (occupe || !E.pret) return 'Je regarde déjà.'; occupe = true; let dit = 'Tout est à jour.'; try {

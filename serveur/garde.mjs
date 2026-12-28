@@ -34,14 +34,16 @@ export async function inscris(boite, corps, t = Date.now()) {
 }
 export async function oublie(boite, endpoint, qui) { await boite.ote('a/' + idDe(String(endpoint), profil(qui))) }
 
+/* « mardi », jamais « demain » : le téléphone est peut-être éteint, la nouvelle sera lue plus tard */
+const jourDit = (j, auj) => P.ecart(auj, j) < 7 ? P.JOURS[P.sem(j)] : P.quand(j, auj);
 /* un élève : relit, regarde le bus, prévient. Rend l'heure du prochain passage, ou 0 s'il faut l'oublier */
 async function visite(boite, id, pousse, d, outils) {
   const a = await boite.lis('a/' + id); if (!a) return 0; const E = a.E, dit = []; if (+d - a.vu > OUBLI) { await boite.ote('a/' + id); return 0 }
-  if (E.lien && +d - Math.max(E.maj, a.essai || 0) > 18 * 6e4 && d.getHours() * 60 + d.getMinutes() >= 330) { a.essai = +d; try { const ch = VEILLE.emploi(E, await lisLien(E.lien, outils.lien), d); if (ch.length) dit.push({ k: 'change', titre: 'Ton emploi du temps a changé', txt: ch.slice(0, 2).map(c => { const q = P.quand(c.j, P.iso(d)); return q[0].toUpperCase() + q.slice(1) + ' : ' + c.txt }).join(' ') }) } catch (e) { if (!(e instanceof Refus)) throw e } }
+  if (E.lien && +d - Math.max(E.maj, a.essai || 0) > 18 * 6e4 && d.getHours() * 60 + d.getMinutes() >= 330) { a.essai = +d; try { const ch = VEILLE.emploi(E, await lisLien(E.lien, outils.lien), d); if (ch.length) dit.push({ k: 'change', titre: 'Ton emploi du temps a changé', txt: ch.slice(0, 2).map(c => { const q = jourDit(c.j, P.iso(d)); return q[0].toUpperCase() + q.slice(1) + ' : ' + c.txt }).join(' '), ...(P.calme(E, P.iso(d), d.getHours() * 60 + d.getMinutes()) ? { muet: 1 } : {}) }) } catch (e) { if (!(e instanceof Refus)) throw e } }
   const b = await VEILLE.bus(E, d, outils.fetch, a.mem); if (b) dit.push(b); dit.push(...VEILLE.dus(E, d, 12)); E.nouveau = [];
   /* noter avant d'envoyer : mieux vaut un rappel perdu que deux. Et ne pas écraser un changement fait pendant ce temps */
   const v = await boite.lis('a/' + id); if (!v) return 0; const suite = VEILLE.prochain(E, d); if (v.vu !== a.vu) { v.E.envoyes = { ...v.E.envoyes, ...E.envoyes }; await boite.mets('a/' + id, v) } else await boite.mets('a/' + id, a);
-  for (const r of dit) { const e = await pousse(a.sub, { k: r.k, titre: r.titre, txt: r.txt, ...(a.qui ? { qui: a.qui } : {}) }); if (e === 'parti') { await boite.ote('a/' + id); return 0 } } return suite;
+  for (const r of dit) { const e = await pousse(a.sub, { k: r.k, titre: r.titre, txt: r.txt, ...(r.muet ? { muet: 1 } : {}), ...(a.qui ? { qui: a.qui } : {}) }); if (e === 'parti') { await boite.ote('a/' + id); return 0 } } return suite;
 }
 export async function tour(boite, pousse, t = Date.now(), outils = {}) {
   const lim = fiche(t + 1000, ''), l = (await boite.liste('t/')).filter(k => k < lim).sort(), ids = [...new Set(l.map(k => k.split('/')[2]))].slice(0, 60), zones = {}; let n = 0;

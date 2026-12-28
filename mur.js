@@ -6,10 +6,11 @@ const FONDS = [['', 'Nuit', '#141A4A', '#3A2A86'], ...GOUTS.COULEURS.filter(c =>
 const JC = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'], choix = () => ({ quoi: 'departs', fond: '', sem: 'A', ...(APP.E.style.mur || {}) });
 let photo = null, fichier = null, tour = 0; const tactile = matchMedia('(pointer:coarse)').matches;
 
-/* la semaine habituelle, sur une vraie semaine sans jour férié, de la bonne lettre : le calcul du départ est celui de l'appli */
+/* la semaine habituelle, sur une vraie semaine sans jour férié, de la bonne lettre (ou depuis la bonne maison) : le calcul du départ est celui de l'appli */
+const variantes = () => P.semaineType(APP.E, auj()).semA ? [['A', 'Semaine A'], ['B', 'Semaine B']] : APP.E.deux ? [['1', 'Maison 1'], ['2', 'Maison 2']] : [], laquelle = v => variantes().some(x => x[0] === v) ? v : (variantes()[0] || [''])[0];
 function semaine(L) { const E = APP.E, t = P.semaineType(E, auj()), X = { ...E, cours: t.cours, semA: t.semA, dates: {}, plage: null, sautes: {}, vacances: '', zone: 'non', routes: {} }; let lu = P.lundi(auj());
-  for (let i = 0; i < 40 && ([0, 1, 2, 3, 4, 5].some(k => P.conge(X, plus(lu, k))) || t.semA && P.lettre(X, lu) !== L); i++) lu = plus(lu, 7);
-  return { lettres: !!t.semA, jours: [0, 1, 2, 3, 4, 5, 6].map(k => { const j = plus(lu, k), c = P.coursDu(X, j).map(x => ({ de: min(x.de), a: min(x.a), nom: x.nom, ou: x.ou })), m = P.calcul(X, j); return { k, c, pars: m && m.pars, fin: c.length ? Math.max(...c.map(x => x.a)) : 0 } }).filter(x => x.k < 5 || x.c.length) } }
+  for (let i = 0; i < 40 && ([0, 1, 2, 3, 4, 5].some(k => P.conge(X, plus(lu, k))) || (t.semA ? P.lettre(X, lu) !== L : E.deux && P.autreMaison(X, lu) !== (L === '2'))); i++) lu = plus(lu, 7);
+  return { nom: (variantes().find(x => x[0] === L) || [])[1] || '', jours: [0, 1, 2, 3, 4, 5, 6].map(k => { const j = plus(lu, k), c = P.coursDu(X, j).map(x => ({ de: min(x.de), a: min(x.a), nom: x.nom, ou: x.ou })), m = P.calcul(X, j); return { k, c, pars: m && m.pars, fin: c.length ? Math.max(...c.map(x => x.a)) : 0 } }).filter(x => x.k < 5 || x.c.length) } }
 /* l'image fait la taille de l'écran. Sur un ordinateur, celle d'un téléphone courant */
 function mesures() { const r = Math.min(3, window.devicePixelRatio || 1), w = Math.round(Math.min(screen.width, screen.height) * r), h = Math.round(Math.max(screen.width, screen.height) * r); return tactile && w >= 600 && h / w > 1.5 ? [w, h] : [1080, 2340] }
 
@@ -31,15 +32,16 @@ function grille(g, S, y0, y1) { const t0 = Math.min(...S.jours.flatMap(d => d.c.
   S.jours.forEach((d, i) => { const x = x0 + i * L; mot(g, JC[d.k], x + (L - ec) / 2, y0 + 60, 40, { f: 'Rubik', p: 700, a: 'center', c: '#FFF' }); for (const c of d.c) { const y = Y(c.de) + 3, h = (c.a - c.de) * e - 6; boite(g, x, y, L - ec, h, 18); g.fillStyle = APP.teinteMat(c.nom); g.fill(); const px = 31, k = nomDe(g, c.nom, x + 13, y + 40, px, L - ec - 24, h); if (c.ou && h > 48 + k * px) mot(g, c.ou, x + 13, y + 40 + k * px * 1.12, 27, { f: 'Rubik', p: 500, c: 'rgba(255,255,255,.92)', max: L - ec - 24 }) } });
   return Y(t1) + 26 }
 async function dessine() { const k = choix(), [W, Hh] = mesures(), h = 1080 * Hh / W, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = Hh; await polices(['Bagel', 'Rubik']); g.scale(W / 1080, W / 1080);
-  const S = semaine(k.sem), y0 = h * .315, y1 = h - Math.max(215, h * .105); fond(g, h, k.fond, y0, y1); if (!S.jours.some(d => d.c.length)) return { c, S };
+  const S = semaine(laquelle(k.sem)), y0 = h * .315, y1 = h - Math.max(215, h * .105); fond(g, h, k.fond, y0, y1); if (!S.jours.some(d => d.c.length)) return { c, S };
   let pan; try { pan = await APP.portrait('joie', APP.CADRES.LARGE, 640) } catch (e) { pan = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = persoImg('panda', 'joie') }) }
   (k.quoi === 'grille' ? grille : departs)(g, S, y0, y1); if (pan) g.drawImage(pan, 742, y0 - 246, 262, 262);
-  if (k.quoi !== 'grille') mot(g, APP.E.bus ? 'Je commence à' : 'Je pars à', 66, y0 - 34, 56, { c: '#FFF' }); if (S.lettres) pilule(g, 'Semaine ' + k.sem, k.quoi === 'grille' ? 60 : 400, y0 - 90, { px: 36 }); return { c, S } }
+  if (k.quoi !== 'grille') mot(g, APP.E.bus ? 'Je commence à' : 'Je pars à', 66, y0 - 34, 56, { c: '#FFF' }); if (S.nom) pilule(g, S.nom, k.quoi === 'grille' ? 60 : 400, y0 - 90, { px: 36 }); return { c, S } }
 
+APP.semaines = { variantes, semaine }; // pour papier.js
 PG.mur = { titre: 'Mon fond d’écran',
-  corps() { const k = choix(), S = semaine(k.sem); if (!S.jours.some(d => d.c.length)) return `<div class="repos"><img src="${persoImg('panda')}" alt="" width="320" height="320"><b>Il me faut tes cours</b><small>Ajoute ton emploi du temps, et j’en fais une image.</small></div>`; const m = mnt(), d = P.jourDe(auj());
+  corps() { const k = choix(), V = variantes(), S = semaine(laquelle(k.sem)); if (!S.jours.some(d => d.c.length)) return `<div class="repos"><img src="${persoImg('panda')}" alt="" width="320" height="320"><b>Il me faut tes cours</b><small>Ajoute ton emploi du temps, et j’en fais une image.</small></div>`; const m = mnt(), d = P.jourDe(auj());
     return `<p class="aide">${tactile ? 'Ton emploi du temps sur l’écran verrouillé, sans rien ouvrir.' : 'Fais-le plutôt depuis ton téléphone : l’image aura la taille de son écran.'}</p><div class="telF" aria-hidden="true"><div id="muV"></div><p><small>${maj(P.JOURS[P.sem(auj())])} ${d.getDate()} ${P.MOIS[d.getMonth()]}</small>${P.hhmm(m)}</p><i></i><i></i></div>
-    ${seg('q', [['departs', APP.E.bus ? 'Mes débuts' : 'Mes départs'], ['grille', 'La semaine']], k.quoi)}${S.lettres ? seg('s', [['A', 'Semaine A'], ['B', 'Semaine B']], k.sem) : ''}
+    ${seg('q', [['departs', APP.E.bus ? 'Mes débuts' : 'Mes départs'], ['grille', 'La semaine']], k.quoi)}${V.length ? seg('s', V, laquelle(k.sem)) : ''}
     <div class="carte ronds" role="group" aria-label="Fond">${FONDS.map(([x, t, a, b]) => `<button type="button" class="degr" data-mf="${x}" aria-pressed="${k.fond === x}"><i style="background:linear-gradient(135deg,${a},${b})">${ic('check')}</i><span>${t}</span></button>`).join('')}<label class="degr" aria-pressed="${k.fond === 'photo'}"><i class="maP">${ic('photo')}</i><span>Ma photo</span><input class="sr" type="file" id="muP" accept="image/*"></label></div>
     ${APP.BOUTONS_IMAGE}<p class="titre">Pour la mettre</p><ol class="etapes petites">${(iphone ? ['Enregistre l’image dans Photos.', 'Ouvre <b>Réglages</b>, puis <b>Fond d’écran</b>, <b>Ajouter un fond d’écran</b>.', 'Touche <b>Photos</b>, choisis l’image, puis <b>Ajouter</b>.'] : ['Enregistre l’image.', 'Ouvre <b>Paramètres</b>, puis <b>Fond d’écran</b>. Le nom change un peu selon la marque.', 'Choisis <b>Mes photos</b>, l’image, puis <b>Écran de verrouillage</b>.']).map(x => `<li><span>${x}</span></li>`).join('')}</ol>
     <p class="aide">Une image ne bouge pas toute seule. Si ton emploi du temps change, refais-la. Un prof absent, c’est moi qui te préviens.</p>` },

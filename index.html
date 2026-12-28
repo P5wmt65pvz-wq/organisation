@@ -38,7 +38,8 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
   <symbol id="i-gauche" viewBox="0 0 24 24"><path d="M15 4.500L7.500 12l7.500 7.500"/></symbol>
   <symbol id="i-droite" viewBox="0 0 24 24"><path d="M9 4.500l7.500 7.500L9 19.500"/></symbol>
   <symbol id="i-lien" viewBox="0 0 24 24"><path d="M10 14l4-4M8.500 11L6 13.500a3.500 3.500 0 0 0 5 5l2.500-2.500M15.500 13l2.500-2.500a3.500 3.500 0 0 0-5-5L10.500 8"/></symbol>
-  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M3 7.500h4.500L9 5h6l1.500 2.500H21V19H3z"/><circle cx="12" cy="13" r="3.600"/></symbol>
+  <symbol id="i-imprime" viewBox="0 0 24 24"><path d="M7 8.500V3.500h10v5M7 17H3.500V8.500h17V17H17M7 13.500h10v7H7z"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><path d="M3 7.500h4.500L9 5h6l1.500 2.500H21V19H3z"/><circle cx="12" cy="13" r="3.600"/></symbol>
   <symbol id="i-main" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500"/></symbol>
   <symbol id="i-bus" viewBox="0 0 24 24"><path d="M5 4.500h14V17H5zM5 11h14M7.500 17v2.500M16.500 17v2.500M8.500 14h.1M15.500 14h.1"/></symbol>
   <symbol id="i-bambou" viewBox="0 0 24 24"><path d="M9 21V3M14 21V3M9 9h5M9 15h5M14 8c3 0 5-1.500 5.500-4.500C16.500 3.500 14.500 5 14 8zM9 13c-3 0-5-1.500-5.500-4.500C6.500 8.500 8.500 10 9 13z"/></symbol>
@@ -102,7 +103,7 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
       <div class="cote"><h2 id="jNom"></h2>
       <ol class="fil" id="fil"></ol>
       <button type="button" class="btn large creux" data-ajout><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter une activité</button>
-      <div class="groupe"><button type="button" class="rl" data-page="mur"><span class="pastille c-violet"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg></span><span><b>En fond d’écran</b><small>Ma semaine sur l’écran verrouillé</small></span><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button></div><div id="caches"></div></div>
+      <div class="groupe"><button type="button" class="rl" data-page="mur"><span class="pastille c-violet"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg></span><span><b>En fond d’écran</b><small>Ma semaine sur l’écran verrouillé</small></span><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button><button type="button" class="rl" data-page="papier"><span class="pastille c-orange"><svg class="ic" aria-hidden="true"><use href="#i-imprime"/></svg></span><span><b>Sur papier</b><small>Pour voir tes salles, téléphone éteint</small></span><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button></div><div id="caches"></div></div>
     </div>
   </section>
   <section class="page" id="p-notes" aria-label="Mon travail" hidden>
@@ -188,6 +189,7 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 <script src="comptes.js"></script>
 <script src="jours.js"></script>
 <script src="mur.js"></script>
+<script src="papier.js"></script>
 <script src="lecon.js"></script>
 <script src="travail.js"></script>
 <script src="salon.js"></script>

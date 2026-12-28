@@ -17,7 +17,7 @@
   const quand = (s, auj) => { const n = ecart(auj, s); return n < 0 ? 'en retard' : n === 0 ? 'aujourd’hui' : n === 1 ? 'demain' : n < 7 ? JOURS[sem(s)] : JOURS[sem(s)].slice(0, 3) + '. ' + jourDe(s).getDate() + ' ' + MOIS[jourDe(s).getMonth()] };
 
   const DEFAUT = () => ({ v: 2, nom: '', cours: [], dates: {}, annules: {}, plage: null, lien: '', maj: 0, nouveau: [], activites: [], notes: [], zone: '', moy: { l: [], exam: 'brevet', vise: 14 }, vacances: '', semA: '', bus: null, fixe: null, deux: null, potes: [], fiches: [], style: { panda: true, anim: true, vibre: true, accent: '', theme: '', teinte: '', carte: '', fond: '', police: '', verre: false, unico: false, mat: {} }, routes: {}, pret: false,
-    regl: { prep: 45, trajet: 20, avance: 5, trajets: {}, midi: false, sac: '20:30', dodo: '22:00', nuit: 0, soir: '19:00', phrase: '07:00', tot: 5 }, rappels: { reveil: true, depart: true, activite: true, libre: true, sac: false, dodo: false, soir: false, cours: false, phrase: false, meteo: true },
+    regl: { prep: 45, trajet: 20, avance: 5, trajets: {}, midi: false, sac: '20:30', dodo: '22:00', nuit: 0, soir: '19:00', phrase: '07:00', tot: 5 }, rappels: { reveil: true, depart: true, activite: true, libre: true, sac: false, dodo: false, soir: false, cours: false, phrase: false, meteo: true, silence: true },
     reveil: { mode: 'auto', fixe: '07:00', libre: '', sauf: [], fois: 2, pause: 5, son: 'foret', monte: true, mission: '', niveau: 1, encore: false, musique: null }, sautes: {}, temps: {}, envoyes: {}, tenue: {},
     absences: [], cantine: { jours: [], lundi: '' }, signe: '', jeu: { niveau: '6e', chrono: true, records: {}, defi: {} },
     caches: [], duree: {}, boulot: {}, defis: [] });
@@ -109,12 +109,18 @@
   function lever(E, j) { const V = E.reveil || {}, b = reveil(E, j); if ((V.sauf || []).includes(j)) return null; if (b === null) return V.libre ? min(V.libre) : null; return V.mode === 'fixe' && V.fixe && min(V.fixe) <= b + E.regl.prep ? min(V.fixe) : Math.max(0, b) }
   /* le dodo : à heure fixe, ou assez tôt pour dormir le temps voulu avant le réveil de demain (jamais avant 19 h) */
   function dodoDu(E, j) { const n = E.regl.nuit, l = n ? lever(E, plus(j, 1)) : null; return l === null ? min(E.regl.dodo) || 1440 : Math.max(1140, Math.min(1439, l + 1440 - n)) }
+  /* le silence à l'école : le téléphone y est interdit, au lycée aussi depuis la rentrée 2026 (Code de l'éducation, art. L511-5). Une fenêtre par passage : rentrer à midi la coupe en deux. pars : l'heure où on quitte la maison juste avant */
+  function ecole(E, j, l) { const o = []; let dep = null; for (const x of l || journee(E, j)) { const d = o[o.length - 1]; if (x.k === 'trajet' && x.midi) { if (x.retour) { if (d) d.fini = 1 } else dep = x.de } if (x.k === 'cours') { if (d && !d.fini) d.a = Math.max(d.a, x.a); else o.push({ de: x.de, a: x.a, pars: dep ?? x.de - allerDu(E, j) }) } } return o.map(({ de, a, pars }) => ({ de, a, pars })) }
+  /* l'heure avant laquelle on ne le réveille pas pour rien */
+  const debout = (E, j) => lever(E, j) ?? (coursDu(E, j).length ? 420 : 540);
+  /* une nouvelle (cours annulé, bus) arrive sans bruit la nuit et, si le silence est mis, à l'école : elle attend sur l'écran */
+  const calme = (E, j, m) => m < debout(E, j) || m >= dodoDu(E, j) || !!E.rappels.silence && ecole(E, j).some(x => m >= x.de && m < x.a);
   function rappels(E, j, l) {
     l = l || journee(E, j); const fx = fixeDu(E, j), r = [], A = E.rappels, c = l.filter(x => x.k === 'cours'), dir = l.filter(x => x.k === 'activite' && x.direct).map(x => x.nom), met = (k, h, titre, txt, id) => r.push({ k, h: Math.max(0, h), titre, txt, id: id || '' });
     const lv = lever(E, j), ciel = A.meteo && (E.temps || {})[j] ? ' ' + E.temps[j] : '';
     if (A.reveil && lv !== null && !c.length) met('reveil', lv, 'Debout !', 'Pas cours aujourd’hui : c’est l’heure que tu as choisie.' + ciel);
     if (A.reveil && lv !== null && c.length) met('reveil', lv, 'Debout !', `${c[0].nom === 'Cours' ? 'Premier cours' : c[0].nom} à ${hm(c[0].de)}, départ à ${hm(c[0].de - allerDu(E, j))}.${routeDu(E, j) && routeDu(E, j).souci ? ' ' + routeDu(E, j).souci : ''}${dir.length ? ` Prends tes affaires : ${noms(dir)}, tu y vas directement.` : ''}${ciel}`);
-    if (A.phrase && E.regl.phrase) met('phrase', min(E.regl.phrase), 'Le mot du panda', phrase(j));
+    if (A.phrase && E.regl.phrase) met('phrase', Math.max(min(E.regl.phrase), debout(E, j)), 'Le mot du panda', phrase(j));
     if (A.soir && E.regl.soir) { const k = plus(j, 1), d = coursDu(E, k), v = calcul(E, k), n = E.notes.filter(x => !x.fait && (x.pour || x.j) === k).map(x => x.txt); if (d.length || n.length) met('soir', min(E.regl.soir), 'Demain', (d.length ? `${d[0].nom === 'Cours' ? 'Premier cours' : d[0].nom} à ${hm(min(d[0].de))}, fini à ${hm(Math.max(...d.map(x => min(x.a))))}. Départ à ${hm(v.pars)}.` : 'Pas cours.') + (n.length ? ` À rendre : ${noms(n)}.` : '')) }
     if (A.cours) c.forEach((x, i) => { if (i) met('cours', x.de - (E.regl.tot || 5), `${x.nom} dans ${E.regl.tot || 5} min`, `À ${hm(x.de)}${x.ou ? `, ${x.ou}` : ''}.`, String(x.de)) });
     l.forEach((x, i) => {
@@ -128,7 +134,9 @@
       if (x.k === 'sac' && A.sac) { const d = coursDu(E, plus(j, 1)), m = d.map(y => y.nom).filter(n => n && n !== 'Cours'); const v = lever(E, plus(j, 1)); met('sac', x.de, 'Le sac pour demain', (m.length ? noms(m) + '. ' : '') + (v === null ? 'Réveil coupé.' : `Réveil à ${hm(v)}.`)) }
       if (x.k === 'dodo' && A.dodo) met('dodo', x.de - 15, 'Bientôt dodo', 'Pose le téléphone loin du lit. Moi, je dors déjà un peu.');
     });
-    return r.sort((a, b) => a.h - b.h);
+    /* ce qui tomberait en plein cours : à la sortie, ou avant de partir si c'est pour aujourd'hui */
+    const S = A.silence ? ecole(E, j, l) : [], dans = x => S.find(s => x.h >= s.de && x.h < s.a); for (const x of r) { const s = dans(x), n = s && x.k === 'note' && E.notes.find(n => n.id === x.id); if (s && x.k !== 'cours') x.h = n && (n.pour || j) === j ? Math.max(0, s.pars) : s.a }
+    return r.filter(x => x.k !== 'cours' || !dans(x)).sort((a, b) => a.h - b.h);
   }
 
   /* ---------- le mot du jour : une phrase par jour, dans le même ordre pour tout le monde ---------- */
@@ -305,6 +313,6 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pandodo//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Pandodo', ...ev, 'END:VCALENDAR'].map(plie).join('\r\n') + '\r\n';
   }
 
-  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, annee, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, conge, periodes, ferie, ACADEMIES, coursDu, routeDu, fixeDu, trajetDu, autreMaison, allerDu, activitesDu, communs, grille, matiereDe, controle, lisFiches, aRevoir, repond, ouEst, journee, suite, calcul, peutPartir, parti, aDeux, cache, prochains, ATTENTE, dureeDe, noteDuree, soiree, defi, maPart, DEFI, trous, manques, semaineType, creneaux, decale, teintes, paquet, ouvrePaquet, reveil, lever, dodoDu, phrase, PHRASES, sautesDu, cleCours, rappels, changements, comprend, propre, MATIERES: ORDRE, lisIcs, ecrisIcs };
+  racine.PLAN = { iso, jourDe, plus, ecart, sem, lundi, annee, lettre, JOURS, MOIS, hm, hhmm, min, dure, quand, DEFAUT, enVacances, conge, periodes, ferie, ACADEMIES, coursDu, routeDu, fixeDu, trajetDu, autreMaison, allerDu, activitesDu, communs, grille, matiereDe, controle, lisFiches, aRevoir, repond, ouEst, journee, suite, calcul, peutPartir, parti, aDeux, cache, prochains, ATTENTE, dureeDe, noteDuree, soiree, defi, maPart, DEFI, trous, manques, semaineType, creneaux, decale, teintes, paquet, ouvrePaquet, reveil, lever, dodoDu, ecole, calme, phrase, PHRASES, sautesDu, cleCours, rappels, changements, comprend, propre, MATIERES: ORDRE, lisIcs, ecrisIcs };
   if (typeof module !== 'undefined') module.exports = racine.PLAN;
 })(typeof window !== 'undefined' ? window : globalThis);
