@@ -12,7 +12,8 @@
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#10305E">
-<link rel="manifest" href="manifest.webmanifest">
+<script>/* « ?installe » : l'icône retient l'adresse de la page, avec ce qu'il y a dedans (reprise.js) ; sinon, elle ouvre l'accueil */
+{const l=document.createElement('link');l.rel='manifest';l.href=(/[?&]installe\b/.test(location.search)?'installe':'manifest')+'.webmanifest';document.head.append(l)}</script>
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -188,6 +189,7 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
 <script src="prevenir.js"></script>
 <script src="potes.js"></script>
 <script src="comptes.js"></script>
+<script src="reprise.js"></script>
 <script src="jours.js"></script>
 <script src="mur.js"></script>
 <script src="papier.js"></script>

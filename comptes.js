@@ -23,7 +23,7 @@ addEventListener('click', e => { const b = e.target.closest('[data-profil]'); if
 PLUS.efface = async tous => { const ids = tous ? PROFILS.tous().map(p => p.id) : [PROFILS.ici], etats = ids.map(id => id === PROFILS.ici ? APP.E : PROFILS.etat(id) || {});
   if (!maquette) for (const e of etats) for (const p of e.potes || []) if (p.duo && !p.duo.fini) APP.demande('api/duo', { method: 'DELETE', body: JSON.stringify({ id: p.duo.id, cle: p.duo.cle, cote: p.duo.cote }) }).catch(() => { });
   if (etats.some(e => e.alerte)) await APP.desabonne(ids); APP.clore();
-  if (tous || PROFILS.tous().length < 2) { await COFFRE.videTout(); try { for (const k of Object.keys(localStorage)) if (k.startsWith('pandodo.')) localStorage.removeItem(k) } catch (x) { } }
+  if (tous || PROFILS.tous().length < 2) { await COFFRE.videTout(); try { for (const k of Object.keys(localStorage)) if (k.startsWith('pandodo.') && k !== 'pandodo.repris') localStorage.removeItem(k) } catch (x) { } }
   else { await COFFRE.vide(); const id = PROFILS.enleve(PROFILS.ici); GOUTS.garde(APP.complete(PROFILS.etat(id)).style); await prenoms() } location.reload() };
 
 /* ---------- une copie de tout, dans un fichier ---------- */
@@ -36,15 +36,17 @@ PG.copie = { titre: 'Garder une copie', corps() { const pret = APP.E.pret && !AP
   <p class="titre">Reprendre une copie</p>${dit ? `<p class="erreur" role="alert">${H(dit)}</p>` : ''}${lue ? `<div class="carte copieL"><b>${H(`Copie ${lue.nom ? 'de ' + lue.nom : ''}${lue.le ? ' du ' + petit(lue.le) : ''}`.replace(/ {2,}/g, ' '))}</b><p>${H(maj(contenu(lue.etat).join(', ') || 'Presque vide'))}.</p><button type="button" class="btn large" data-pose>${pret ? 'Remplacer ce que j’ai ici' : 'Mettre cette copie ici'}</button><button type="button" class="lien" data-laisse>Non, je garde ce que j’ai</button></div>` : `<label class="btn large creux" tabindex="0">Choisir le fichier<input class="sr" type="file" id="cpF" accept=".json,application/json" tabindex="-1"></label><p class="aide">Un fichier qui s’appelle « pandodo », avec une date.</p>`}
   ${a && !lue ? `<button type="button" class="lien" data-avant>Revenir à ce que j’avais avant le ${petit(a.le)}</button>` : ''}` },
   apres() { if (APP.E.pret && !APP.E.demo && !prete) prepare() },
-  async clic(e, b) { const z = b.dataset; if ('garde' in z) { if (!prete) return toast('Encore une seconde…'); APP.donneFichier(prete, 'Copie enregistrée.') } if ('laisse' in z) { lue = null; APP.repage() } if ('pose' in z) pose(lue.etat, lue.fichiers, lue.lumiere); if ('avant' in z) pose(avant().e) },
+  async clic(e, b) { const z = b.dataset; if ('garde' in z) { if (!prete) return toast('Encore une seconde…'); APP.donneFichier(prete, 'Copie enregistrée.') } if ('laisse' in z) { lue = null; APP.repage() } if ('pose' in z) pose(lue.etat, lue.lien ? null : lue.fichiers, lue.lumiere); if ('avant' in z) pose(avant().e) },
   async change(e) { if (e.target.id !== 'cpF') return; const f = e.target.files[0]; e.target.value = ''; if (!f) return; dit = ''; lue = f.size < 3e7 ? COPIE.lis(await f.text().catch(() => '')) : null; if (!lue) dit = 'Ce fichier n’est pas une copie de Pandodo.'; APP.repage() },
   ferme() { prete = lue = null; dit = '' } };
-/* on range d'abord ce qu'il y avait : une mauvaise copie se rattrape */
-async function pose(etat, fichiers, lumiere) { const E = APP.E, e = APP.complete({ ...etat, v: 2 }), D = P.DEFAUT().style, G = GOUTS, S = e.style, parmi = (l, k) => { if (!l.some(x => x[0] === S[k])) S[k] = D[k] };
-  if (E.pret && !E.demo && fichiers) try { localStorage.setItem(ECRIRE, JSON.stringify({ le: auj(), qui: PROFILS.ici, e: E })) } catch (x) { } else try { localStorage.removeItem(ECRIRE) } catch (x) { }
-  parmi(G.THEMES, 'theme'); if (!G.estHex(S.accent)) parmi(G.ACCENTS, 'accent'); parmi(G.COULEURS, 'teinte'); parmi(G.CARTES, 'carte'); if (S.fond !== 'photo') parmi(G.FONDS, 'fond'); parmi(G.POLICES, 'police'); e.tenue = HABITS.nettoie(e.tenue);
+/* on range d'abord ce qu'il y avait : une mauvaise copie se rattrape. fichiers : {…} remplace ceux d'ici, null les garde, undefined : on revient en arrière */
+async function pose(etat, fichiers, lumiere, dit) { const E = APP.E, e = APP.complete({ ...etat, v: 2 }), D = P.DEFAUT().style, G = GOUTS, S = e.style, parmi = (l, k) => { if (!l.some(x => x[0] === S[k])) S[k] = D[k] };
+  if (E.pret && !E.demo && fichiers !== undefined) try { localStorage.setItem(ECRIRE, JSON.stringify({ le: auj(), qui: PROFILS.ici, e: E })) } catch (x) { } else try { localStorage.removeItem(ECRIRE) } catch (x) { }
+  parmi(G.THEMES, 'theme'); if (!G.estHex(S.accent)) parmi(G.ACCENTS, 'accent'); parmi(G.COULEURS, 'teinte'); parmi(G.CARTES, 'carte'); if (S.fond !== 'photo') parmi(G.FONDS, 'fond'); else if (fichiers !== undefined && !(fichiers && fichiers.fond) && !await COFFRE.lis('fond').catch(() => 0)) S.fond = D.fond; parmi(G.POLICES, 'police'); e.tenue = HABITS.nettoie(e.tenue);
   e.pret = !!(e.cours.length || e.plage || e.lien); e.alerte = !!E.alerte; delete e.demo; delete e.vuServeur; VEILLE.dus(e, maint(), 0); // rien du passé ne sonne
   APP.clore(); if (fichiers) for (const k of COPIE.FICHIERS) { const x = fichiers[k]; if (x) await COFFRE.mets(k, new Blob([Uint8Array.from(atob(x.b64), c => c.charCodeAt(0))], { type: x.type })); else await COFFRE.ote(k) }
-  try { localStorage.setItem(APP.CLE, JSON.stringify(e)); if (lumiere !== undefined) { if (lumiere) localStorage.setItem('pandodo.lumiere', lumiere); else localStorage.removeItem('pandodo.lumiere') } sessionStorage.setItem('pandodo.dit', 'C’est repris.') } catch (x) { } GOUTS.garde(e.style); location.reload() }
+  try { localStorage.setItem(APP.CLE, JSON.stringify(e)); if (lumiere !== undefined) { if (lumiere) localStorage.setItem('pandodo.lumiere', lumiere); else localStorage.removeItem('pandodo.lumiere') } sessionStorage.setItem('pandodo.dit', dit || 'C’est repris.') } catch (x) { } GOUTS.garde(e.style); location.reload() }
+/* un Pandodo entier arrivé par une adresse (reprise.js) : posé tout de suite, ou montré d'abord */
+APP.repose = pose; APP.montreCopie = c => { lue = { ...c, lien: true }; APP.page('copie') };
 try { const t = sessionStorage.getItem('pandodo.dit'); if (t) { sessionStorage.removeItem('pandodo.dit'); setTimeout(() => toast(t), 400) } } catch (e) { }
 }

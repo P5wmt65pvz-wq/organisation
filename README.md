@@ -37,6 +37,8 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - **Avenir** : selon la classe, les dates officielles du brevet, du bac, du CAP, de Parcoursup et de Mon Master, à noter d'un coup ou une par une ; le compte à rebours ; un carnet de vœux qui calcule le dernier jour pour répondre à une proposition. Rien n'est envoyé à Parcoursup. Une date pas encore publiée est annoncée comme telle.
 - **Un jour d'épreuve** : l'épreuve remplace les cours, le réveil et le départ suivent avec 30 minutes d'avance (réglable), la convocation et la pièce d'identité sont rappelées la veille et le matin, et rien ne sonne pendant l'épreuve.
 - **Dormir assez** : la durée de la nuit qui vient, et un mot si elle passe sous 8 heures (repère de Santé.fr).
+- **iPhone et Mac** : l'appli posée sur l'écran d'accueil (ou le Dock) a sa propre mémoire, séparée de Safari. Pandodo met donc tout ce qu'on a rempli dans l'adresse que l'icône retient, après le « # » : rien ne passe par le serveur, et l'icône s'ouvre remplie. Si elle s'ouvrait vide : « Copier mon Pandodo », puis « Coller ».
+- **Ouvert dans Instagram, TikTok, Snapchat** : l'appli le voit, le dit, et donne de quoi sortir dans un vrai navigateur sans rien perdre.
 - **Installé sur l'écran d'accueil** : il s'ouvre sans réseau, montre le nombre de devoirs pour demain, et sur Android il reçoit ce qu'on lui partage (photo, lien, `.ics`, phrase) et a des raccourcis.
 - **Même appli fermée**, si on l'accepte : un petit serveur envoie les notifications.
 
@@ -45,6 +47,7 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - Le chemin **Pronote** vient de l'aide d'Index Éducation, mais ses menus changent selon les versions. Le lien iCal d'**École Directe** : décrit par des sources non officielles, jamais essayé sur un vrai compte. L'établissement peut ne pas l'activer.
 - Les notifications et la relecture sur le **vrai serveur** : essayées avec un faux rangement et de faux envois, pas encore en ligne.
 - La note à viser est une **estimation** : contrôle continu 40 %, épreuves 60 %, avec une moyenne simple à la place des vrais coefficients d'examen. Seuils 12, 14, 16 et 18 : Code de l'éducation, art. D334-11 pour le bac ; pour le brevet 2027, seuls des sites non officiels ont été lus.
+- **L'icône qui s'ouvre remplie sur iPhone** : déduit du code de WebKit (sans `start_url`, l'adresse de la page est retenue) et essayé avec un faux iPhone dans Chromium, pas sur un vrai. Le secours « Copier / Coller » est là pour ça.
 - Les **heures** des épreuves viennent de L'Étudiant et du CIDJ (les jours, de Service-Public) : à comparer avec les annexes du Bulletin officiel. L'appli répète que seule la convocation fait foi.
 - « Partager » vers Pandodo et les raccourcis : essayés dans Chromium, pas sur un vrai Android. L'impression depuis l'appli installée sur iPhone : si elle ne marche pas, « Enregistrer l'image » reste.
 - De vrais téléphones, une vraie photo d'emploi du temps. Sur iPhone, l'appli doit être ajoutée à l'écran d'accueil.
@@ -86,6 +89,7 @@ elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (l
 | `reveil.js`, `sons.js`, `prevenir.js` | Le réveil, ses sons, les rappels. |
 | `salon.js` | Le défi à plusieurs et « Devine ma note » : le chiffrement et l'écran. |
 | `potes.js`, `comptes.js`, `copie.js` | Photo, série à deux, lien reçu ; profils ; copie de sauvegarde. |
+| `reprise.js`, `installe.webmanifest` | Emporter son Pandodo dans l'adresse : l'icône de l'iPhone et du Mac, la sortie d'Instagram et compagnie. Le manifeste est la copie de `manifest.webmanifest` sans `start_url` (`tests/listes.cjs` le vérifie). |
 | `demande.js`, `guide.js` | Les réponses, le catalogue, la visite, la boîte à idées. |
 | `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute, la série à deux, les petits groupes. |
 | `persos.js`, `persos/`, `mascotte/` | Le panda et ses couleurs. |
