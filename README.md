@@ -10,6 +10,7 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - **À la main** : une grille de la semaine. On choisit une matière, on touche ses cases ; toucher une heure à gauche la change et décale les suivantes (récréation). Ou « Juste mes heures » : le début et la fin de chaque jour.
 - **Trajet** : bus, métro, train avec retards, suppressions, travaux et trajet de rechange ; un car à heures fixes ; ou un temps fixe à pied, à vélo, en voiture.
 - **La météo du trajet** : le temps au départ et au retour, quoi mettre (le panda s'habille pareil), sept jours, heure par heure. S'il neige ou s'il gèle sur un sol mouillé : « Partir 10 min plus tôt », en un geste, et le réveil, le bus et les alertes suivent. Les phrases n'arrivent dans les rappels que si elles changent quelque chose.
+- **Le resto U** (étudiants) : le menu du Crous, jour par jour, midi et soir, à côté de sa pause. Le resto se cherche par nom ou par ville ; les plus proches sont triés sur l'appareil. Les jours où on y mange, le plat du midi est sur l'accueil.
 - **Les jours différents** : un autre trajet certains jours, deux maisons une semaine sur deux, le midi à la maison.
 - **Vacances et jours fériés** : zones A, B et C, dates officielles 2026-2027 et 2027-2028 (`VACANCES` dans `plan.js`, **à compléter chaque année**).
 - **Activités** : « Judo le mardi de 18h à 19h30 », avec trajet et préparation. Le temps libre est ce qui reste vraiment.
@@ -52,6 +53,7 @@ Il recalcule si un cours saute ou si le bus a un problème, et il prévient.
 - Les **heures** des épreuves viennent de L'Étudiant et du CIDJ (les jours, de Service-Public) : à comparer avec les annexes du Bulletin officiel. L'appli répète que seule la convocation fait foi.
 - « Partager » vers Pandodo et les raccourcis : essayés dans Chromium, pas sur un vrai Android. L'impression depuis l'appli installée sur iPhone : si elle ne marche pas, « Enregistrer l'image » reste.
 - La **météo** : essayée avec de fausses réponses, écrites d'après la documentation d'Open-Meteo ; pas encore avec le vrai service. Les repères pour s'habiller sont les nôtres.
+- Les **menus des restos U** : essayés avec de fausses réponses, écrites d'après le code public de CROUStillant ; pas encore avec le vrai service. En ligne, regarder l'en-tête `Cache-Status` de `/api/resto` : le réseau doit garder la réponse.
 - De vrais téléphones, une vraie photo d'emploi du temps. Sur iPhone, l'appli doit être ajoutée à l'écran d'accueil.
 - Le temps réel des bus dépend des réseaux : le 24/12/2026 au soir, présent à Bordeaux, Lyon, Poitiers, Paris, Nantes, Rennes, Toulouse ; absent à Lille, Marseille, Agen, Limoges, Niort. Sans direct, l'appli le dit et montre les horaires prévus.
 
@@ -67,6 +69,9 @@ Un élève qui prend le bus en fait une cinquantaine. **Si Pandodo devient payan
 [Open-Meteo](https://open-meteo.com/en/terms) est gratuit sans clé pour un site non commercial, **sans abonnement ni publicité**, jusqu'à 10 000 demandes par jour ; son lien doit rester à côté des prévisions.
 Il freine plus vite les hébergeurs partagés comme Netlify : c'est le téléphone qui demande (toutes les 3 heures), et le serveur seulement un quart d'heure avant le réveil, appli fermée.
 
+[CROUStillant](https://croustillant.menu/) est gratuit et sans clé pour un usage **non commercial**, 200 demandes par minute au plus. Il faut le citer avec un lien, et dire dans chaque demande quelle application appelle et où la joindre :
+c'est l'adresse du site, prise dans la variable `URL` de Netlify (`serveur/resto.mjs`). Un navigateur ne peut pas envoyer cette signature, d'où le passage par notre serveur, qui garde chaque menu une heure et la liste un jour.
+
 ## Les données
 
 Sur l'appareil (`localStorage`, clé `pandodo.etat`). Si les alertes sont activées, une copie sans le nom est gardée dans Netlify Blobs ;
@@ -78,6 +83,7 @@ elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (l
 | --- | --- |
 | `plan.js` | La journée, l'heure de départ, les rappels, les changements, la phrase tapée, le `.ics`. Sans écran. |
 | `meteo.js`, `dehors.js` | La météo : lire, résumer, quoi mettre, quand redemander (sans écran) ; la tuile et la page. |
+| `resto.js` | Le resto U : le choisir, son menu, la tuile du midi. |
 | `moyenne.js` | Les moyennes, « et si », les mentions. Sans écran. |
 | `trajet.js` | Le bus : quel trajet, quel problème, quand redemander. |
 | `veille.js` | Ce que l'appli et le serveur font tous les deux. |
@@ -97,7 +103,7 @@ elle est effacée quand on les coupe, ou après 100 jours sans ouvrir l'appli (l
 | `potes.js`, `comptes.js`, `copie.js` | Photo, série à deux, lien reçu ; profils ; copie de sauvegarde. |
 | `reprise.js`, `installe.webmanifest` | Emporter son Pandodo dans l'adresse : l'icône de l'iPhone et du Mac, la sortie d'Instagram et compagnie. Le manifeste est la copie de `manifest.webmanifest` sans `start_url` (`tests/listes.cjs` le vérifie). |
 | `demande.js`, `guide.js` | Les réponses, le catalogue, la visite, la boîte à idées. |
-| `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute, la série à deux, les petits groupes. |
+| `serveur/`, `netlify/functions/` | Relire le lien, garder les abonnés, prévenir chaque minute, la série à deux, les petits groupes, les menus des restos U. |
 | `persos.js`, `persos/`, `mascotte/` | Le panda et ses couleurs. |
 | `sw.js` | L'appli s'ouvre depuis le téléphone, et reçoit les notifications. Le numéro `pandodo-v…` est calculé tout seul par `construire.mjs`. Un fichier ajouté va aussi dans `index.html`, `sw.js` et `construire.mjs` (`tests/listes.cjs` le vérifie). |
 | `images/`, `outils/images.cjs` | L'aperçu quand on partage le lien, les captures de l'installation, les icônes des raccourcis. **À refaire quand le style change.** |

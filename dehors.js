@@ -20,9 +20,9 @@ PLUS.tic.push(demande); if (APP.E.pret) demande(); // le premier tour de l'appli
 function choisis(v) { if (APP.pageOuverte() === 'ville') APP.retour(); const E = APP.E; E.ville = v; E.temps = {}; E.vuTemps = 0; panne = false; essai = 0; mot = ''; vues = null; APP.garde(); if (maquette) M = { cle: clef(v), le: +APP.maint(), l: exemple() }; else demande(true); APP.peint() }
 /* on a choisi un arrêt de bus près de chez soi : la ville est connue, inutile de la redemander */
 PLUS.arret = async x => { if (APP.E.ville || maquette || !isFinite(x.lat)) return; const v = await TRAJET.centre(x); if (!APP.E.ville) choisis(v) };
-let mot = '', vues = null, ct;
+let mot = '', vues = null, pour = '', ct;
 const liste = () => vues === null ? '' : vues === 0 ? `<p class="aide">${maquette ? 'La recherche marchera une fois l’appli en ligne.' : 'Je n’arrive pas à chercher. Tu as du réseau ?'}</p>` : vues.length ? vues.map((x, i) => `<button type="button" data-ville="${i}">${H(x.nom)}${x.ou ? `<small>${H(x.ou)}</small>` : ''}</button>`).join('') : '<p class="aide">Je ne trouve pas. Écris le nom d’une commune, en entier.</p>';
-const pageVille = () => `<label for="mVille">Ta ville</label><input type="text" id="mVille" maxlength="60" placeholder="Son nom en entier" autocomplete="off" value="${H(mot)}"><div class="trouve" id="mListe" aria-live="polite">${liste()}</div><p class="aide">Le service météo reçoit ta ville, jamais ton adresse.</p>${maquette ? '<button type="button" class="btn large creux" data-exemple>Voir un exemple</button>' : ''}`;
+const pageVille = () => `<form autocomplete="off"><label for="mVille">Ta ville</label><input type="text" id="mVille" maxlength="60" enterkeyhint="search" placeholder="Son nom en entier" value="${H(mot)}"></form><div class="trouve" id="mListe" aria-live="polite">${liste()}</div><p class="aide">Le service météo reçoit ta ville, jamais ton adresse.</p>${maquette ? '<button type="button" class="btn large creux" data-exemple>Voir un exemple</button>' : ''}`;
 
 /* ---------- les mots ---------- */
 const degre = m => W.deg(m.t), trait = m => [W.ciel(m), m.eau && m.p !== null && `${m.p} % de risque`, m.v >= 40 && `rafales à ${m.v} km/h`, Math.abs(m.t - m.r) >= 3 && `ressenti ${W.deg(m.r)}`].filter(Boolean).join(', '), petit = t => t[0].toLowerCase() + t.slice(1);
@@ -56,8 +56,8 @@ const reglages = () => `<section><div class="groupe">${APP.lp('ville', 'maison',
 /* la ville : sa propre page, et ce que montre la météo tant qu'on ne l'a pas dite */
 const V = { titre: 'Ta ville', corps: pageVille,
   clic(e, b) { const z = b.dataset; if (z.ville) { choisis(vues[+z.ville]); APP.repage() } if ('exemple' in z) { choisis({ nom: 'Exemple', lat: 0, lon: 0 }); APP.repage() } },
-  tape(e, t) { if (t.id !== 'mVille') return; mot = t.value; clearTimeout(ct); const v = mot.trim(); if (v.length < 2) { vues = null; $('mListe').innerHTML = ''; return } ct = setTimeout(async () => { let l; try { l = await TRAJET.villes(v) } catch (x) { l = 0 } if (mot.trim() !== v) return; vues = l; if ($('mListe')) $('mListe').innerHTML = liste() }, 450) },
-  envoie() { if (vues && vues.length) V.clic(null, { dataset: { ville: '0' } }) },
+  tape(e, t) { if (t.id !== 'mVille') return; mot = t.value; clearTimeout(ct); const v = mot.trim(); if (v.length < 2) { vues = null; $('mListe').innerHTML = ''; return } ct = setTimeout(async () => { let l; try { l = await TRAJET.villes(v) } catch (x) { l = 0 } if (mot.trim() !== v) return; vues = l; pour = v; if ($('mListe')) $('mListe').innerHTML = liste() }, 450) },
+  envoie() { if (vues && vues.length && pour === mot.trim()) V.clic(null, { dataset: { ville: '0' } }) },
   apres() { const i = $('mVille'); if (i && !iphone && document.activeElement !== i) i.focus({ preventScroll: true }) }, ferme() { mot = ''; vues = null; clearTimeout(ct) } };
 PAGES.ville = V;
 PAGES.meteo = { ...V, titre: 'La météo',
@@ -76,8 +76,10 @@ PAGES.meteo = { ...V, titre: 'La météo',
 
 /* ---------- le panda, habillé pour ce temps : sa tenue à lui, plus ce qu'il faut. Une image par tenue ---------- */
 const images = {}, CADRE = [-9, -31, 140]; // de près : le bonnet, le parapluie et le sac y tiennent juste
+/* l'atelier est prêt après le premier portrait : la suite se fait d'un trait, personne d'autre ne voit la tenue changer */
+APP.enTenue = async (tenue, humeur) => { await APP.portrait('', CADRE, 480); HABITS.mets(tenue); try { return await APP.portrait(humeur, CADRE, 480) } finally { HABITS.mets(APP.E.tenue) } };
 async function habille() { const z = $('mVue'); if (!z || !lues()) return; const { q, t, rentre } = montre(); if (!q) return; const mis = Object.fromEntries(W.prends(q, rentre ? null : t && t.retour).filter(x => x[0]).map(x => [x[0], x[1]])), tenue = { ...HABITS.nettoie(APP.E.tenue), ...(t ? { dos: 'sac' } : {}), ...mis }, h = q.g === 'soleil' ? 'joie' : '', k = JSON.stringify([tenue, APP.E.panda || 0, h]);
-  try { if (!images[k]) { await APP.portrait('', CADRE, 480); /* l'atelier est prêt : la suite se fait d'un trait, personne d'autre ne voit la tenue changer */ HABITS.mets(tenue); try { images[k] = await APP.portrait(h, CADRE, 480) } finally { HABITS.mets(APP.E.tenue) } } if ($('mVue')) $('mVue').replaceChildren(images[k]) }
+  try { if (!images[k]) images[k] = await APP.enTenue(tenue, h); if ($('mVue')) $('mVue').replaceChildren(images[k]) }
   catch (e) { const i = new Image(); i.alt = ''; i.src = persoImg('panda', h); if ($('mVue')) $('mVue').replaceChildren(i) } }
 
 /* ---------- l'aperçu, sans réseau : une semaine inventée, et dite comme telle ---------- */

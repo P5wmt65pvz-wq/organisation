@@ -20,7 +20,7 @@
     regl: { prep: 45, trajet: 20, avance: 5, trajets: {}, midi: false, sac: '20:30', dodo: '22:00', nuit: 0, soir: '19:00', phrase: '07:00', tot: 5, examen: 30 }, rappels: { reveil: true, depart: true, activite: true, libre: true, sac: false, dodo: false, soir: false, cours: false, phrase: false, meteo: true, silence: true, pastille: true },
     reveil: { mode: 'auto', fixe: '07:00', libre: '', sauf: [], fois: 2, pause: 5, son: 'foret', monte: true, mission: '', niveau: 1, encore: false, musique: null }, sautes: {}, temps: {}, envoyes: {}, tenue: {}, epreuves: {}, avenir: { classe: '', voeux: [] },
     absences: [], cantine: { jours: [], lundi: '' }, signe: '', jeu: { niveau: '6e', chrono: true, records: {}, defi: {} },
-    caches: [], duree: {}, boulot: {}, defis: [], ville: null, large: {}, vuTemps: 0 });
+    caches: [], duree: {}, boulot: {}, defis: [], ville: null, large: {}, vuTemps: 0, resto: null });
 
   /* ---------- ce qui est fixe un jour donné ---------- */
   const enVacances = (E, j) => !!E.vacances && j < E.vacances; // « vacances » = le jour de la reprise, réglé à la main

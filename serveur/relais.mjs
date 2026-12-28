@@ -11,14 +11,15 @@ export async function adresse(texte, dns = lookup) {
   if (u.protocol !== 'https:' || u.port || u.username || u.password || isIP(u.hostname.replace(/^\[|\]$/g, '')) || !u.hostname.includes('.')) throw new Refus('adresse');
   let l; try { l = await dns(u.hostname, { all: true }) } catch (e) { throw new Refus('introuvable') } if (!l.length || l.some(x => prive(x.address))) throw new Refus('adresse'); return u;
 }
+/* le corps d'une réponse, sans dépasser « max » octets */
+export async function lis(r, max) { const m = []; let n = 0; try { for await (const x of r.body) { n += x.length; if (n > max) throw new Refus('trop gros'); m.push(x) } } catch (e) { throw e instanceof Refus ? e : new Refus('injoignable') } return new TextDecoder().decode(Buffer.concat(m)) }
 export async function lisLien(texte, { va = fetch, dns = lookup, max = 3e6 } = {}) {
   let u = await adresse(texte, dns); const fin = AbortSignal.timeout(9000);
   for (let i = 0; i < 4; i++) {
     let r; try { r = await va(u, { redirect: 'manual', signal: fin, headers: { accept: 'text/calendar, text/plain;q=.5' } }) } catch (e) { throw new Refus('injoignable') }
     if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { u = await adresse(new URL(r.headers.get('location'), u), dns); continue }
     if (!r.ok) throw new Refus(r.status === 401 || r.status === 403 || r.status === 404 || r.status === 410 ? 'ferme' : 'injoignable');
-    const m = []; let n = 0; try { for await (const x of r.body) { n += x.length; if (n > max) throw new Refus('trop gros'); m.push(x) } } catch (e) { throw e instanceof Refus ? e : new Refus('injoignable') }
-    const t = new TextDecoder().decode(Buffer.concat(m)).replace(/^\uFEFF/, '').trimStart(); if (!t.startsWith('BEGIN:VCALENDAR')) throw new Refus('pas un emploi du temps'); return t;
+    const t = (await lis(r, max)).replace(/^\uFEFF/, '').trimStart(); if (!t.startsWith('BEGIN:VCALENDAR')) throw new Refus('pas un emploi du temps'); return t;
   }
   throw new Refus('injoignable');
 }
