@@ -51,7 +51,7 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
   <symbol id="i-panda" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.500"/><path d="M5.800 8.800A2.900 2.900 0 1 1 9 5.700M18.200 8.800A2.900 2.900 0 1 0 15 5.700M9 12.500v.1M15 12.500v.1M10.500 16c1 .8 2 .8 3 0"/></symbol>
   <symbol id="i-livre" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13.500c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V20"/></symbol>
   <symbol id="i-soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.800v1.700M12 19.500v1.700M2.800 12h1.700M19.500 12h1.700M5.500 5.500l1.200 1.200M17.300 17.300l1.200 1.200M18.500 5.500l-1.200 1.200M6.700 17.300l-1.200 1.200"/></symbol>
-  <symbol id="i-lune" viewBox="0 0 24 24"><path d="M19.500 14.500A8.200 8.200 0 0 1 9.500 4.500a8.200 8.200 0 1 0 10 10z"/></symbol>
+  <symbol id="i-son" viewBox="0 0 24 24"><path d="M9 18V6.2l10-2.4v11.6"/><circle cx="6.4" cy="18" r="2.7"/><circle cx="16.4" cy="15.6" r="2.7"/></symbol><symbol id="i-lune" viewBox="0 0 24 24"><path d="M19.500 14.500A8.200 8.200 0 0 1 9.500 4.500a8.200 8.200 0 1 0 10 10z"/></symbol>
   <symbol id="i-sac" viewBox="0 0 24 24"><path d="M5.500 20.500V11a6.500 6.500 0 0 1 13 0v9.500zM9.500 5V3.500h5V5M8.500 20v-5h7v5M9.500 10.500h5"/></symbol>
   <symbol id="i-balle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500c-3 5-3 12 0 17M4 9.500c5 3 11 3 16 0"/></symbol>
   <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"/></symbol>
@@ -115,9 +115,10 @@ const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?
     </div>
   </section>
   <section class="page" id="p-notes" aria-label="Mon travail" hidden>
-    <div class="segment" role="group" aria-label="Choisir"><button type="button" data-seg="t:devoirs" aria-pressed="true">Devoirs</button><button type="button" data-seg="t:notes" aria-pressed="false">Notes</button><button type="button" data-seg="t:fiches" aria-pressed="false">Fiches</button><button type="button" data-seg="t:ecole" aria-pressed="false">École</button></div>
+    <div class="segment ico" role="group" aria-label="Choisir"><button type="button" class="c-vert" data-seg="t:devoirs" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Devoirs</span></button><button type="button" class="c-bleu" data-seg="t:notes" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-jauge"/></svg><span>Notes</span></button><button type="button" class="c-violet" data-seg="t:fiches" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-copie"/></svg><span>Fiches</span></button><button type="button" class="c-rose" data-seg="t:ecole" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-diplome"/></svg><span>École</span></button></div>
     <div id="t-devoirs" class="deux">
-      <form id="fFaire" class="carte" autocomplete="off"><label for="fTxt">Un devoir ou un contrôle</label><div class="ajoutL"><input type="text" id="fTxt" maxlength="140" enterkeyhint="done" placeholder="Exercice 12 pour jeudi"><button class="btn" aria-label="Ajouter"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div><p class="aide">Je te le rappelle la veille à 18 h.</p></form>
+      <div class="cote"><form id="fFaire" autocomplete="off"><label class="sr" for="fTxt">Un devoir ou un contrôle, et pour quand</label><input type="text" id="fTxt" maxlength="140" enterkeyhint="done" placeholder="Ajouter : maths p. 12 pour jeudi"><button class="btn" aria-label="Ajouter"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></form>
+      <div class="groupe" id="faireR"></div></div>
       <div id="faireL"></div>
     </div>
     <div id="t-notes" class="deux" hidden>

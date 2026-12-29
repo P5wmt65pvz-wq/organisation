@@ -4,18 +4,19 @@ const { $, H, P, ic, past, toast, change, PLUS, onglet, segment, maquette, auj, 
 
 /* ---------- ce que Pandodo sait faire. [icône, couleur, titre, explication, ouvre, mots en plus, depuis quand]
    Une nouveauté = une date ici : elle porte « Nouveau » pour ceux qui étaient là avant. ---------- */
-const travail = q => () => { onglet('notes'); segment('t', q) }, panda = q => () => { APP.sP = q; if (APP.vue === 'panda') APP.peintPanda(); else onglet('panda'); APP.vis() }, page = (n, arg) => ({ page: n, arg }), regl = ou => () => APP.ouvreRegl(ou), N1 = '2026-12-27', N2 = '2026-12-28';
+const travail = q => () => { onglet('notes'); segment('t', q) }, panda = q => () => { APP.sP = q; if (APP.vue === 'panda') APP.peintPanda(); else onglet('panda'); APP.vis() }, page = (n, arg) => ({ page: n, arg }), regl = ou => () => APP.ouvreRegl(ou), N1 = '2026-12-27', N2 = '2026-12-28', N3 = '2026-12-29';
 const FONCTIONS = [
   ['Partir à l’heure', [
     ['maison', 'vert', 'L’heure où tu pars', 'Trajet, préparation, bus en retard et cours annulés déjà comptés', () => onglet('accueil'), 'depart partir bus trajet retard'],
     ['montre', 'rose', 'Régler mon matin', 'Temps pour te préparer, trajet, avance', () => APP.ouvreMatin(), 'preparation trajet velo marche avance bus car'],
     ['cadenas', 'orange', 'Le portail a ses heures', 'Arriver avant qu’il ferme, ou juste quand il ouvre', () => APP.ouvreMatin('mPort'), 'portail grille porte fermeture ouverture retard surveillant', N2],
-    ['maison', 'violet', 'Deux maisons', 'Une semaine sur deux ou certains jours, et un jour échangé', () => APP.ouvreMatin('mDeuxM'), 'parent parents garde alternee papa maman mere pere separes', N2],
+    ['bus', 'bleu', 'Mes bus changent selon le jour', 'Un car à heures fixes, avec d’autres horaires le mercredi', () => APP.commence('fixe'), 'car scolaire horaire mercredi samedi ligne arret', N3],
+    ['maison', 'violet', 'Deux maisons', 'Une semaine sur deux ou certains jours, et un jour échangé', page('reveil', 'deux'), 'parent parents garde alternee papa maman mere pere separes', N2],
     ['reveil', 'rose', 'Le réveil', 'Il suit tes cours : prof absent, tu dors plus', page('reveil'), 'sonnerie alarme lever mission'],
-    ['jours', 'violet', 'Couper des réveils', 'Un matin ou plusieurs, d’un doigt. Le reste ne bouge pas', page('reveil'), 'desactiver enlever eteindre grasse matinee vacances jour sauf', N2],
-    ['cloche', 'violet', 'Me réveiller avec ma musique', 'Un MP3 de ton téléphone, et tu choisis où il commence', page('reveil'), 'son chanson mp3 sonnerie morceau playlist', N1],
+    ['jours', 'violet', 'Couper des réveils', 'Un matin ou plusieurs, d’un doigt. Le reste ne bouge pas', page('reveil', 'main'), 'desactiver enlever eteindre grasse matinee vacances jour sauf', N2],
+    ['cloche', 'violet', 'Me réveiller avec ma musique', 'Un MP3 de ton téléphone, et tu choisis où il commence', page('reveil', 'son'), 'son chanson mp3 sonnerie morceau playlist', N1],
     ['lune', 'violet', 'Le mode nuit', 'Ton téléphone devient un réveil de chevet', () => APP.chevet(), 'veille dormir horloge nuit'],
-    ['lune', 'bleu', 'Dormir assez', 'L’heure du dodo suit celle de ton réveil', page('reveil'), 'sommeil coucher fatigue nuit heures', N1],
+    ['lune', 'bleu', 'Dormir assez', 'L’heure du dodo suit celle de ton réveil', page('reveil', 'auto'), 'sommeil coucher fatigue nuit heures', N1],
     ['eclaircie', 'bleu', 'La météo du trajet', 'Quoi mettre, et partir plus tôt quand ça glisse', page('meteo'), 'temps pluie neige gel verglas parapluie manteau froid chaud temperature vent orage ville', N1],
     ['cloche', 'orange', 'Les rappels', 'Départ, sac, dodo, devoirs, météo : tu choisis', page('rappels'), 'notification alerte prevenir sac'],
     ['cadenas', 'gris', 'Silence à l’école', 'Rien ne sonne entre ton premier et ton dernier cours', page('rappels'), 'telephone interdit confisque portable vibreur notification muet', N1],
@@ -101,7 +102,7 @@ const ETAPES = [
   ['cours', '#jours', 'Tes cours', 'Un cours annulé est barré, et ton heure change toute seule.', 'Vas-y, touche un jour.', '#jours button'],
   ['notes', '#p-notes>.segment', 'Ton travail', 'Devoirs, notes, fiches, et tout ce qui simplifie l’école.', 'Vas-y, touche « Notes ».', '#p-notes>.segment button'],
   ['panda', '#p-panda .scene', 'Ton panda', 'Ses habits sont déjà à toi. Ses couleurs se gagnent en partant à l’heure.', 'Vas-y, touche-le : il se change.', '#p-panda [data-hasard]'],
-  ['potes', '#goClasse', 'Tes potes', 'Envoie-leur ton emploi du temps : je trouve quand vous êtes libres.'],
+  ['potes', '#p-potes .btn.large', 'Tes potes', 'Envoie-leur ton emploi du temps : je trouve quand vous êtes libres.'],
   ['accueil', '#goTout', 'Demande-moi', '« Je finis quand ? », « maths », « vacances »… Et juste à côté, tes réglages.']];
 const dV = $('tour'); let ici = 0, tenueV = null, bravo = 0;
 /* le trou se pose autour de ce dont on parle ; la bulle dessous, sinon dessus, sinon en bas */
