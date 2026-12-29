@@ -11,6 +11,8 @@ const FONCTIONS = [
     ['montre', 'rose', 'Régler mon matin', 'Temps pour te préparer, trajet, avance', () => APP.ouvreMatin(), 'preparation trajet velo marche avance bus car'],
     ['cadenas', 'orange', 'Le portail a ses heures', 'Arriver avant qu’il ferme, ou juste quand il ouvre', () => APP.ouvreMatin('mPort'), 'portail grille porte fermeture ouverture retard surveillant', N2],
     ['bus', 'bleu', 'Mes bus changent selon le jour', 'Un car à heures fixes, avec d’autres horaires le mercredi', () => APP.commence('fixe'), 'car scolaire horaire mercredi samedi ligne arret', N3],
+    ['lien', 'bleu', 'Skolengo : par capture d’écran', 'Une image de ta semaine, et tes cours sont là', () => APP.commence('source'), 'skolengo ent capture photo emploi du temps', N3],
+    ['jauge', 'violet', 'Des notes en couleurs', 'Pour les collèges sans notes sur 20', travail('notes'), 'competence niveau acquis insuffisant fragile satisfaisant couleur', N3],
     ['maison', 'violet', 'Deux maisons', 'Une semaine sur deux ou certains jours, et un jour échangé', page('reveil', 'deux'), 'parent parents garde alternee papa maman mere pere separes', N2],
     ['reveil', 'rose', 'Le réveil', 'Il suit tes cours : prof absent, tu dors plus', page('reveil'), 'sonnerie alarme lever mission'],
     ['jours', 'violet', 'Couper des réveils', 'Un matin ou plusieurs, d’un doigt. Le reste ne bouge pas', page('reveil', 'main'), 'desactiver enlever eteindre grasse matinee vacances jour sauf', N2],

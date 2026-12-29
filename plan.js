@@ -227,12 +227,12 @@
     for (const { c } of l) if (!garde.some(x => x.j === c.j && min(x.de) < min(c.a) && min(c.de) < min(x.a) && (!x.s || !c.s || x.s === c.s))) garde.push(c);
     return { cours: garde.sort((a, b) => a.j - b.j || min(a.de) - min(b.de)), semA: garde.some(c => c.s) ? L0 : '' };
   }
-  const paquet = (E, auj) => { const t = semaineType(E, auj); return JSON.stringify([1, t.cours.map(c => [c.j, min(c.de), min(c.a), c.nom, c.ou, c.s]), t.semA || '']) };
+  const paquet = (E, auj) => { const t = semaineType(E, auj); return JSON.stringify([1, t.cours.map(c => [c.j, min(c.de), min(c.a), c.nom, c.ou, c.s]), t.semA || '', ...(E.regl.midi ? [1] : [])]) };
   /* ce qui arrive d'un lien peut être n'importe quoi : on ne garde que la bonne forme */
   function ouvrePaquet(txt) {
     let v; try { v = JSON.parse(txt) } catch (e) { return null } if (!Array.isArray(v) || v[0] !== 1 || !Array.isArray(v[1])) return null; const T = x => Number.isInteger(x) && x >= 0 && x < 1440, S = (x, n) => typeof x === 'string' ? x.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, '').slice(0, n).trim() : '';
     const cours = v[1].slice(0, 120).filter(c => Array.isArray(c) && Number.isInteger(c[0]) && c[0] >= 0 && c[0] < 6 && T(c[1]) && T(c[2]) && c[2] > c[1]).map(c => ({ j: c[0], de: hhmm(c[1]), a: hhmm(c[2]), nom: S(c[3], 40) || 'Cours', ou: S(c[4], 30), s: c[5] === 'A' || c[5] === 'B' ? c[5] : '' }));
-    const sA = /^\d{4}-\d\d-\d\d$/.test(v[2]) && iso(jourDe(v[2])) === v[2] ? lundi(v[2]) : ''; if (!sA) cours.forEach(c => c.s = ''); return cours.length ? { cours, semA: cours.some(c => c.s) ? sA : '' } : null;
+    const sA = /^\d{4}-\d\d-\d\d$/.test(v[2]) && iso(jourDe(v[2])) === v[2] ? lundi(v[2]) : ''; if (!sA) cours.forEach(c => c.s = ''); return cours.length ? { cours, semA: cours.some(c => c.s) ? sA : '', ...(v[3] === 1 ? { midi: true } : {}) } : null;
   }
 
   /* ---------- les potes : leur semaine habituelle, comparée à la mienne ---------- */
@@ -241,7 +241,7 @@
   function communs(E, p, j) {
     const A = coursDu(E, j), B = coursDu(semaineDe(E, p), j); if (!A.length || !B.length) return null;
     const de = c => Math.min(...c.map(x => min(x.de))), fin = c => Math.max(...c.map(x => min(x.a))), a = Math.max(de(A), de(B)), z = Math.min(fin(A), fin(B)), pris = [...A, ...B].map(x => [min(x.de), min(x.a)]).sort((x, y) => x[0] - y[0]), l = []; let t = a;
-    for (const [d, f] of pris) { if (d > t && d <= z && d - t >= 10) l.push({ de: t, a: d }); t = Math.max(t, f) } return { pauses: l, debut: de(A) === de(B) ? de(A) : null, fin: fin(A) === fin(B) ? fin(A) : null, moi: fin(A), lui: fin(B) };
+    for (const [d, f] of pris) { if (d > t && d <= z && d - t >= 10) { const x = { de: t, a: d }, moi = !!(E.regl && E.regl.midi), lui = !!p.midi; if (t >= 660 && t <= 810 && d - t >= 45 && (moi || lui)) x.chez = moi && lui ? 'deux' : moi ? 'moi' : 'lui'; l.push(x) } t = Math.max(t, f) } return { pauses: l, debut: de(A) === de(B) ? de(A) : null, fin: fin(A) === fin(B) ? fin(A) : null, moi: fin(A), lui: fin(B) };
   }
   /* la grille à plusieurs : chacun sa colonne (cours et trous), et les moments où tout le monde est libre entre deux cours */
   function grille(E, potes, j) {
