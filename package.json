@@ -1,0 +1,7 @@
+{
+  "name": "pandodo",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": { "test": "sh tests/tout.sh", "build": "node construire.mjs" },
+  "dependencies": { "@netlify/blobs": "11.1.15", "web-push": "4.0.0" }
+}

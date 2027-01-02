@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr" data-ouvre>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pandodo, pars à l’heure</title>
+<meta name="description" content="Ton emploi du temps te dit quand partir : trajet, bus en retard et cours annulés compris.">
+<meta property="og:title" content="Pandodo, pars à l’heure">
+<meta property="og:description" content="Ton emploi du temps te dit quand partir : trajet, bus en retard et cours annulés compris.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#10305E">
+<script>/* « ?installe » : l'icône retient l'adresse de la page, avec ce qu'il y a dedans (reprise.js) ; sinon, elle ouvre l'accueil */
+{const l=document.createElement('link');l.rel='manifest';l.href=(/[?&]installe\b/.test(location.search)?'installe':'manifest')+'.webmanifest';document.head.append(l)}</script>
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pandodo">
+<link rel="preload" href="polices/bagel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/rubik.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* essais : ?quand=2027-01-11T17:20 fait croire à l'appli qu'il est cette heure-là */
+const maint=(()=>{const q=new URLSearchParams(location.search).get('quand'),d=q?new Date(q)-Date.now():0;return()=>new Date(Date.now()+(d||0))})()</script>
+<script src="gouts.js"></script>
+<script src="ciel.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="gouts.css">
+</head>
+<body data-vue="accueil">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-regles" viewBox="0 0 24 24"><path d="M3 7h9.500M19.500 7H21M3 17h1.500M11.500 17H21"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
+  <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></symbol>
+  <symbol id="i-potes" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.4-3.800 3-5.500 6.500-5.500s6.100 1.700 6.500 5.500M15.500 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2 .8 3.200 2.500 3.500 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.500v15M4.500 12h15"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.500 12.800l5 5L19.500 7"/></symbol>
+  <symbol id="i-gauche" viewBox="0 0 24 24"><path d="M15 4.500L7.500 12l7.500 7.500"/></symbol>
+  <symbol id="i-droite" viewBox="0 0 24 24"><path d="M9 4.500l7.500 7.500L9 19.500"/></symbol>
+  <symbol id="i-lien" viewBox="0 0 24 24"><path d="M10 14l4-4M8.500 11L6 13.500a3.500 3.500 0 0 0 5 5l2.500-2.500M15.500 13l2.500-2.500a3.500 3.500 0 0 0-5-5L10.500 8"/></symbol>
+  <symbol id="i-imprime" viewBox="0 0 24 24"><path d="M7 8.500V3.500h10v5M7 17H3.500V8.500h17V17H17M7 13.500h10v7H7z"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><path d="M3 7.500h4.500L9 5h6l1.500 2.500H21V19H3z"/><circle cx="12" cy="13" r="3.600"/></symbol>
+  <symbol id="i-main" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500"/></symbol>
+  <symbol id="i-bus" viewBox="0 0 24 24"><path d="M5 4.500h14V17H5zM5 11h14M7.500 17v2.500M16.500 17v2.500M8.500 14h.1M15.500 14h.1"/></symbol>
+  <symbol id="i-bambou" viewBox="0 0 24 24"><path d="M9 21V3M14 21V3M9 9h5M9 15h5M14 8c3 0 5-1.500 5.500-4.500C16.500 3.500 14.500 5 14 8zM9 13c-3 0-5-1.500-5.500-4.500C6.500 8.500 8.500 10 9 13z"/></symbol>
+  <symbol id="i-envoi" viewBox="0 0 24 24"><path d="M12 15.500V3.500M7.500 8L12 3.500 16.500 8M5 13v7h14v-7"/></symbol>
+  <symbol id="i-pieds" viewBox="0 0 24 24"><circle cx="13" cy="4.500" r="1.800"/><path d="M12.500 9l-1 5 3 2.500 1 4.500M11.500 14L8 20.500M12.500 9L8.500 11v3M12.500 9l3 3h2.500"/></symbol>
+  <symbol id="i-maison" viewBox="0 0 24 24"><path d="M4 11.500L12 4.500l8 7M6 10v9.500h12V10M10 19.500V14.500h4v5"/></symbol>
+  <symbol id="i-jours" viewBox="0 0 24 24"><path d="M4 6.500h16v13.500H4zM4 11h16M8.500 3.500v4M15.500 3.500v4M8 15.500h3"/></symbol>
+  <symbol id="i-jauge" viewBox="0 0 24 24"><path d="M5.200 18.500a9 9 0 1 1 13.600 0M12 13.500l4-4.500"/></symbol>
+  <symbol id="i-panda" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.500"/><path d="M5.800 8.800A2.900 2.900 0 1 1 9 5.700M18.200 8.800A2.900 2.900 0 1 0 15 5.700M9 12.500v.1M15 12.500v.1M10.500 16c1 .8 2 .8 3 0"/></symbol>
+  <symbol id="i-livre" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13.500c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V20"/></symbol>
+  <symbol id="i-soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.800v1.700M12 19.500v1.700M2.800 12h1.700M19.500 12h1.700M5.500 5.500l1.200 1.200M17.300 17.300l1.200 1.200M18.500 5.500l-1.200 1.200M6.700 17.300l-1.200 1.200"/></symbol>
+  <symbol id="i-son" viewBox="0 0 24 24"><path d="M9 18V6.2l10-2.4v11.6"/><circle cx="6.4" cy="18" r="2.7"/><circle cx="16.4" cy="15.6" r="2.7"/></symbol><symbol id="i-lune" viewBox="0 0 24 24"><path d="M19.500 14.500A8.200 8.200 0 0 1 9.500 4.500a8.200 8.200 0 1 0 10 10z"/></symbol>
+  <symbol id="i-sac" viewBox="0 0 24 24"><path d="M5.500 20.500V11a6.500 6.500 0 0 1 13 0v9.500zM9.500 5V3.500h5V5M8.500 20v-5h7v5M9.500 10.500h5"/></symbol>
+  <symbol id="i-balle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500c-3 5-3 12 0 17M4 9.500c5 3 11 3 16 0"/></symbol>
+  <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"/></symbol>
+  <symbol id="i-reveil" viewBox="0 0 24 24"><circle cx="12" cy="13.500" r="7"/><path d="M12 10v3.800l2.500 1.500M4 7l3-2.800M20 7l-3-2.800M7 19l-1.500 2M17 19l1.500 2"/></symbol>
+  <symbol id="i-montre" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5.200l3.500 2"/></symbol>
+  <symbol id="i-flamme" viewBox="0 0 24 24"><path d="M12 21c-4 0-6.500-2.700-6.500-6.300 0-3.200 2-5 3.200-7.200.6 1.400 1.300 2 2.200 2.300C10.700 6.500 12 4.300 14 3c-.2 3.600 4.500 5.600 4.500 11.500C18.500 18.300 16 21 12 21z"/></symbol>
+  <symbol id="i-tourne" viewBox="0 0 24 24"><path d="M4.500 10A8 8 0 0 1 19 8.500M19.500 14A8 8 0 0 1 5 15.500M19.500 4.500v4.200h-4.200M4.500 19.500v-4.200h4.200"/></symbol>
+  <symbol id="i-des" viewBox="0 0 24 24"><path d="M4 9.500L12 5l8 4.500v7L12 21l-8-4.500zM4 9.500l8 4.500 8-4.500M12 14v7"/><path d="M12 9.500h.1M8 15.300v.1M16 15.300v.1"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 7.500a2.500 2.500 0 0 1 2.500-2.500h11A2.500 2.500 0 0 1 20 7.500v6a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 4v-4A2.500 2.500 0 0 1 4 13.500zM8 9h8M8 12h5"/></symbol>
+  <symbol id="i-couverts" viewBox="0 0 24 24"><path d="M7.500 3.500v17M5 3.500V7a2.500 2.500 0 0 0 5 0V3.500M16.800 20.500v-7h-2.300c0-5 .8-8.500 2.300-10z"/></symbol>
+  <symbol id="i-diplome" viewBox="0 0 24 24"><path d="M12 4.800 2.800 9.200 12 13.600l9.200-4.400zM6.800 11.200v4.300c0 1.500 2.300 2.900 5.200 2.900s5.200-1.400 5.200-2.900v-4.300M21.200 9.200v5.300"/></symbol>
+  <symbol id="i-copie" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11" height="12" rx="2.500"/><path d="M15.500 8.500V6A2.500 2.500 0 0 0 13 3.500H7A2.500 2.500 0 0 0 4.500 6v8A2.500 2.500 0 0 0 7 16.500h1.500"/></symbol>
+  <symbol id="i-lotus" viewBox="0 0 24 24"><path d="M12.500 16 19.800 13.300c.8.700 1.200 1.500 1.200 2.300 0 2.600-4 4.700-9 4.700s-9-2.100-9-4.700 4-4.700 9-4.700c1.500 0 2.900.2 4.100.5zM12 8.500c-2-1.300-2.700-3-2.400-5 1 .2 1.900.8 2.400 1.700.5-.9 1.400-1.500 2.400-1.700.3 2-.4 3.700-2.400 5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+  <symbol id="i-cadenas" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.200 11V8a3.800 3.800 0 0 1 7.600 0v3"/></symbol>
+  <symbol id="i-nuage" viewBox="0 0 24 24"><path d="M7 18.8h9.8a4.3 4.3 0 0 0 .7-8.54 5.8 5.8 0 0 0-11.2.94A3.85 3.85 0 0 0 7 18.8z"/></symbol>
+  <symbol id="i-eclaircie" viewBox="0 0 24 24"><path d="M9.3 19.5h7.9a3.5 3.5 0 0 0 .5-6.96 4.7 4.7 0 0 0-9.1.76 3.12 3.12 0 0 0 .7 6.2z"/><path d="M4.9 12.3a4.2 4.2 0 0 1 6.6-5M8 2.6v.9M2.3 8.4h.9M4 4.4l.6.6M12 4.4l-.6.6"/></symbol>
+  <symbol id="i-pluie" viewBox="0 0 24 24"><path d="M7 14.3h9.8a4.1 4.1 0 0 0 .7-8.14A5.7 5.7 0 0 0 6.4 7 3.68 3.68 0 0 0 7 14.3z"/><path d="M8.2 18l-.8 2.6M12.4 18l-.8 2.6M16.6 18l-.8 2.6"/></symbol>
+  <symbol id="i-orage" viewBox="0 0 24 24"><path d="M7 14.3h9.8a4.1 4.1 0 0 0 .7-8.14A5.7 5.7 0 0 0 6.4 7 3.68 3.68 0 0 0 7 14.3z"/><path d="M12.8 14.5l-2.6 3.7h3.2l-2 3.3"/></symbol>
+  <symbol id="i-neige" viewBox="0 0 24 24"><path d="M7 14.3h9.8a4.1 4.1 0 0 0 .7-8.14A5.7 5.7 0 0 0 6.4 7 3.68 3.68 0 0 0 7 14.3z"/><path d="M8 18.2v.01M12 18.2v.01M16 18.2v.01M10 21.4v.01M14 21.4v.01"/></symbol>
+  <symbol id="i-brouillard" viewBox="0 0 24 24"><path d="M7 13.3h9.8a3.9 3.9 0 0 0 .7-7.74A5.5 5.5 0 0 0 6.8 6.3 3.55 3.55 0 0 0 7 13.3z"/><path d="M4.5 17.2h11M8.5 20.9h11"/></symbol>
+  <symbol id="i-attention" viewBox="0 0 24 24"><path d="M12 4.2 3.6 18.6a1.3 1.3 0 0 0 1.1 2h14.6a1.3 1.3 0 0 0 1.1-2z"/><path d="M12 10v4.6M12 17.4v.01"/></symbol>
+  <symbol id="i-oeil" viewBox="0 0 24 24"><path d="M2.500 12.200C4.900 8 8.200 5.900 12 5.900s7.100 2.100 9.500 6.300c-2.400 4.100-5.700 6.200-9.500 6.200s-7.100-2.100-9.500-6.200Z"/><circle cx="12" cy="12.100" r="2.900"/></symbol>
+  <symbol id="i-goutte" viewBox="0 0 24 24"><path d="M12 3.500c4 4.700 6 7.900 6 10.700a6 6 0 0 1-12 0c0-2.800 2-6 6-10.700zM9 14.500a3 3 0 0 0 2.500 2.900"/></symbol>
+</defs></svg>
+
+<header class="tete">
+  <img src="images/tete.webp" alt="" width="42" height="42">
+  <div class="nom"><h1 id="titre">Pandodo</h1><p id="date"></p></div>
+  <button type="button" class="pilule" id="goPanda" hidden><svg class="ic" aria-hidden="true"><use href="#i-bambou"/></svg><b></b></button>
+  <button type="button" class="rond verre" id="goTout" data-page="tout" data-arg="ecris" aria-label="Demande-moi"><svg class="ic" aria-hidden="true"><use href="#i-loupe"/></svg><b>Demande-moi</b></button>
+  <button type="button" class="rond verre" id="goRegl" aria-label="Réglages"><svg class="ic" aria-hidden="true"><use href="#i-regles"/></svg></button>
+</header>
+
+<main>
+  <div class="exemple" id="exemple" hidden><p><b>C’est un exemple.</b> Tout est inventé.</p><button type="button" class="btn petit" id="goMien">Mettre le mien</button></div>
+  <section class="page" id="p-accueil" aria-label="Accueil">
+    <div class="cote">
+    <div class="phare" id="phare" aria-live="polite"></div>
+    <p class="etat" id="etat"></p>
+    <div id="nouveau" role="status"></div>
+    <div id="soir"></div>
+    <div id="tuiles" class="bento"></div>
+    <div id="sept" class="cote"></div>
+    <div id="mot"></div>
+    </div>
+    <div class="cote">
+    <div id="debut"></div>
+    <div id="pourquoi" class="cote"></div>
+    <div id="aNoter"></div>
+    </div>
+  </section>
+  <section class="page" id="p-cours" aria-label="Emploi du temps" hidden>
+    <div id="cCours" class="deux">
+      <div class="cote"><div class="semaine"><button type="button" class="rond verre" id="jAv" aria-label="Semaine d’avant"><svg class="ic" aria-hidden="true"><use href="#i-gauche"/></svg></button><button type="button" class="choixJ" data-page="mois"><span class="sr">Choisir un jour. </span><b id="sNom"></b><svg class="ic" aria-hidden="true"><use href="#i-jours"/></svg></button><button type="button" class="rond verre" id="jAp" aria-label="Semaine d’après"><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button></div>
+      <div class="jours" id="jours" role="group" aria-label="Jour"></div></div>
+      <div class="cote"><h2 id="jNom"></h2>
+      <ol class="fil" id="fil"></ol>
+      <button type="button" class="btn large creux" data-ajout><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter une activité</button>
+      <div class="groupe"><button type="button" class="rl" data-page="mur"><span class="pastille c-violet"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg></span><span><b>En fond d’écran</b><small>Ma semaine sur l’écran verrouillé</small></span><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button><button type="button" class="rl" data-page="papier"><span class="pastille c-orange"><svg class="ic" aria-hidden="true"><use href="#i-imprime"/></svg></span><span><b>Sur papier</b><small>Pour voir tes salles, téléphone éteint</small></span><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button></div><div id="caches"></div></div>
+    </div>
+  </section>
+  <section class="page" id="p-notes" aria-label="Mon travail" hidden>
+    <div class="segment ico" role="group" aria-label="Choisir"><button type="button" class="c-vert" data-seg="t:devoirs" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Devoirs</span></button><button type="button" class="c-bleu" data-seg="t:notes" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-jauge"/></svg><span>Notes</span></button><button type="button" class="c-violet" data-seg="t:fiches" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-copie"/></svg><span>Fiches</span></button><button type="button" class="c-rose" data-seg="t:ecole" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-diplome"/></svg><span>École</span></button></div>
+    <div id="t-devoirs" class="deux">
+      <div class="cote"><form id="fFaire" autocomplete="off"><label class="sr" for="fTxt">Un devoir ou un contrôle, et pour quand</label><input type="text" id="fTxt" maxlength="140" enterkeyhint="done" placeholder="Ajouter : maths p. 12 pour jeudi"><button class="btn" aria-label="Ajouter"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></form>
+      <div class="groupe" id="faireR"></div></div>
+      <div id="faireL"></div>
+    </div>
+    <div id="t-notes" class="deux" hidden>
+    <div class="phare moyenne">
+      <div class="cadran" id="cadran"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rail" cx="60" cy="60" r="50" pathLength="400"/><circle class="reve" cx="60" cy="60" r="50" pathLength="400"/><circle class="arc" cx="60" cy="60" r="50" pathLength="400"/></svg><p><b id="mVal">–</b><small>sur 20</small></p></div>
+      <div><p class="quand" id="mQuoi">Ma moyenne</p><h2 id="mTitre"></h2><p class="plus" id="mPlus"></p></div>
+      <div id="mCourbe"></div>
+    </div>
+    <div id="mCorps"></div>
+    </div>
+    <div id="t-fiches" hidden><div id="ficheL"></div></div>
+    <div id="t-ecole" class="bento" hidden></div>
+  </section>
+  <section class="page" id="p-panda" aria-label="Panda" hidden></section>
+  <section class="page" id="p-potes" aria-label="Potes" hidden></section>
+</main>
+<div id="fond" class="fond" aria-hidden="true"></div>
+<div id="sol" aria-hidden="true"></div>
+<nav class="onglets" aria-label="Menu">
+  <button type="button" data-onglet="cours"><svg class="ic" aria-hidden="true"><use href="#i-jours"/></svg><span>Cours</span></button>
+  <button type="button" data-onglet="notes"><svg class="ic" aria-hidden="true"><use href="#i-livre"/></svg><span>Travail</span></button>
+  <button type="button" data-onglet="accueil" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-maison"/></svg><span>Accueil</span></button>
+  <button type="button" data-onglet="panda"><svg class="ic" aria-hidden="true"><use href="#i-panda"/></svg><span>Panda</span></button>
+  <button type="button" data-onglet="potes"><svg class="ic" aria-hidden="true"><use href="#i-potes"/></svg><span>Potes</span></button>
+</nav>
+<dialog id="tour" aria-labelledby="toT"></dialog>
+<!-- la boîte à idées : Netlify repère ce formulaire à la mise en ligne ; l'appli l'envoie elle-même (guide.js) -->
+<form name="souci" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden><input type="hidden" name="form-name" value="souci"><input name="bot-field"><input name="genre"><textarea name="message"></textarea><input name="appareil"></form>
+
+<aside id="compagnon" aria-label="Ton panda" hidden><span id="coSvg"></span><button type="button" id="coBtn" aria-label="Le panda"></button><div class="bulle" id="coBulle" role="status"></div></aside>
+<div class="toast" id="toast" role="status"></div>
+<div id="tire" aria-hidden="true"><img src="images/tete.webp" alt="" width="46" height="46"></div>
+
+<dialog id="dAjout" aria-labelledby="aT"><form id="fAjout" autocomplete="off"></form></dialog>
+<dialog id="dMatin" class="plein" aria-labelledby="tT"></dialog>
+<dialog id="dFiche" class="plein" aria-labelledby="fiT"></dialog>
+<dialog id="dPote" aria-labelledby="poT"></dialog>
+<dialog id="dMat" aria-labelledby="maT"><form id="fMat" autocomplete="off"></form></dialog>
+<dialog id="dClasse" aria-labelledby="cT"></dialog>
+<dialog id="dRegl" class="plein" aria-labelledby="rT"></dialog>
+<dialog id="dArrivee" class="plein" aria-labelledby="arT"><form id="fArrivee" autocomplete="off"></form></dialog>
+<dialog id="dEdt" class="plein" aria-labelledby="eT"><form id="fEdt" autocomplete="off"></form></dialog>
+<dialog id="dPage" class="plein" aria-labelledby="pgT"></dialog>
+<dialog id="dBloc" aria-labelledby="bT"></dialog>
+<dialog id="dJeu" class="plein" aria-labelledby="jQ"></dialog>
+<dialog id="dChevet" class="plein chevet" aria-label="Mode nuit"></dialog>
+<input type="file" id="ficPhoto" accept="image/*" hidden>
+<input type="file" id="ficIcs" accept=".ics,text/calendar" hidden>
+
+<script src="plan.js"></script>
+<script src="dates.js"></script>
+<script src="moyenne.js"></script>
+<script src="copie.js"></script>
+<script src="demande.js"></script>
+<script src="trajet.js"></script>
+<script src="meteo.js"></script>
+<script src="veille.js"></script>
+<script src="photo.js"></script>
+<script src="persos.js"></script>
+<script src="coffre.js"></script>
+<script src="mascotte/pantin.js"></script>
+<script src="mascotte/peints.js"></script>
+<script src="mascotte/betes.js"></script>
+<script src="mascotte/eclats.js"></script>
+<script src="mascotte/habits.js"></script>
+<script src="mascotte/peint.js"></script>
+<script src="mascotte/mascotte.js"></script>
+<script src="sons.js"></script>
+<script src="app.js"></script>
+<script src="pages.js"></script>
+<script src="connexion.js"></script>
+<script src="vitrine.js"></script>
+<script src="garderobe.js"></script>
+<script src="ecole.js"></script>
+<script src="calcul.js"></script>
+<script src="traversee.js"></script>
+<script src="reveil.js"></script>
+<script src="prevenir.js"></script>
+<script src="dehors.js"></script>
+<script src="resto.js"></script>
+<script src="potes.js"></script>
+<script src="comptes.js"></script>
+<script src="reprise.js"></script>
+<script src="jours.js"></script>
+<script src="mur.js"></script>
+<script src="papier.js"></script>
+<script src="avenir.js"></script>
+<script src="recherche.js"></script>
+<script src="formations.js"></script>
+<script src="lecon.js"></script>
+<script src="travail.js"></script>
+<script src="salon.js"></script>
+<script src="bilan.js"></script>
+<script src="guide.js"></script>
+<script src="entrees.js"></script>
+</body>
+</html>

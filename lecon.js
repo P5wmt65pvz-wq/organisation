@@ -1,0 +1,35 @@
+/* La fiche d'un cours : quand, où, les prochaines fois, ce qu'on a à rendre. On y dit aussi « il n'a pas lieu » ou « il n'est pas pour moi ». */
+{
+const { $, H, P, ic, past, toast, change, PLUS, inter, auj, mnt, maj } = APP, PG = window.PAGES, { hm, min, plus } = P;
+const lis = a => { const [j, de, ...n] = String(a || '').split('|'); return { j, de, nom: n.join('|') } }, LES = ['le lundi', 'le mardi', 'le mercredi', 'le jeudi', 'le vendredi', 'le samedi', 'le dimanche'];
+const du = j => { const d = P.jourDe(j); return `${P.JOURS[P.sem(j)]} ${d.getDate() === 1 ? '1er' : d.getDate()} ${P.MOIS[d.getMonth()]}` }, dans = j => P.ecart(auj(), j) < 7 && j >= auj() ? P.quand(j, auj()) : du(j);
+/* ce cours-là, même s'il a été annulé : par lui (sautes) ou par l'établissement (annules) */
+function trouve({ j, de, nom }) { const E = APP.E, meme = c => c.de === de && c.nom === nom, c = P.coursDu({ ...E, sautes: null }, j).find(meme), a = ((E.annules || {})[j] || []).find(meme); return c ? { c, saute: ((E.sautes || {})[j] || []).includes(P.cleCours(c)) } : a ? { c: a, annule: true } : null }
+const devoirs = nom => APP.E.notes.filter(n => !n.fait && (n.pour || n.j) >= auj() && P.matiereDe(n.txt, APP.noms) === nom);
+let plie = true;
+
+PG.cours = { titre: a => lis(a).nom, corps(a) { const q = lis(a), E = APP.E, x = trouve(q); if (!x) return '<div class="repos"><b>Ce cours n’est plus là</b><small>Ton emploi du temps a changé.</small></div>';
+  const { c } = x, non = x.saute || x.annule, d = devoirs(q.nom), pr = P.prochains(E, q.nom, q.j), m = (E.moy.l || []).find(z => z.nom === q.nom), my = m && m.notes.length ? MOY.matiere(m) : null;
+  return `<div class="uncours${non ? ' non' : ''}" style="--c:${APP.teinteMat(q.nom)}"><p>${H(maj(du(q.j)))}</p><b>${H(hm(min(c.de)))} à ${H(hm(min(c.a)))}</b><p>${H([c.ou && `Salle ${c.ou}`.replace(/^Salle (salle|gymnase|cdi|stade|amphi)/i, '$1'), non ? 'Annulé' : P.dure(min(c.a) - min(c.de))].filter(Boolean).join(', '))}</p></div>
+  <div class="groupe">${x.annule ? '' : inter('data-saute1', 'livre', 'orange', 'Il n’a pas lieu', x.saute, x.saute ? 'Ton heure de départ en tient compte' : 'Prof absent, sortie… Juste ce jour-là')}
+    <button type="button" class="rl" data-ch data-devoir>${past('check', 'vert')}<span><b>Noter un devoir</b><small>${d.length ? `Déjà ${d.length} à rendre` : pr[0] ? `Pour ${H(dans(pr[0].jour))}, ton prochain cours` : 'Je te le rappelle la veille'}</small></span>${ic('droite')}</button>
+    <button type="button" class="rl" data-ch data-couleur1><span class="pastille" style="background:${APP.teinteMat(q.nom)}"></span><span><b>Changer sa couleur</b><small>La même partout</small></span>${ic('droite')}</button></div>
+  ${d.length ? `<p class="titre">À rendre</p><div class="groupe">${d.slice(0, 4).map(n => `<button type="button" class="rl" data-ch data-versdev>${past(P.controle(n.txt) ? 'jauge' : 'livre', P.controle(n.txt) ? 'rose' : 'bleu')}<span><b>${H(n.txt)}</b><small>${H(maj(dans(n.pour || n.j)))}</small></span>${ic('droite')}</button>`).join('')}</div>` : ''}
+  ${pr.length ? `<p class="titre">Les prochaines fois</p><div class="groupe">${pr.map(p => `<button type="button" class="rl" data-ch data-aller1="${p.jour}">${past('jours', 'bleu')}<span><b>${H(maj(dans(p.jour)))}</b><small>${H([hm(min(p.de)) + ' à ' + hm(min(p.a)), p.ou].filter(Boolean).join(', '))}</small></span>${ic('droite')}</button>`).join('')}</div>` : ''}
+  ${my != null ? `<button type="button" class="rl seule" data-ch data-versnotes>${past('jauge', 'rose')}<span><b>${H(String(Math.round(my * 100) / 100).replace('.', ','))} de moyenne</b><small>${m.notes.length} note${m.notes.length > 1 ? 's' : ''} dans cette matière</small></span>${ic('droite')}</button>` : ''}
+  <p class="titre">Pas ton cours ?</p>${plie ? `<button type="button" class="btn large creux" data-pli>Il n’est pas pour moi</button>` : `<p class="aide">Une option que tu ne suis pas, l’autre groupe… Je le cache, et ton heure de départ suit. Tu peux le remettre quand tu veux.</p><div class="choix"><button type="button" data-cache="un">${past('jours', 'violet')}<span><b>Enlever celui-ci</b><small>${H(maj(LES[P.sem(q.j)]))} à ${H(hm(min(q.de)))}, toutes les semaines</small></span></button><button type="button" data-cache="tout">${past('croix', 'rose')}<span><b>Enlever toute la matière</b><small>Tous les cours de ${H(q.nom)}</small></span></button></div>`}` },
+  change(e, t) { const q = lis(APP.PAGE_ARG()); if (t.matches('[data-saute1]')) change(() => { const S = APP.E.sautes = APP.E.sautes || {}, k = q.de + '|' + q.nom, l = (S[q.j] || []).filter(x => x !== k); for (const j in S) if (j < plus(auj(), -14)) delete S[j]; if (t.checked) l.push(k); if (l.length) S[q.j] = l; else delete S[q.j] }) },
+  clic(e, b) { const q = lis(APP.PAGE_ARG()), z = b.dataset;
+    if ('pli' in z) { plie = false; APP.repage(); const x = $('dPage').querySelector('[data-cache]'); x.focus({ preventScroll: true }); x.scrollIntoView({ block: 'nearest' }) }
+    if (z.cache) { change(() => { const E = APP.E; E.caches = (E.caches || []).filter(x => x.nom !== q.nom || z.cache === 'un' && !(x.j === P.sem(q.j) && x.de === q.de)); E.caches.push(z.cache === 'un' ? { nom: q.nom, j: P.sem(q.j), de: q.de } : { nom: q.nom }) }); $('dPage').close(); toast('Caché.', true) }
+    if ('devoir' in z) { const p = P.prochains(APP.E, q.nom, q.j < auj() ? auj() : q.j, 1)[0], n = p && P.ecart(auj(), p.jour); $('dPage').close(); APP.versFaire(); $('fTxt').value = p && n > 0 ? `${q.nom} :  pour ${n === 1 ? 'demain' : n < 7 ? P.JOURS[P.sem(p.jour)] : `le ${+p.jour.slice(8)}/${p.jour.slice(5, 7)}`}` : q.nom + ' : '; const i = q.nom.length + 3; $('fTxt').setSelectionRange(i, i) }
+    if ('couleur1' in z) APP.couleurMat(q.nom); if (z.aller1) { $('dPage').close(); if (APP.vue !== 'cours') APP.onglet('cours'); APP.jour(z.aller1) }
+    if ('versdev' in z || 'versnotes' in z) { $('dPage').close(); APP.onglet('notes'); APP.segment('t', 'versdev' in z ? 'devoirs' : 'notes') } },
+  ferme() { plie = true } };
+
+/* ce qu'on a caché, et comment le remettre */
+const nomC = x => x.j === undefined ? 'Tous les cours' : `${maj(LES[x.j])} à ${hm(min(x.de))}`;
+PG.caches = { titre: 'Cours cachés', corps: () => { const l = APP.E.caches || []; return l.length ? `<p class="aide">Ils ne comptent plus : ni dans tes journées, ni dans ton heure de départ.</p><div class="groupe">${l.map((x, i) => `<div class="rl">${`<span class="pastille" style="background:${APP.teinteMat(x.nom)}"></span>`}<span><b>${H(x.nom)}</b><small>${H(nomC(x))}</small></span><button type="button" class="btn petit creux" data-remet="${i}" aria-label="Remettre ${H(x.nom)}">Remettre</button></div>`).join('')}</div>` : '<div class="repos"><b>Aucun cours caché</b><small>Touche un cours, puis « Il n’est pas pour moi ».</small></div>' },
+  clic(e, b) { if (b.dataset.remet) { change(() => { APP.E.caches.splice(+b.dataset.remet, 1) }); toast('Remis.', true) } } };
+PLUS.caches = () => { const n = (APP.E.caches || []).length; return n ? `<div class="groupe">${APP.lp('caches', 'croix', 'rose', n > 1 ? `${n} cours cachés` : '1 cours caché', 'Pour les remettre')}</div>` : '' };
+}
